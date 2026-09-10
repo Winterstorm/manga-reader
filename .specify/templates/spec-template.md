@@ -75,34 +75,34 @@
 - What happens when [boundary condition]?
 - How does system handle [error scenario]?
 
-## Estados Vacíos, Errores y Fallbacks *(obligatorio — Principio III)*
+## Empty States, Errors and Fallbacks *(mandatory — Principle III)*
 
 <!--
-  Ninguna spec pasa el Constitution Check sin esta sección rellena.
-  Redactar los mensajes en lenguaje llano, sin jerga técnica, y con una acción
-  concreta que devuelva al usuario a un camino útil.
+  No spec passes the Constitution Check without this section filled in.
+  Write the messages in plain language, free of technical jargon, and with a
+  concrete action that puts the user back on a useful path.
 -->
 
-| Situación | Qué ve el usuario | Acción que se le ofrece |
-|-----------|-------------------|-------------------------|
-| Sin datos todavía (primer uso) | | |
-| Sin resultados para su búsqueda o filtro | | |
-| Sin conexión de red | | |
-| La fuente responde con error o no responde | | |
-| El usuario no ha instalado ninguna extensión | | |
+| Situation | What the user sees | Action offered |
+|-----------|--------------------|----------------|
+| No data yet (first use) | | |
+| No results for their search or filter | | |
+| No network connection | | |
+| The source returns an error or does not respond | | |
+| The user has installed no extensions | | |
 
-## Presupuestos No Funcionales *(obligatorio si toca el lector, la red o la carga de imágenes — Principio IV)*
+## Non-Functional Budgets *(mandatory if it touches the reader, the network or image loading — Principle IV)*
 
 <!--
-  Declarar objetivos medibles y cómo se van a medir. Si la funcionalidad no toca
-  ninguna de esas tres áreas, escribir "N/A" y por qué.
+  Declare measurable targets and how they will be measured. If the feature
+  touches none of those three areas, write "N/A" and why.
 -->
 
-- **Latencia**:
+- **Latency**:
 - **Frames**:
-- **Memoria**:
-- **Comportamiento offline**:
-- **Método de medición**:
+- **Memory**:
+- **Offline behaviour**:
+- **Measurement method**:
 
 ## Requirements *(mandatory)*
 

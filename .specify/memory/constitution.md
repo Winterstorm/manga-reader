@@ -1,316 +1,309 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: TEMPLATE (sin ratificar) → 1.0.0
-Bump rationale: MAJOR inicial. Primera ratificación; se definen los nueve
-principios fundacionales y las tres secciones normativas. No hay versión previa
-con la que romper compatibilidad.
+Version change: 1.0.0 → 1.0.1
+Bump rationale: PATCH. Editorial only — the whole document was translated from
+Spanish to English to comply with the project-wide English-only rule for all
+artifacts (constitution, specs, templates, code, configs). No principle was
+added, removed, or redefined; no normative meaning changed.
 
-Principios definidos (todos nuevos):
-  [PRINCIPLE_1] → I. Extensiones portables con sandbox estricto
-  [PRINCIPLE_2] → II. El dominio es agnóstico al runtime
-  [PRINCIPLE_3] → III. Utilizable sin configurar nada
-  [PRINCIPLE_4] → IV. El lector es el producto
-  [PRINCIPLE_5] → V. Excelencia visual con presupuesto medible
-  (añadidos sobre el template de 5)
-                  VI. Paridad de entrada y accesibilidad
-                  VII. Local-first y soberanía de los datos
-                  VIII. Test-first en dominio, motor y flujos críticos
-                  IX. Contratos versionados y migraciones reversibles
+History:
+  1.0.0 (2026-09-10) — MAJOR initial ratification. Nine founding principles and
+  three normative sections defined.
+    [PRINCIPLE_1] → I. Portable extensions with a strict sandbox
+    [PRINCIPLE_2] → II. The domain is runtime-agnostic
+    [PRINCIPLE_3] → III. Usable with zero configuration
+    [PRINCIPLE_4] → IV. The reader is the product
+    [PRINCIPLE_5] → V. Visual excellence on a measurable budget
+    (added on top of the 5-principle template)
+                    VI. Input parity and accessibility
+                    VII. Local-first and data sovereignty
+                    VIII. Test-first for domain, engine and critical flows
+                    IX. Versioned contracts and reversible migrations
+    [SECTION_2] → Technical Constraints
+    [SECTION_3] → Development Workflow and Quality Gates
+    Governance → completed
 
-Secciones añadidas:
-  [SECTION_2] → Restricciones Técnicas
-  [SECTION_3] → Flujo de Desarrollo y Puertas de Calidad
-  Governance → completada
+Sections removed: none.
 
-Secciones eliminadas: ninguna.
+Dependent templates and artifacts:
+  ✅ .specify/templates/plan-template.md — nine concrete Constitution Check
+     gates, translated to English in this change
+  ✅ .specify/templates/spec-template.md — mandatory empty-state/fallback and
+     non-functional budget sections, translated to English in this change
+  ✅ .specify/templates/tasks-template.md — task categories aligned with
+     principles V, VI, VIII and IX, translated to English in this change
+  ✅ CLAUDE.md — translated to English; records the English-only convention
+  ⚠ README.md — pending: the repository still has no README
 
-Plantillas y artefactos dependientes:
-  ✅ .specify/templates/plan-template.md — "Constitution Check" reemplazado por
-     las nueve puertas concretas derivadas de este documento
-  ✅ .specify/templates/spec-template.md — revisado; añadidas secciones
-     obligatorias de estado vacío/fallback y de presupuestos no funcionales
-  ✅ .specify/templates/tasks-template.md — revisado; categorías de tarea
-     alineadas con los principios V, VI, VIII y IX
-  ⚠ README.md — pendiente: el repositorio aún no tiene README
-  ⚠ CLAUDE.md — pendiente: se generará con /speckit-plan (update-agent-context.sh)
-
-TODOs diferidos:
-  TODO(PROJECT_NAME): "MangaReader" es un nombre de trabajo. Al fijar el nombre
-  definitivo, sustituirlo aquí y bump PATCH.
-  TODO(PERF_BUDGETS): los números del Principio IV y V son objetivos iniciales
-  razonados, no medidos. Deben validarse contra un dispositivo Android de gama
-  baja real y ajustarse con un bump MINOR antes de la primera release pública.
+Deferred TODOs:
+  TODO(PROJECT_NAME): "MangaReader" is a working title. When the final name is
+  chosen, replace it here and bump PATCH.
+  TODO(PERF_BUDGETS): the numbers in Principles IV and V are reasoned initial
+  targets, not measured ones. They MUST be validated against a real low-end
+  Android device and adjusted with a MINOR bump before the first public release.
 -->
 
 # MangaReader Constitution
 
-Lector de manga y cómics multiplataforma construido en Flutter sobre un
-ecosistema de extensiones propio, portable y gestionable por el usuario.
+A cross-platform manga and comics reader built in Flutter on top of a portable,
+user-manageable extension ecosystem of our own.
 
-Este documento define restricciones no negociables. Cuando una decisión de
-diseño, un plan o una tarea entre en conflicto con un principio de aquí, gana
-el principio; la alternativa es enmendar la constitución de forma explícita
-según la sección *Governance*.
+This document defines non-negotiable constraints. When a design decision, a plan
+or a task conflicts with a principle stated here, the principle wins; the only
+alternative is to amend the constitution explicitly as described in the
+*Governance* section.
 
-Las palabras MUST, MUST NOT, SHOULD y MAY se usan en el sentido de RFC 2119.
+The words MUST, MUST NOT, SHOULD and MAY are used as defined in RFC 2119.
 
 ## Core Principles
 
-### I. Extensiones portables con sandbox estricto (NO NEGOCIABLE)
+### I. Portable extensions with a strict sandbox (NON-NEGOTIABLE)
 
-Las fuentes de contenido se distribuyen como paquetes portables interpretados
-(JavaScript sobre un motor embebido tipo QuickJS), nunca como binarios nativos
-por plataforma.
+Content sources are distributed as portable interpreted packages (JavaScript on
+an embedded engine such as QuickJS), never as per-platform native binaries.
 
-- El proyecto MUST NOT cargar, enlazar ni ejecutar extensiones empaquetadas como
-  APK de Android (Tachiyomi / Mihon / Keiyoushi). Es bytecode Dalvik: adoptarlo
-  eliminaría iOS, macOS, Windows y Linux del alcance de forma irreversible.
-- El proyecto MUST adoptar el *modelo* de repositorios de Keiyoushi: un índice
-  remoto en JSON, extensiones versionadas por fuente, y ciclo completo de
-  instalación, actualización, desinstalación y ajustes por extensión ejecutado
-  desde dentro de la aplicación. El usuario MUST poder añadir y quitar
-  repositorios sin recompilar ni salir de la app.
-- Toda entrada/salida de una extensión MUST pasar por una API anfitriona
-  explícita y auditable: HTTP con rate limiting aplicado por el anfitrión,
-  almacenamiento de preferencias con ámbito propio de la extensión, y utilidades
-  de parseo de HTML/JSON. Una extensión MUST NOT tener acceso al sistema de
-  ficheros, a la base de datos de la biblioteca, a las credenciales de trackers,
-  ni a ninguna capacidad del dispositivo no mediada por esa API.
-- Un fallo, un bucle infinito o un paquete malicioso MUST quedar contenido: se
-  ejecuta con timeout y con techo de memoria, y su caída MUST NOT tumbar la app
-  ni corromper datos del usuario.
+- The project MUST NOT load, link or execute extensions packaged as Android APKs
+  (Tachiyomi / Mihon / Keiyoushi). That is Dalvik bytecode: adopting it would
+  irreversibly drop iOS, macOS, Windows and Linux from scope.
+- The project MUST adopt the Keiyoushi repository *model*: a remote JSON index,
+  extensions versioned per source, and a full install / update / uninstall /
+  per-extension settings cycle driven from inside the application. The user MUST
+  be able to add and remove repositories without recompiling or leaving the app.
+- All extension I/O MUST go through an explicit, auditable host API: HTTP with
+  host-enforced rate limiting, preference storage scoped to the extension, and
+  HTML/JSON parsing utilities. An extension MUST NOT have access to the file
+  system, to the library database, to tracker credentials, or to any device
+  capability not mediated by that API.
+- A crash, an infinite loop or a malicious package MUST stay contained: it runs
+  under a timeout and a memory ceiling, and its failure MUST NOT bring the app
+  down or corrupt user data.
 
-Rationale: el formato de extensión es la decisión más irreversible del proyecto y
-la mayor superficie de ataque. Se ejecuta código de terceros que el usuario
-instala desde una URL arbitraria.
+Rationale: the extension format is the most irreversible decision in the project
+and its largest attack surface. It executes third-party code that the user
+installs from an arbitrary URL.
 
-### II. El dominio es agnóstico al runtime
+### II. The domain is runtime-agnostic
 
-Existe una interfaz de dominio (`SourceRepository` y los modelos asociados) que
-expresa las operaciones sobre fuentes —buscar, listar populares, obtener
-detalles, listar capítulos, obtener páginas— sin referencia alguna al motor de
-extensiones.
+There is a domain interface (`SourceRepository` and its associated models) that
+expresses source operations — search, list popular, fetch details, list
+chapters, fetch pages — with no reference whatsoever to the extension engine.
 
-- La capa de UI y la de dominio MUST NOT importar, mencionar ni depender del
-  motor JS, de sus tipos, ni de sus errores.
-- Todo motor de fuentes MUST ser una implementación intercambiable detrás de esa
-  interfaz. Debe ser posible sustituir el motor, o añadir un segundo backend,
-  sin tocar una sola pantalla.
-- El dominio MUST ser testeable con implementaciones falsas, sin motor JS ni red.
+- The UI and domain layers MUST NOT import, mention or depend on the JS engine,
+  its types, or its errors.
+- Every source engine MUST be an interchangeable implementation behind that
+  interface. It MUST be possible to replace the engine, or add a second backend,
+  without touching a single screen.
+- The domain MUST be testable with fake implementations, with no JS engine and
+  no network.
 
-Rationale: el motor de extensiones es la pieza con más probabilidad de ser
-reemplazada en un proyecto de largo plazo. Acoplar la UI a él convierte esa
-sustitución en una reescritura.
+Rationale: the extension engine is the piece most likely to be replaced over the
+life of the project. Coupling the UI to it turns that replacement into a rewrite.
 
-### III. Utilizable sin configurar nada (NO NEGOCIABLE)
+### III. Usable with zero configuration (NON-NEGOTIABLE)
 
-La app MUST ser útil en el primer arranque, sin que el usuario sepa qué es una
-extensión ni un repositorio.
+The app MUST be useful on first launch, without the user knowing what an
+extension or a repository is.
 
-- MUST existir al menos una fuente por defecto funcional empotrada en el binario
-  y activa desde el primer arranque.
-- MUST venir con al menos un repositorio de extensiones preconfigurado.
-- La gestión de extensiones es una capacidad avanzada, MUST NOT ser un requisito
-  de entrada, y MUST NOT aparecer como paso obligatorio del onboarding.
-- Ningún estado vacío sin salida: toda pantalla vacía, todo error de red y toda
-  fuente caída MUST ofrecer al menos una acción concreta que devuelva al usuario
-  a un camino útil, redactada sin jerga técnica.
-- Toda spec de una funcionalidad de usuario MUST describir explícitamente su
-  estado vacío, su estado de error y su fallback.
+- At least one working default source MUST be embedded in the binary and active
+  from first launch.
+- At least one extension repository MUST ship preconfigured.
+- Extension management is an advanced capability; it MUST NOT be an entry
+  requirement, and MUST NOT appear as a mandatory onboarding step.
+- No dead-end empty states: every empty screen, every network error and every
+  broken source MUST offer at least one concrete action that puts the user back
+  on a useful path, worded without technical jargon.
+- Every user-facing feature spec MUST explicitly describe its empty state, its
+  error state and its fallback.
 
-Rationale: la barrera real de Mihon no es su lector, es el arranque en vacío.
-Éste es el diferenciador declarado del producto y por eso es principio, no
-pulido posterior.
+Rationale: Mihon's real barrier is not its reader, it is the cold start with
+nothing configured. This is the product's declared differentiator, which is why
+it is a principle and not later polish.
 
-### IV. El lector es el producto
+### IV. The reader is the product
 
-El rendimiento del lector es un requisito funcional duro, no una optimización
-posterior. Presupuestos iniciales:
+Reader performance is a hard functional requirement, not a later optimization.
+Initial budgets:
 
-- Cambio de página sobre contenido ya precargado: sin frames perdidos. p99 de
-  construcción y raster de frame por debajo del presupuesto del refresco del
-  dispositivo (16.6 ms a 60 Hz, 8.3 ms a 120 Hz). El lector MUST respetar tasas
-  de refresco altas donde existan.
-- Primera página de un capítulo desde el toque, en red normal: p95 < 1500 ms.
-- Precarga mínima de 3 páginas hacia delante y 1 hacia atrás, cancelable al
-  cambiar de capítulo.
-- Techo de caché de imágenes descomprimidas configurado explícitamente y
-  verificado; las páginas MUST decodificarse a la resolución de presentación,
-  nunca a resolución nativa completa.
-- Arranque en frío hasta biblioteca interactiva: p95 < 2000 ms.
-- El progreso de lectura MUST persistir de forma que un cierre abrupto del
-  proceso no pierda más de una página.
+- Page turn over already-preloaded content: no dropped frames. p99 frame build
+  and raster below the device's refresh budget (16.6 ms at 60 Hz, 8.3 ms at
+  120 Hz). The reader MUST honour high refresh rates where they exist.
+- First page of a chapter from tap, on a normal network: p95 < 1500 ms.
+- Minimum preload of 3 pages forward and 1 backward, cancellable on chapter
+  change.
+- An explicitly configured and verified ceiling for the decoded image cache;
+  pages MUST be decoded at presentation resolution, never at full native
+  resolution.
+- Cold start to interactive library: p95 < 2000 ms.
+- Reading progress MUST persist such that an abrupt process kill loses no more
+  than one page.
 
-Toda regresión medida contra estos presupuestos MUST bloquear la entrega de la
-funcionalidad que la causó.
+Any measured regression against these budgets MUST block delivery of the feature
+that caused it.
 
-Rationale: el usuario pasa el 95% de su tiempo en el lector. Un jank ahí destruye
-la percepción de calidad que persigue todo el resto del proyecto.
+Rationale: the user spends 95% of their time in the reader. Jank there destroys
+the perception of quality that the entire rest of the project is chasing.
 
-### V. Excelencia visual con presupuesto medible
+### V. Visual excellence on a measurable budget
 
-La calidad visual es un requisito explícito y verificable, no decorativo.
+Visual quality is an explicit, verifiable requirement, not decoration.
 
-- Existe un sistema de diseño único —tokens de color, tipografía, espaciado,
-  elevación, curvas y duraciones de animación— y toda pantalla MUST consumirlo.
-  Valores mágicos de color, tamaño o duración en el código de UI MUST NOT
-  aparecer.
-- Tematizado ambiental: la paleta de una vista de detalle SHOULD derivarse del
-  color dominante de la portada, siempre pasando por una comprobación de
-  contraste que MUST cumplir el Principio VI.
-- Toda transición MUST tener propósito: comunicar jerarquía, origen o
-  continuidad. Animación sin función semántica MUST NOT añadirse.
-- La densidad y el tamaño de los objetivos MUST adaptarse a la plataforma y a la
-  distancia de uso: táctil de cerca, escritorio con ratón y teclado, y sala con
-  mando a distancia.
-- La composición se inspira en Steam Big Picture —hero, estanterías
-  horizontales, sensación de escaparate curado, foco explícito— adaptada, nunca
-  copiada. El lenguaje de Big Picture está diseñado para mando a tres metros;
-  trasladarlo literalmente a un móvil a treinta centímetros MUST NOT hacerse.
-- La experimentación visual es parte del proceso y está permitida: los
-  prototipos exploratorios MAY saltarse el sistema de diseño, pero MUST NOT
-  llegar a la rama principal sin haberse reconducido a él.
+- There is a single design system — colour, typography, spacing, elevation,
+  animation curve and duration tokens — and every screen MUST consume it. Magic
+  colour, size or duration values MUST NOT appear in UI code.
+- Ambient theming: a detail view's palette SHOULD be derived from the cover's
+  dominant colour, always passing through a contrast check that MUST satisfy
+  Principle VI.
+- Every transition MUST have a purpose: communicating hierarchy, origin or
+  continuity. Animation without semantic function MUST NOT be added.
+- Density and target sizes MUST adapt to the platform and the viewing distance:
+  touch up close, desktop with mouse and keyboard, and living room with a
+  gamepad.
+- Composition draws on Steam Big Picture — hero, horizontal shelves, a curated
+  storefront feel, explicit focus — adapted, never copied. Big Picture's
+  language is designed for a controller at three metres; transplanting it
+  literally to a phone at thirty centimetres MUST NOT be done.
+- Visual experimentation is part of the process and is allowed: exploratory
+  prototypes MAY bypass the design system, but MUST NOT reach the main branch
+  without having been brought back into it.
 
-Rationale: "aesthetic" sin criterios verificables degrada en gusto arbitrario y
-en deuda visual. Los tokens y los presupuestos hacen la ambición auditable.
+Rationale: "aesthetic" without verifiable criteria degrades into arbitrary taste
+and visual debt. Tokens and budgets make the ambition auditable.
 
-### VI. Paridad de entrada y accesibilidad
+### VI. Input parity and accessibility
 
-- Todo flujo completable con el dedo MUST ser completable con teclado y con
-  mando, con orden de foco coherente e indicador de foco visible.
-- Contraste mínimo WCAG AA (4.5:1 para texto normal, 3:1 para texto grande y
-  para indicadores de foco) MUST cumplirse en todos los temas, incluido el
-  tematizado ambiental del Principio V.
-- Objetivos táctiles de al menos 44 px lógicos en móvil.
-- Toda imagen y todo control MUST exponer semántica utilizable por lector de
-  pantalla; los controles solo-icono MUST llevar etiqueta.
-- El escalado de fuente del sistema MUST respetarse sin romper el layout.
+- Every flow completable with a finger MUST be completable with a keyboard and
+  with a gamepad, with a coherent focus order and a visible focus indicator.
+- Minimum WCAG AA contrast (4.5:1 for body text, 3:1 for large text and for
+  focus indicators) MUST hold in every theme, including the ambient theming of
+  Principle V.
+- Touch targets of at least 44 logical pixels on mobile.
+- Every image and every control MUST expose semantics usable by a screen reader;
+  icon-only controls MUST carry a label.
+- System font scaling MUST be honoured without breaking layout.
 
-Rationale: la paridad con mando y teclado no es solo accesibilidad, es un
-requisito de producto derivado de tener escritorio y TV en el alcance. Las dos
-necesidades se resuelven con el mismo trabajo.
+Rationale: keyboard and gamepad parity is not only accessibility, it is a
+product requirement that follows from having desktop and TV in scope. Both needs
+are met by the same work.
 
-### VII. Local-first y soberanía de los datos
+### VII. Local-first and data sovereignty
 
-- Biblioteca, progreso de lectura, categorías, ajustes y descargas son datos
-  locales de primera clase. La app MUST funcionar completa sobre contenido ya
-  descargado, sin red y sin ningún servidor del proyecto.
-- El proyecto MUST NOT depender de un servicio operado por nosotros para
-  ninguna funcionalidad principal.
-- MUST existir exportación e importación de una copia de seguridad completa en
-  un formato documentado y legible, con la que el usuario pueda migrar de
-  dispositivo o abandonar la app.
-- Telemetría: desactivada por defecto. Cualquier recolección MUST ser opt-in
-  explícito, MUST explicar en lenguaje llano qué se envía, y MUST NOT incluir
-  títulos leídos, fuentes usadas ni ningún identificador estable del usuario.
-- Credenciales de trackers y de fuentes MUST guardarse en el almacén seguro de
-  la plataforma, nunca en preferencias en claro, y MUST NOT ser accesibles a las
-  extensiones.
+- Library, reading progress, categories, settings and downloads are first-class
+  local data. The app MUST work fully over already-downloaded content, with no
+  network and no server operated by the project.
+- The project MUST NOT depend on a service operated by us for any core feature.
+- Full backup export and import MUST exist, in a documented and readable format,
+  with which the user can migrate devices or leave the app.
+- Telemetry: off by default. Any collection MUST be explicitly opt-in, MUST
+  explain in plain language what is sent, and MUST NOT include titles read,
+  sources used, or any stable user identifier.
+- Tracker and source credentials MUST be stored in the platform's secure store,
+  never in plaintext preferences, and MUST NOT be reachable by extensions.
 
-### VIII. Test-first en dominio, motor y flujos críticos (NO NEGOCIABLE)
+### VIII. Test-first for domain, engine and critical flows (NON-NEGOTIABLE)
 
-- Toda lógica de dominio y todo el motor de extensiones MUST desarrollarse
-  escribiendo primero la prueba que falla.
-- El contrato de la API de extensiones MUST tener un conjunto de pruebas de
-  contrato, y una extensión de referencia sintética con la que ejercitarlo sin
-  tocar la red.
-- Estos cuatro flujos MUST tener prueba de integración verde en todo momento:
-  añadir un repositorio e instalar una extensión; buscar y abrir un título;
-  leer un capítulo de principio a fin conservando el progreso; descargar un
-  capítulo y leerlo en modo avión.
-- Las pruebas MUST NOT depender de la red ni de fuentes reales: se usan
-  respuestas grabadas.
-- Las pruebas de widget cubren estados vacíos, de carga y de error de cada
-  pantalla, porque son exactamente lo que exige el Principio III.
+- All domain logic and the entire extension engine MUST be developed by writing
+  the failing test first.
+- The extension API contract MUST have a contract test suite, plus a synthetic
+  reference extension to exercise it without touching the network.
+- These four flows MUST have a green integration test at all times: add a
+  repository and install an extension; search for and open a title; read a
+  chapter end to end while preserving progress; download a chapter and read it
+  in airplane mode.
+- Tests MUST NOT depend on the network or on real sources: recorded responses
+  are used.
+- Widget tests cover the empty, loading and error states of every screen,
+  because that is exactly what Principle III demands.
 
-Rationale: en un proyecto de largo plazo mantenido con poca gente, la suite de
-pruebas es lo único que permite refactorizar sin miedo, y los parsers de fuentes
-se rompen constantemente por causas externas.
+Rationale: in a long-lived project maintained by few people, the test suite is
+the only thing that makes fearless refactoring possible, and source parsers
+break constantly for external reasons.
 
-### IX. Contratos versionados y migraciones reversibles
+### IX. Versioned contracts and reversible migrations
 
-- La API que ven las extensiones MUST estar versionada con semver. Un cambio
-  incompatible MUST incrementar MAJOR, y el anfitrión MUST rechazar con un
-  mensaje claro las extensiones cuya versión requerida no soporta.
-- El esquema de la base de datos local MUST tener migraciones versionadas,
-  probadas hacia delante sobre datos reales de la versión anterior. Una
-  migración que pueda perder datos del usuario MUST NOT entregarse sin una copia
-  de seguridad automática previa.
-- El formato de la copia de seguridad MUST estar versionado y MUST poder leer
-  las versiones anteriores.
+- The API exposed to extensions MUST be versioned with semver. A breaking change
+  MUST bump MAJOR, and the host MUST reject, with a clear message, extensions
+  whose required version it does not support.
+- The local database schema MUST have versioned migrations, tested forward
+  against real data from the previous version. A migration that could lose user
+  data MUST NOT ship without a prior automatic backup.
+- The backup format MUST be versioned and MUST be able to read earlier versions.
 
-## Restricciones Técnicas
+## Technical Constraints
 
-**Stack**: Flutter y Dart, canal stable. Motor de extensiones: JavaScript
-interpretado y embebido. Persistencia local embebida, con migraciones
-versionadas. Sin backend propio (Principio VII).
+**Stack**: Flutter and Dart, stable channel. Extension engine: embedded,
+interpreted JavaScript. Embedded local persistence with versioned migrations. No
+backend of our own (Principle VII).
 
-**Plataformas objetivo**: Android e iOS como primarias; macOS, Windows y Linux
-como objetivo declarado. Ninguna decisión de arquitectura MAY excluir una
-plataforma de Flutter sin enmendar esta constitución.
+**Target platforms**: Android and iOS as primary; macOS, Windows and Linux as a
+declared target. No architectural decision MAY exclude a Flutter platform
+without amending this constitution.
 
-**Distribución**: fuera de las tiendas oficiales. Sideload de APK, repositorio
-F-Droid propio y artefactos de escritorio firmados, generados por CI desde el
-primer día. El proyecto MUST NOT asumir la aprobación de App Store ni de Play
-Store, ni condicionar decisiones de producto a sus políticas.
+**Distribution**: outside the official stores. APK sideloading, our own F-Droid
+repository, and signed desktop artifacts produced by CI from day one. The
+project MUST NOT assume App Store or Play Store approval, nor condition product
+decisions on their policies.
 
-**Buena ciudadanía de red**: rate limiting aplicado por el anfitrión y no
-delegado a la extensión; User-Agent identificable; respeto de `Retry-After` y de
-los límites publicados de cada API; caché de respuestas para no repetir
-peticiones. El scraping agresivo o paralelizado sin límite MUST NOT
-implementarse.
+**Network citizenship**: rate limiting enforced by the host and not delegated to
+the extension; an identifiable User-Agent; respect for `Retry-After` and for
+each API's published limits; response caching to avoid repeating requests.
+Aggressive or unbounded parallel scraping MUST NOT be implemented.
 
-**Fuente por defecto**: MangaDex, por tener API pública documentada y límites de
-uso explícitos (Principio III).
+**Default source**: MangaDex, for having a documented public API and explicit
+usage limits (Principle III).
 
-## Flujo de Desarrollo y Puertas de Calidad
+## Development Workflow and Quality Gates
 
-El desarrollo sigue Spec-Driven Development con spec-kit. El orden es
+Development follows Spec-Driven Development with spec-kit. The order is
 `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` →
-`/speckit-implement`, y ninguna funcionalidad se implementa sin spec y plan
-escritos.
+`/speckit-implement`, and no feature is implemented without a written spec and
+plan.
 
-Puertas obligatorias antes de considerar una funcionalidad entregada:
+Mandatory gates before a feature is considered delivered:
 
-1. La spec declara estado vacío, estado de error y fallback (Principio III).
-2. La spec declara sus presupuestos no funcionales cuando toca el lector
-   (Principio IV).
-3. Las pruebas se escribieron primero y la suite completa está verde
-   (Principio VIII).
-4. La UI consume únicamente tokens del sistema de diseño (Principio V).
-5. El flujo es completable con teclado y con mando, y cumple contraste
-   (Principio VI).
-6. Ninguna capacidad nueva se expuso a las extensiones sin pasar por la API
-   anfitriona y sin prueba de contrato (Principios I y IX).
-7. Si hay cambio de esquema, hay migración probada (Principio IX).
+1. The spec declares its empty state, error state and fallback (Principle III).
+2. The spec declares its non-functional budgets when it touches the reader
+   (Principle IV).
+3. Tests were written first and the full suite is green (Principle VIII).
+4. The UI consumes design system tokens exclusively (Principle V).
+5. The flow is completable with keyboard and gamepad, and meets contrast
+   (Principle VI).
+6. No new capability was exposed to extensions without going through the host
+   API and without a contract test (Principles I and IX).
+7. If the schema changed, there is a tested migration (Principle IX).
 
-Las desviaciones MUST registrarse en la tabla *Complexity Tracking* del plan,
-con la alternativa más simple que se rechazó y por qué. Una desviación sin
-justificación escrita bloquea la entrega.
+Deviations MUST be recorded in the plan's *Complexity Tracking* table, together
+with the simpler alternative that was rejected and why. A deviation without a
+written justification blocks delivery.
 
 ## Governance
 
-Esta constitución prevalece sobre cualquier otra práctica, preferencia o
-convención del proyecto.
+This constitution supersedes any other practice, preference or convention in the
+project.
 
-**Enmiendas**: toda modificación MUST hacerse mediante `/speckit-constitution`,
-MUST registrarse en el Sync Impact Report al inicio de este fichero, y MUST
-propagarse a las plantillas dependientes en el mismo cambio. Una enmienda que
-altere un principio marcado NO NEGOCIABLE MUST justificar por escrito qué
-información nueva la motiva.
+**Amendments**: every modification MUST be made through `/speckit-constitution`,
+MUST be recorded in the Sync Impact Report at the top of this file, and MUST be
+propagated to dependent templates in the same change. An amendment that alters a
+principle marked NON-NEGOTIABLE MUST justify in writing what new information
+motivates it.
 
-**Versionado**: semver sobre este documento.
-- MAJOR: se elimina o se redefine un principio de forma incompatible.
-- MINOR: se añade un principio o una sección, o se amplía materialmente una guía.
-- PATCH: aclaraciones, redacción, corrección de erratas sin cambio semántico.
+**Versioning**: semver over this document.
+- MAJOR: a principle is removed or redefined incompatibly.
+- MINOR: a principle or section is added, or guidance is materially expanded.
+- PATCH: clarifications, wording, typo fixes with no semantic change.
 
-**Revisión de cumplimiento**: cada plan MUST superar el *Constitution Check*
-antes de la fase de investigación y volver a superarlo tras el diseño. Cada
-revisión de código MUST verificar las siete puertas de la sección anterior.
+**Language**: this constitution, all specs, plans, task lists, code,
+identifiers, file names, comments, commit messages and configuration files MUST
+be written in English, regardless of the language used in conversation. This
+keeps every project artifact readable by contributors and tooling that do not
+share the maintainer's language.
 
-**Guía en tiempo de desarrollo**: `CLAUDE.md` en la raíz del repositorio recoge
-el contexto operativo y las convenciones concretas; deriva de este documento y
-MUST NOT contradecirlo.
+**Compliance review**: every plan MUST pass the *Constitution Check* before the
+research phase and pass it again after design. Every code review MUST verify the
+seven gates in the previous section.
 
-**Version**: 1.0.0 | **Ratified**: 2026-09-10 | **Last Amended**: 2026-09-10
+**Development-time guidance**: `CLAUDE.md` at the repository root holds the
+operational context and the concrete conventions; it derives from this document
+and MUST NOT contradict it.
+
+**Version**: 1.0.1 | **Ratified**: 2026-09-10 | **Last Amended**: 2026-09-10

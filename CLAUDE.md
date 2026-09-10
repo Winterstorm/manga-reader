@@ -1,108 +1,112 @@
-# MangaReader — Contexto para agentes
+# MangaReader — Agent Context
 
-> Nombre de trabajo. Aún **sin decidir el nombre definitivo**, y hay que decidirlo
-> antes de generar el proyecto Flutter: condiciona el package id de Android, el
-> bundle id de Apple y el título de la constitución.
+> Working title. The **final name is still undecided**, and it has to be settled
+> before generating the Flutter project: it determines the Android package id,
+> the Apple bundle id and the constitution's title.
 
-Lector de manga y cómics en Flutter, multiplataforma completa, con ecosistema de
-extensiones propio. El usuario viene de Tachiyomi y usa Mihon a diario: quiere su
-funcionalidad con una experiencia visual y de usabilidad muy superior.
+A manga and comics reader in Flutter, fully cross-platform, with an extension
+ecosystem of our own. The user comes from Tachiyomi and uses Mihon daily: they
+want that functionality with a far better visual and usability experience.
 
-## Autoridad
+## Authority
 
-`.specify/memory/constitution.md` (v1.0.0, ratificada 2026-09-10) es la fuente de
-verdad. Nueve principios; tres NO NEGOCIABLES (I, III, VIII). Este fichero deriva
-de ella y **no puede contradecirla**. Ante conflicto, gana la constitución.
+`.specify/memory/constitution.md` (v1.0.1, ratified 2026-09-10) is the source of
+truth. Nine principles; three NON-NEGOTIABLE (I, III, VIII). This file derives
+from it and **cannot contradict it**. On conflict, the constitution wins.
 
-## Decisiones cerradas — no reabrir sin enmendar la constitución
+## Settled decisions — do not reopen without amending the constitution
 
-1. **Extensiones portables en JavaScript** sobre motor embebido (QuickJS vía
-   `flutter_qjs` o equivalente). **Nunca APKs** de Tachiyomi/Mihon/Keiyoushi: es
-   bytecode Dalvik y eliminaría iOS, macOS, Windows y Linux de forma
-   irreversible. Se adopta el *modelo* de repos de Keiyoushi (índice JSON remoto,
-   extensiones versionadas por fuente, instalar/actualizar/desinstalar/ajustar
-   desde dentro de la app), no su formato binario.
-2. **Sandbox estricto**: toda E/S de una extensión pasa por una API anfitriona
-   explícita (HTTP con rate limiting del host, preferencias con ámbito propio,
-   parseo HTML/JSON). Sin acceso a ficheros, a la biblioteca ni a credenciales.
-   Timeout y techo de memoria por ejecución.
-3. **Dominio agnóstico al runtime**: interfaz `SourceRepository`; ni la UI ni el
-   dominio conocen el motor JS.
-4. **Online con descarga para leer offline.** Biblioteca, progreso y descargas
-   son datos locales de primera clase, exportables. Sin backend propio.
-5. **Arranque en vacío resuelto**: MangaDex empotrada y activa desde el primer
-   arranque, más un repo preconfigurado. Gestionar extensiones es avanzado, nunca
-   obligatorio.
-6. **Distribución fuera de tiendas**: sideload de APK, F-Droid propio, binarios
-   de escritorio firmados desde CI. No se asume Play Store ni App Store.
-7. **Inspiración de layout: Steam Big Picture** — hero, estanterías
-   horizontales, escaparate curado, foco explícito. **Adaptada, nunca copiada**:
-   su lenguaje es para mando a 3 m, no para un móvil a 30 cm. Sí tiene sentido
-   literal en un target TV/escritorio con mando.
+1. **Portable extensions in JavaScript** on an embedded engine (QuickJS via
+   `flutter_qjs` or equivalent). **Never APKs** from Tachiyomi/Mihon/Keiyoushi:
+   that is Dalvik bytecode and would irreversibly drop iOS, macOS, Windows and
+   Linux. We adopt Keiyoushi's repository *model* (remote JSON index, extensions
+   versioned per source, install/update/uninstall/configure from inside the
+   app), not its binary format.
+2. **Strict sandbox**: all extension I/O goes through an explicit host API (HTTP
+   with host-enforced rate limiting, preferences scoped to the extension,
+   HTML/JSON parsing). No file system, library or credential access. Timeout and
+   memory ceiling per execution.
+3. **Runtime-agnostic domain**: a `SourceRepository` interface; neither the UI
+   nor the domain knows about the JS engine.
+4. **Online with downloads for offline reading.** Library, progress and
+   downloads are first-class local data, exportable. No backend of our own.
+5. **Cold start solved**: MangaDex embedded and active from first launch, plus a
+   preconfigured repository. Managing extensions is advanced, never mandatory.
+6. **Distribution outside the stores**: APK sideloading, our own F-Droid
+   repository, signed desktop binaries from CI. Neither Play Store nor App Store
+   is assumed.
+7. **Layout inspiration: Steam Big Picture** — hero, horizontal shelves, curated
+   storefront, explicit focus. **Adapted, never copied**: its language is meant
+   for a controller at 3 m, not a phone at 30 cm. It does apply literally on a
+   TV/desktop target driven with a gamepad.
 
-Descartadas y por qué: host Kotlin cargando APKs de Keiyoushi (Android-only,
-mata la multiplataforma); cliente de Suwayomi-Server (exige servidor encendido,
-rompe el uso offline en movilidad).
+Rejected and why: a Kotlin host loading Keiyoushi APKs (Android-only, kills
+cross-platform); a Suwayomi-Server client (requires a running server, breaks
+offline use on the move).
 
-## Metodología
+## Methodology
 
-Spec-Driven Development con GitHub Spec Kit. Orden obligatorio:
+Spec-Driven Development with GitHub Spec Kit. Mandatory order:
 
 ```
-/speckit-constitution  → hecho (v1.0.0)
-/speckit-specify       → siguiente
-/speckit-clarify       → recomendado antes de plan
+/speckit-constitution  → done (v1.0.1)
+/speckit-specify       → next
+/speckit-clarify       → recommended before plan
 /speckit-plan
 /speckit-tasks
 /speckit-implement
 ```
 
-Opcionales de calidad: `/speckit-checklist` (tras plan), `/speckit-analyze`
-(tras tasks). Ninguna funcionalidad se implementa sin spec y plan escritos.
+Optional quality steps: `/speckit-checklist` (after plan), `/speckit-analyze`
+(after tasks). No feature is implemented without a written spec and plan.
 
-Las plantillas de `.specify/templates/` ya están alineadas con la constitución:
-- `plan-template.md` tiene las **9 puertas** del Constitution Check.
-- `spec-template.md` exige rellenar **Estados Vacíos/Errores/Fallbacks** y
-  **Presupuestos No Funcionales**.
-- `tasks-template.md`: las pruebas **no son opcionales** (Principio VIII), y
-  define las etiquetas `[TEST] [CONTRACT] [MIGRATION] [DESIGN] [A11Y] [EMPTY] [PERF]`.
+The templates in `.specify/templates/` are already aligned with the constitution:
+- `plan-template.md` carries the **nine gates** of the Constitution Check.
+- `spec-template.md` requires filling in **Empty States/Errors/Fallbacks** and
+  **Non-Functional Budgets**.
+- `tasks-template.md`: tests are **not optional** (Principle VIII), and it
+  defines the `[TEST] [CONTRACT] [MIGRATION] [DESIGN] [A11Y] [EMPTY] [PERF]`
+  labels.
 
-## Estado actual
+## Current status
 
-- [x] Repo git inicializado, spec-kit instalado (`--ai claude`)
-- [x] Constitución v1.0.0 ratificada y propagada a las 3 plantillas
-- [x] `.gitignore` para Flutter multiplataforma
-- [ ] Nombre definitivo del producto
-- [ ] Proyecto Flutter generado (`flutter create`) — **no existe todavía**
-- [ ] Primera spec
+- [x] Git repo initialized, spec-kit installed (`--ai claude`)
+- [x] Constitution v1.0.0 ratified and propagated to the 3 templates
+- [x] `.gitignore` for cross-platform Flutter
+- [x] Constitution and templates translated to English (v1.0.1)
+- [ ] Final product name
+- [ ] Flutter project generated (`flutter create`) — **does not exist yet**
+- [ ] First spec
 
-**Siguiente paso recomendado**: `/speckit-specify` sobre el **motor de
-extensiones y el contrato de la API de fuentes**. Razón: es el Principio I, es la
-decisión más irreversible, y si sale mal invalida todo lo construido encima. La
-UI aesthetic se va a iterar decenas de veces y conviene hacerlo sobre una capa de
-fuentes que ya devuelva datos reales, no sobre mocks.
+**Recommended next step**: `/speckit-specify` on the **extension engine and the
+source API contract**. Reason: it is Principle I, it is the most irreversible
+decision, and if it goes wrong it invalidates everything built on top. The UI
+aesthetic will be iterated dozens of times and that is better done on a source
+layer that already returns real data, not on mocks.
 
-## Entorno verificado (2026-09-10)
+## Verified environment (2026-09-10)
 
-| Herramienta | Versión |
+| Tool | Version |
 |---|---|
 | Flutter | 3.41.7 stable (Dart 3.11.5) |
 | JDK | 21.0.11 (JBR) |
-| Android SDK | presente en `~/Library/Android/sdk` |
+| Android SDK | present at `~/Library/Android/sdk` |
 | git | 2.50.1 |
-| specify (spec-kit) | instalado en `~/.local/bin/specify` |
+| specify (spec-kit) | installed at `~/.local/bin/specify` |
 
-`gh` **no** está instalado (no lo necesita spec-kit; sí lo necesitaría
-`/speckit-taskstoissues`). Flutter tiene una actualización pendiente.
+`gh` is **not** installed (spec-kit does not need it; `/speckit-taskstoissues`
+would). Flutter has a pending update.
 
-## Convenciones
+## Conventions
 
-- **Documentación de specs y constitución: en español.** Código, identificadores,
-  nombres de fichero, mensajes de commit y comentarios: **en inglés**.
-- Presupuestos del Principio IV (p95 < 1500 ms primera página, arranque < 2000 ms,
-  precarga 3+1, frame budget según refresco) son **objetivos razonados, no
-  medidos**. Validar contra un Android de gama baja real antes de la primera
-  release y ajustar con bump MINOR.
-- Sin valores mágicos de color, tamaño o duración en la UI: todo sale de los
-  tokens del sistema de diseño (Principio V).
-- Las pruebas nunca tocan la red ni fuentes reales: respuestas grabadas.
+- **Everything written into the repository is in English**: constitution, specs,
+  plans, task lists, code, identifiers, file names, comments, commit messages,
+  configuration files and documentation. This holds regardless of the language
+  used in conversation — conversation may be in Spanish, artifacts never are.
+- Principle IV budgets (p95 < 1500 ms first page, cold start < 2000 ms, preload
+  3+1, frame budget per refresh rate) are **reasoned targets, not measured
+  ones**. Validate against a real low-end Android device before the first
+  release and adjust with a MINOR bump.
+- No magic colour, size or duration values in the UI: everything comes from
+  design system tokens (Principle V).
+- Tests never touch the network or real sources: recorded responses only.

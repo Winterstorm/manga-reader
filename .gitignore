@@ -1,6 +1,6 @@
-# --- Claude Code / agentes ---
-# Las skills de spec-kit SÍ se versionan: son el flujo de trabajo del proyecto.
-# Lo que no se versiona es cualquier cosa con credenciales o local a la máquina.
+# --- Claude Code / agents ---
+# spec-kit skills ARE versioned: they are the project's workflow.
+# What is never versioned is anything holding credentials or local to the machine.
 .claude/settings.local.json
 .claude/*.local.json
 .claude/state/
@@ -47,14 +47,14 @@ macos/Flutter/ephemeral/
 windows/flutter/ephemeral/
 linux/flutter/ephemeral/
 
-# --- Secretos ---
+# --- Secrets ---
 .env
 .env.*
 !.env.example
 *.pem
 *.p12
 
-# --- Sistema ---
+# --- System ---
 .DS_Store
 Thumbs.db
 *.swp

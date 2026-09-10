@@ -31,21 +31,21 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-*Derivadas de `.specify/memory/constitution.md` v1.0.0. Marcar cada puerta como
-PASS / FAIL / N/A con una línea de justificación. Un FAIL sin entrada en
-Complexity Tracking bloquea la fase de investigación.*
+*Derived from `.specify/memory/constitution.md` v1.0.1. Mark every gate as
+PASS / FAIL / N/A with a one-line justification. A FAIL without an entry in
+Complexity Tracking blocks the research phase.*
 
-| # | Puerta | Principio | Estado |
-|---|--------|-----------|--------|
-| 1 | No se carga ni ejecuta ninguna extensión en formato binario nativo (APK/Dalvik); los paquetes son portables e interpretados | I | |
-| 2 | Toda capacidad nueva expuesta a extensiones pasa por la API anfitriona, con timeout, techo de memoria y rate limiting del lado del host | I | |
-| 3 | Ni la UI ni el dominio importan tipos, errores o símbolos del motor JS; el dominio es testeable con dobles | II | |
-| 4 | La funcionalidad es utilizable sin que el usuario configure fuentes ni repositorios; estado vacío, estado de error y fallback están especificados y sin jerga | III | |
-| 5 | Si toca el lector o la carga de imágenes, declara sus presupuestos (frame budget, p95 de primera página, precarga, techo de caché) y cómo se miden | IV | |
-| 6 | La UI consume únicamente tokens del sistema de diseño; ninguna animación sin función semántica; densidad adaptada a la plataforma objetivo | V | |
-| 7 | Todo flujo es completable con teclado y con mando, con foco visible, contraste AA y semántica para lector de pantalla | VI | |
-| 8 | Los datos nuevos son locales, exportables en la copia de seguridad, y no introducen dependencia de ningún servidor propio ni telemetría por defecto | VII | |
-| 9 | Las pruebas se escriben primero; hay prueba de contrato si cambia la API de extensiones y migración probada si cambia el esquema | VIII, IX | |
+| # | Gate | Principle | Status |
+|---|------|-----------|--------|
+| 1 | No extension in a native binary format (APK/Dalvik) is loaded or executed; packages are portable and interpreted | I | |
+| 2 | Every new capability exposed to extensions goes through the host API, with a timeout, a memory ceiling and host-side rate limiting | I | |
+| 3 | Neither the UI nor the domain imports types, errors or symbols from the JS engine; the domain is testable with test doubles | II | |
+| 4 | The feature is usable without the user configuring sources or repositories; empty state, error state and fallback are specified and jargon-free | III | |
+| 5 | If it touches the reader or image loading, it declares its budgets (frame budget, first-page p95, preload, cache ceiling) and how they are measured | IV | |
+| 6 | The UI consumes design system tokens exclusively; no animation without semantic function; density adapted to the target platform | V | |
+| 7 | Every flow is completable with keyboard and gamepad, with visible focus, AA contrast and screen reader semantics | VI | |
+| 8 | New data is local, included in the backup export, and introduces no dependency on a server of our own and no telemetry by default | VII | |
+| 9 | Tests are written first; there is a contract test if the extension API changes and a tested migration if the schema changes | VIII, IX | |
 
 
 ## Project Structure
