@@ -1,0 +1,112 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// Principle II is a structural claim, and structural claims decay unless
+/// something fails when they stop being true. These tests are that something.
+///
+/// The rule has two halves:
+///   1. Only `lib/engine/` may know that JavaScript, QuickJS or FFI exist.
+///   2. `lib/domain/` may not import from `lib/data/` or `lib/engine/`.
+void main() {
+  final Directory libDir = Directory('lib');
+
+  group('layer structure', () {
+    test('the four layers exist', () {
+      for (final String layer in <String>[
+        'lib/domain',
+        'lib/data',
+        'lib/engine',
+        'lib/app',
+      ]) {
+        expect(
+          Directory(layer).existsSync(),
+          isTrue,
+          reason: '$layer is part of the structure decided in plan.md',
+        );
+      }
+    });
+  });
+
+  group('engine containment', () {
+    test('nothing outside lib/engine names JavaScript, QuickJS or FFI', () {
+      final RegExp forbidden = RegExp(
+        r'\b(quickjs|QuickJS|JSValue|JSRuntime|JSContext)\b'
+        r'|package:ffi/|dart:ffi',
+      );
+      final List<String> offenders = <String>[];
+
+      for (final File file in _dartFiles(libDir)) {
+        if (file.path.startsWith('lib/engine/')) {
+          continue;
+        }
+        final String content = file.readAsStringSync();
+        for (final RegExpMatch match in forbidden.allMatches(content)) {
+          offenders.add('${file.path}: ${match.group(0)}');
+        }
+      }
+
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'The execution engine must be replaceable without touching any '
+            'other layer. Move this code into lib/engine/ and expose it '
+            'behind the source contract instead.',
+      );
+    });
+  });
+
+  group('domain independence', () {
+    test('lib/domain imports nothing from lib/data or lib/engine', () {
+      final RegExp crossLayer = RegExp(
+        r"""import\s+['"](?:package:manga_reader/)?(?:\.\./)*(data|engine)/""",
+      );
+      final List<String> offenders = <String>[];
+
+      for (final File file in _dartFiles(Directory('lib/domain'))) {
+        for (final String line in file.readAsLinesSync()) {
+          if (crossLayer.hasMatch(line)) {
+            offenders.add('${file.path}: ${line.trim()}');
+          }
+        }
+      }
+
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'The domain must be testable with fakes, with no engine and no '
+            'network. An import from data/ or engine/ ends that.',
+      );
+    });
+
+    test('lib/domain imports no Flutter widget library', () {
+      final List<String> offenders = <String>[];
+      for (final File file in _dartFiles(Directory('lib/domain'))) {
+        for (final String line in file.readAsLinesSync()) {
+          if (line.contains('package:flutter/material.dart') ||
+              line.contains('package:flutter/cupertino.dart')) {
+            offenders.add('${file.path}: ${line.trim()}');
+          }
+        }
+      }
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'Domain types must not depend on how anything is drawn.',
+      );
+    });
+  });
+}
+
+Iterable<File> _dartFiles(Directory dir) {
+  if (!dir.existsSync()) {
+    return const <File>[];
+  }
+  return dir
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((File f) => f.path.endsWith('.dart'))
+      .where((File f) => !f.path.endsWith('.g.dart'));
+}

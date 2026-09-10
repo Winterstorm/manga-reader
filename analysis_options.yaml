@@ -1,0 +1,29 @@
+# Strict analysis. Principle II depends on the compiler catching what review
+# will not, so the type system is configured to be unhelpful about shortcuts.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # A dead null-aware or an unused import is a defect, not a style note.
+    unused_import: error
+    unused_local_variable: error
+    dead_code: error
+    invalid_use_of_visible_for_testing_member: error
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "spike/**"
+
+linter:
+  rules:
+    - always_declare_return_types
+    - avoid_dynamic_calls
+    - prefer_final_locals
+    - prefer_single_quotes
+    - require_trailing_commas
+    - unawaited_futures
+    - use_super_parameters

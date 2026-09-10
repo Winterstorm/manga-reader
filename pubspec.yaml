@@ -1,0 +1,43 @@
+name: manga_reader
+description: "Cross-platform manga and comics reader with a portable extension ecosystem."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Local persistence with versioned, testable migrations (Principle IX).
+  drift: ^2.20.0
+  sqlite3_flutter_libs: ^0.5.24
+  # HTTP with a host-owned interceptor chain: rate limit lanes, Retry-After,
+  # User-Agent and response caching. Extensions never reach a client directly.
+  dio: ^5.7.0
+  # Host-side HTML parsing offered to the sandbox as query-in, data-out.
+  html: ^0.15.4
+  # FFI boundary to the project-owned QuickJS build.
+  ffi: ^2.1.3
+  path: ^1.9.0
+  path_provider: ^2.1.4
+  # Phase 4 (deferred): session and credential storage in the platform
+  # secure store. Declared now because the contract reserves its shape.
+  flutter_secure_storage: ^9.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+  drift_dev: ^2.20.0
+  build_runner: ^2.4.13
+  ffigen: ^13.0.0
+  mocktail: ^1.0.4
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

@@ -44,12 +44,12 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 
 **Purpose**: Bring the project into existence. It does not exist yet.
 
-- [ ] T001 Generate the Flutter project at the repository root with `flutter create --org <reverse-dns-prefix> --project-name <dart_package_name> --platforms=android,ios,macos,windows,linux .` — **blocked on the organisation prefix decision** (research R7)
-- [ ] T002 Declare dependencies in `pubspec.yaml`: `drift`, `sqlite3_flutter_libs`, `dio`, `html`, `ffi`, `path_provider`, `flutter_secure_storage`; dev dependencies `drift_dev`, `build_runner`, `ffigen`, `mocktail`, `integration_test`
-- [ ] T003 [P] Configure strict analysis in `analysis_options.yaml`, including `implicit-casts: false` and the lint set the project will hold to
-- [ ] T004 [P] Create the directory skeleton of `lib/domain`, `lib/data`, `lib/engine`, `lib/app`, `native/quickjs`, `test/{contract,integration,unit,performance,fixtures}` per `plan.md`
-- [ ] T005 [P] Add the CI workflow in `.github/workflows/ci.yaml` running `flutter analyze` and `flutter test` on Linux, macOS and Windows runners
-- [ ] T006 [TEST] Write the architecture dependency test in `test/unit/architecture_test.dart` asserting that nothing outside `lib/engine/` names JavaScript, QuickJS or FFI, and that `lib/domain/` imports nothing from `lib/data/` or `lib/engine/` — it must fail meaningfully before the layers exist
+- [X] T001 Generate the Flutter project at the repository root with `flutter create --org <reverse-dns-prefix> --project-name <dart_package_name> --platforms=android,ios,macos,windows,linux .` — **blocked on the organisation prefix decision** (research R7)
+- [X] T002 Declare dependencies in `pubspec.yaml`: `drift`, `sqlite3_flutter_libs`, `dio`, `html`, `ffi`, `path_provider`, `flutter_secure_storage`; dev dependencies `drift_dev`, `build_runner`, `ffigen`, `mocktail`, `integration_test`
+- [X] T003 [P] Configure strict analysis in `analysis_options.yaml`, including `implicit-casts: false` and the lint set the project will hold to
+- [X] T004 [P] Create the directory skeleton of `lib/domain`, `lib/data`, `lib/engine`, `lib/app`, `native/quickjs`, `test/{contract,integration,unit,performance,fixtures}` per `plan.md`
+- [X] T005 [P] Add the CI workflow in `.github/workflows/ci.yaml` running `flutter analyze` and `flutter test` on Linux, macOS and Windows runners
+- [X] T006 [TEST] Write the architecture dependency test in `test/unit/architecture_test.dart` asserting that nothing outside `lib/engine/` names JavaScript, QuickJS or FFI, and that `lib/domain/` imports nothing from `lib/data/` or `lib/engine/` — it must fail meaningfully before the layers exist
 
 ---
 
