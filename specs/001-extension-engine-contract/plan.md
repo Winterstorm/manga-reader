@@ -25,7 +25,7 @@ typed failures it needs, so nothing downstream is blocked by that deferral.
 **Testing**: `flutter_test` for unit and widget tests, `integration_test` for the four constitutional flows, recorded HTTP responses as fixtures, a synthetic reference extension and a suite of deliberately hostile extensions  
 **Target Platform**: Android and iOS primary; macOS, Windows and Linux declared targets  
 **Project Type**: cross-platform Flutter application; this feature is its source and extension layer  
-**Performance Goals**: engine overhead p95 < 50 ms for a typical listing and < 150 ms for a 1000-entry chapter list; cold engine init p95 < 200 ms off the first frame; source layer consuming no more than 10% of the constitution's 1500 ms first-page budget  
+**Performance Goals**: engine overhead p95 < 50 ms for the fixed reference listing payload (`test/fixtures/recorded/listing_reference.json`, 20 items, ~50 KB) and < 150 ms for a 1000-entry chapter list; cold engine init p95 < 200 ms off the first frame; source layer consuming no more than 10% of the constitution's 1500 ms first-page budget  
 **Constraints**: 32 MB engine heap ceiling per extension, 100 MB total with three sources loaded, 200 MB response cache ceiling with LRU eviction; metadata lane 2 in flight and 1/s per source, page image lane 6 in flight; no source call on the UI thread  
 **Scale/Scope**: 61 functional requirements across 8 groups, 14 success criteria, 5 user stories, 13 key entities. Expected steady state of 3–10 enabled sources, chapter lists up to several thousand entries
 
@@ -116,6 +116,23 @@ Covers FR-018 to FR-019c.
 Export and import of installed package references, enabled sources and source
 preferences, with secrets excluded and restores that survive an unobtainable
 package. Covers FR-034 to FR-037.
+
+### The four constitutional integration flows
+
+Principle VIII requires four flows to have a green integration test at all
+times. Only one of them belongs to this feature, and pretending otherwise would
+hide a real gap, so this is where each one arrives:
+
+| Flow | Owner | Status |
+|---|---|---|
+| Add a repository and install an extension | Repository management feature | Not yet specified. This feature covers loading a package that is already present |
+| Search for and open a title | **This feature** | `integration_test/first_launch_test.dart` (T021) |
+| Read a chapter end to end preserving progress | Reader feature | Not yet specified |
+| Download a chapter and read it in airplane mode | Downloads feature | Not yet specified. This feature's offline test (T066) covers cached metadata, not downloaded chapters |
+
+The principle binds the project, not this feature in isolation. Until the other
+three exist, the suite is incomplete by construction and that is a known,
+recorded state rather than an oversight.
 
 ### Phase numbering
 

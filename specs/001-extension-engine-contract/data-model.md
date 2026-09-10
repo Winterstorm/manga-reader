@@ -8,6 +8,20 @@ entities survive restarts, appear in migrations, and some appear in the backup.
 written anywhere. Getting one into the wrong group is how a cache becomes a
 privacy leak or a secret ends up in an export.
 
+## Naming
+
+The specification names entities as a reader would; persistence names them as a
+schema must. The mapping is one-to-one and there is no third concept hiding in
+the gap:
+
+| spec.md Key Entity | Persisted table | Why the name differs |
+|---|---|---|
+| Extension Package | `InstalledPackage` | The table holds only packages actually installed here, not the concept in general |
+| Source | `SourceDescriptor` | The row is the declaration of a source, not the live object that serves requests |
+
+Every other entity keeps its specification name. Use the specification names in
+conversation and in the contracts; use the table names only in `lib/data/`.
+
 ## Persisted entities
 
 ### InstalledPackage

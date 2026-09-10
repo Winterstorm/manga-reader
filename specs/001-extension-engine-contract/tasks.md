@@ -59,18 +59,20 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete. T007 gates everything: if it fails, the engine decision reopens.
 
-- [ ] T007 Build the throwaway engine spike in `spike/quickjs_probe/` and record its measurements in `specs/001-extension-engine-contract/research.md`: builds on all five platforms; an infinite loop is terminated by the interrupt handler inside its deadline; an allocation past `JS_SetMemoryLimit` aborts that call only; execution runs on a dedicated isolate without dropping a UI frame; a realistic listing payload round-trips inside the 50 ms overhead budget. Delete the spike afterwards
+- [ ] T007 Build the throwaway engine spike in `spike/quickjs_probe/` and record its measurements in `specs/001-extension-engine-contract/spike-results.md`, with these exit criteria, all numeric: builds and runs on Android, iOS, macOS, Windows and Linux; a `while(true)` loop is terminated by the interrupt handler within 110% of its 5-second deadline; an allocation past a 32 MB `JS_SetMemoryLimit` aborts that call and leaves a second concurrent runtime unaffected; during a 10-second hostile loop, zero frames exceed the device refresh budget (16.6 ms at 60 Hz, 8.3 ms at 120 Hz); the reference listing payload `test/fixtures/recorded/listing_reference.json` round-trips at p95 under 50 ms over 100 iterations. Delete the spike afterwards; keep the results file
 - [ ] T008 [P] Create the transient domain models in `lib/domain/model/title.dart`, `chapter.dart`, `page_reference.dart`, `paged_result.dart`
 - [ ] T009 [P] Create the sealed `SourceFailure` type in `lib/domain/model/source_failure.dart` with one case per FR-005, including the three Phase 4 cases
 - [ ] T010 Define the `SourceRepository` interface in `lib/domain/repository/source_repository.dart` from `contracts/source-repository.md`, with no reference to any engine, client or database type
 - [ ] T011 [TEST] [CONTRACT] Write the parameterised contract suite in `test/contract/source_repository_contract.dart` that any implementor must pass, covering all six operations, pagination, cancellation, empty results and every `SourceFailure` case
+- [ ] T011a [TEST] [CONTRACT] Extend the contract suite in `test/contract/source_repository_contract.dart` with the degenerate-data cases from the spec's Edge Cases: a chapter with zero pages, duplicated and non-sequential chapter numbers, absent chapter numbers, unparseable or timezone-shifted publication dates, a chapter list of several thousand entries, and an unexpectedly large payload — each asserting a defined outcome rather than a crash
 - [ ] T012 [P] [TEST] Build the fake in-memory source in `test/fixtures/fake_source.dart` and prove it passes the contract suite with no engine and no network (SC-008)
 - [ ] T013 [P] [TEST] Build the recorded-response fixture loader in `test/fixtures/recorded_responses.dart`, with a guard that fails any test attempting a real network call
+- [ ] T013a [P] Create the fixed reference listing payload at `test/fixtures/recorded/listing_reference.json` — 20 items, approximately 50 KB — which every latency budget in this feature is measured against
 - [ ] T014 [TEST] [MIGRATION] Write the Drift migration harness in `test/unit/migration_test.dart` with generated schema snapshots, asserting a forward upgrade over real prior-version data
 - [ ] T015 [MIGRATION] Implement the Drift database and schema version 1 in `lib/data/persistence/` covering `InstalledPackage`, `SourceDescriptor`, `RetiredSourceMapping`, `SourcePreference`, `RateLimitPolicy`, `CachedResponse` and `DeniedCapabilityEvent` per `data-model.md`
 - [ ] T016 [TEST] Write the rate limit lane tests in `test/unit/rate_limit_test.dart`: per-source and per-kind ceilings, metadata 2 in flight and 1/s, page image 6 in flight, `Retry-After` pausing only the offending source, and a declared limit above the ceiling being clamped and recorded (FR-013a to FR-013d)
 - [ ] T017 Implement the `dio` client and its lane scheduler in `lib/data/http/`, with the identifiable User-Agent and `Retry-After` compliance applied as interceptors
-- [ ] T018 [TEST] Write the cache tests in `test/unit/cache_test.dart`: expiry by kind, cache hits consuming no rate budget and no network, LRU eviction at the ceiling, and exclusion from the backup (FR-038 to FR-042)
+- [ ] T018 [TEST] Write the cache tests in `test/unit/cache_test.dart`: the fixed expiry per kind — listings and searches 10 minutes, chapter lists 1 hour, details 24 hours, covers never — a source-declared expiry being honoured when shorter and rejected when longer, an explicit user refresh bypassing and replacing the cache, cache hits consuming no rate budget and no network, LRU eviction at the ceiling, and exclusion from the backup (FR-038, FR-038a, FR-039 to FR-042)
 - [ ] T019 Implement the response cache in `lib/data/cache/`, metadata in Drift and images on the filesystem, with staleness exposed to callers
 - [ ] T019a [TEST] Write cache administration tests in `test/unit/cache_admin_test.dart`: reported size per source and in total, clearing one source, clearing everything, and proving none of it touches the library, reading progress or downloads (FR-041)
 - [ ] T019b Implement the cache administration operations in `lib/data/cache/cache_admin.dart` — size reporting and clearing, per source and entire — as an API the later UI feature renders (FR-041)
@@ -152,6 +154,7 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 - [ ] T045 [US2] Implement package loading and unloading in `lib/engine/package/package_loader.dart`, with lazy instantiation so disabled sources consume no memory or execution time, and discard of every cached response belonging to the removed package's sources (FR-012c, FR-043)
 - [ ] T046 [US2] Implement the host API surface in `lib/engine/hostapi/`: `host.http` with lane selection, `host.parse` for HTML and JSON, `host.prefs` scoped per extension, `host.meta` — exactly the surface in `contracts/host-api.md` and nothing beyond it
 - [ ] T047 [US2] Implement the scoped preference store in `lib/data/persistence/source_preference_dao.dart`, unreachable and non-enumerable across extensions (FR-015)
+- [ ] T047a [US2] Implement declared-settings exposure in `lib/data/source/registry/source_settings.dart`, returning each source's preference declarations as data — type, label, default, options — for the later UI feature to render without knowing the extension's internals (FR-016)
 - [ ] T048 [US2] Implement `ExtensionSourceRepository` in `lib/data/source/extension/extension_source_repository.dart`, satisfying the same contract as the built-in source
 - [ ] T049 [US2] Extend the source registry in `lib/data/source/registry/source_registry.dart` for multi-source packages, per-source enable and disable, and declared search filters (FR-012, FR-012a, FR-003)
 - [ ] T049a [US2] [TEST] Write removal-impact tests in `test/unit/package_removal_test.dart` asserting that removing a package reports exactly which of its sources are in use or referenced by saved data before the removal proceeds, and that cached responses are discarded afterwards (FR-012b, FR-043)
@@ -244,7 +247,7 @@ runtime and a runtime must be contained before it loads code we did not write.
 ### Parallel Opportunities
 
 - Setup: T003, T004, T005 in parallel
-- Foundational: T008 and T009 in parallel; T012 and T013 in parallel once T011 exists; T019a after T019
+- Foundational: T008 and T009 in parallel; T012, T013 and T013a in parallel once T011 exists; T011a extends T011; T019a after T019
 - User Story 1: T020 to T023 in parallel
 - User Story 3: T029 and T031 in parallel
 - User Story 2: T039, T040, T042, T043 in parallel; T049a after T049

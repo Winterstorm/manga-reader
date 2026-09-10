@@ -202,8 +202,11 @@ These are reasoned initial targets, not measured ones, consistent with
 low-end Android device before the first release.
 
 - **Latency**: engine overhead — the time spent loading, executing and validating
-  an extension call, excluding network time — p95 under 50 ms for a listing
-  response of typical size, and under 150 ms for a chapter list of 1000 entries.
+  an extension call, excluding network time — p95 under 50 ms for the reference
+  listing payload, and under 150 ms for a chapter list of 1000 entries. The
+  reference listing payload is fixed, not descriptive: 20 items, approximately
+  50 KB, stored as `test/fixtures/recorded/listing_reference.json`, so the
+  number means the same thing in every run.
   Cold engine initialization for the first call after app start: p95 under
   200 ms, and it MUST NOT block the app's first interactive frame. End to end,
   the source layer MUST leave the constitution's budget of p95 < 1500 ms to first
@@ -274,19 +277,20 @@ low-end Android device before the first release.
 - **FR-013d**: Rate limiting MUST be enforced by the host. Extension code MUST NOT be able to bypass, raise or disable it, including through its declared limits.
 - **FR-014**: The host MUST provide HTML and JSON parsing utilities to extensions, so that parsing does not require capabilities beyond the sandbox.
 - **FR-015**: The host MUST provide each extension a preference store scoped to that extension, readable and writable only by it.
-- **FR-016**: An extension MUST be able to declare user-facing settings (such as preferred language or content filters) that the app can render without knowing the extension's internals.
+- **FR-016**: An extension MUST be able to declare user-facing settings (such as preferred language or content filters), and the host MUST expose those declarations as data — type, label, default, options — so the app can render them without knowing the extension's internals.
 - **FR-017**: The host API MUST expose no capability beyond those explicitly specified; anything not granted is denied by default.
 - **FR-018**: When a source responds with a bot-protection challenge, the host MUST offer assisted manual resolution: it opens an embedded browser for that source, the person completes the challenge themselves, and the host keeps the resulting session. The host MUST NOT attempt to defeat challenges automatically.
-- **FR-018a**: A session obtained this way MUST be held by the host, scoped to the source that earned it, and attached to that source's requests by the host. Extension code MUST NOT be able to read it.
+- **FR-018a**: A session obtained this way MUST be held by the host, scoped to the source that earned it, and attached to that source's requests by the host. Extension code MUST NOT be able to read it — a specific case of FR-020, restated because it is the one most likely to be eroded by a convenience shortcut.
 - **FR-018b**: On a platform where no embedded browser is available, a challenged source MUST fail with the same plain-language message and recovery actions as any unreachable source. It MUST NOT hang, and MUST NOT retry indefinitely.
 - **FR-019**: A source that requires a sign-in MUST declare that need declaratively rather than implementing it. The host performs the authentication exchange, stores the resulting secret in the platform secure store scoped to that source, and attaches it to that source's requests.
-- **FR-019a**: Extension code MUST NOT receive, read, or be able to derive the person's credentials or the resulting session secret, at any point in any operation.
+- **FR-019a**: Extension code MUST NOT receive, read, or be able to derive the person's credentials or the resulting session secret, at any point in any operation — a specific case of FR-020, restated for the same reason as FR-018a.
 - **FR-019b**: When authentication is absent, expired or rejected, the operation MUST fail with its own distinct failure type, never as a generic source error.
 - **FR-019c**: Signing out of a source MUST erase its stored secret and its stored session, and MUST take effect on the next request without an app restart.
 
 **Response caching**
 
-- **FR-038**: The host MUST cache source responses on disk, scoped per source, with an expiry that depends on the kind of response: listings and search results expire within minutes, title details and chapter lists within hours, cover images do not expire.
+- **FR-038**: The host MUST cache source responses on disk, scoped per source, with an expiry fixed per kind of response: popular and latest listings 10 minutes, search results 10 minutes, chapter lists 1 hour, title details 24 hours, cover images never. These are defaults; a source MAY declare a shorter expiry but MUST NOT declare a longer one.
+- **FR-038a**: An explicit refresh requested by the user MUST bypass the cache for the content being refreshed and replace it, regardless of its remaining lifetime.
 - **FR-039**: A cache hit MUST NOT consume the source's rate limit budget and MUST NOT reach the network.
 - **FR-040**: Cached content MUST be served when the device is offline or the source is unreachable, and MUST be presented as possibly out of date rather than as fresh.
 - **FR-041**: The user MUST be able to see how much space the cache occupies and clear it, both per source and entirely, without affecting the library, reading progress or downloaded chapters.
@@ -374,4 +378,4 @@ low-end Android device before the first release.
 - Automatic defeat of bot-protection challenges is rejected on purpose: it is an unwinnable maintenance race and it enlarges the sandbox's attack surface for a benefit that expires with each vendor update.
 - Choosing the specific JavaScript engine, the package archive format, the embedded-browser component per platform, and the on-disk layout are implementation decisions for `/speckit-plan`, not for this specification.
 - Browsing extension repositories, installing, updating and removing extensions through the interface is a separate feature. This specification covers loading a package that is already present, and the contract it must satisfy.
-- Four capabilities specified here are reached by the user through a control this feature does not draw: the adult-content switch (FR-009b), per-source enable and disable (FR-012a), inspecting the denied-capability log (FR-024), and seeing and clearing the cache (FR-041). This feature owns their state and their operations and MUST expose both; the later user-interface feature owns their screens. The keyboard, gamepad, focus, contrast and screen-reader obligations of Principle VI travel with the controls to that feature — they are deferred, never waived.
+- Five capabilities specified here are reached by the user through a control this feature does not draw: the adult-content switch (FR-009b), per-source enable and disable (FR-012a), source-declared settings (FR-016), inspecting the denied-capability log (FR-024), and seeing and clearing the cache (FR-041). This feature owns their state and their operations and MUST expose both; the later user-interface feature owns their screens. The keyboard, gamepad, focus, contrast and screen-reader obligations of Principle VI travel with the controls to that feature — they are deferred, never waived.

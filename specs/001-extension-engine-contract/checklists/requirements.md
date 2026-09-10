@@ -66,4 +66,15 @@
   FR-011a-c, FR-013a-d, FR-034 to FR-043, a Storage budget, a rewritten Offline
   behaviour budget, three empty-state rows, nine edge cases, three key entities
   and SC-010 to SC-014. Re-validated: all checklist items still pass.
+- `/speckit-analyze` pass 2026-09-10: 15 findings, 1 CRITICAL. All remediated.
+  The critical one was gate 7 in `plan.md` marked N/A on the false premise that
+  this feature produces no user-facing capability; five controls are in scope
+  here as state and operations, with their rendering and their Principle VI
+  obligations transferred to the UI feature rather than waived. Coverage gaps
+  closed for FR-012b, FR-016, FR-041, FR-043 and SC-007. Cache expiry and the
+  latency reference payload were given concrete values so their tests can
+  assert something. Terminology, phase numbering, the integration-test path and
+  a wrong requirement count corrected. Explicit citation coverage after the
+  pass: 82% of FR, 100% of SC; the remaining eleven are covered by tasks that
+  do not cite their identifier.
 - Items marked incomplete require spec updates before `/speckit.clarify` or `/speckit.plan`
