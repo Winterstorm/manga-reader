@@ -16,8 +16,14 @@ from it and **cannot contradict it**. On conflict, the constitution wins.
 
 ## Settled decisions — do not reopen without amending the constitution
 
-1. **Portable extensions in JavaScript** on an embedded engine (QuickJS via
-   `flutter_qjs` or equivalent). **Never APKs** from Tachiyomi/Mihon/Keiyoushi:
+1. **Portable extensions in JavaScript** on an embedded engine: a
+   project-owned Dart FFI binding to QuickJS (quickjs-ng), built from source
+   for all five platforms. `flutter_qjs` was the original candidate and is
+   **out** — last published four years ago; `flutter_js` is out because it uses
+   JavaScriptCore on Apple platforms, which has no public memory-limit API and
+   so cannot satisfy the per-call memory ceiling that Principle I requires. See
+   `specs/001-extension-engine-contract/research.md` R1. **Never APKs** from
+   Tachiyomi/Mihon/Keiyoushi:
    that is Dalvik bytecode and would irreversibly drop iOS, macOS, Windows and
    Linux. We adopt Keiyoushi's repository *model* (remote JSON index, extensions
    versioned per source, install/update/uninstall/configure from inside the
@@ -50,10 +56,10 @@ Spec-Driven Development with GitHub Spec Kit. Mandatory order:
 
 ```
 /speckit-constitution  → done (v1.0.1)
-/speckit-specify       → next
-/speckit-clarify       → recommended before plan
-/speckit-plan
-/speckit-tasks
+/speckit-specify       → done (001-extension-engine-contract)
+/speckit-clarify       → done (5 questions resolved)
+/speckit-plan          → done (phased, Phase 4 deferred)
+/speckit-tasks         → next
 /speckit-implement
 ```
 
@@ -74,15 +80,16 @@ The templates in `.specify/templates/` are already aligned with the constitution
 - [x] Constitution v1.0.0 ratified and propagated to the 3 templates
 - [x] `.gitignore` for cross-platform Flutter
 - [x] Constitution and templates translated to English (v1.0.1)
-- [ ] Final product name
+- [x] Spec 001 written, clarified and planned — extension engine and source
+      API contract, phased, with Phase 4 (sessions and sign-in) deferred until
+      the design system exists
+- [ ] Reverse-DNS organisation prefix for `flutter create` — blocks Phase 1
+- [ ] Final product name — blocks distribution, not development
 - [ ] Flutter project generated (`flutter create`) — **does not exist yet**
-- [ ] First spec
 
-**Recommended next step**: `/speckit-specify` on the **extension engine and the
-source API contract**. Reason: it is Principle I, it is the most irreversible
-decision, and if it goes wrong it invalidates everything built on top. The UI
-aesthetic will be iterated dozens of times and that is better done on a source
-layer that already returns real data, not on mocks.
+**Recommended next step**: `/speckit-tasks` for feature 001. The plan's Phase 0
+is a throwaway engine spike with measured exit criteria; if it fails, the engine
+decision reopens before anything is built on top of it.
 
 ## Verified environment (2026-09-10)
 
@@ -110,3 +117,10 @@ would). Flutter has a pending update.
 - No magic colour, size or duration values in the UI: everything comes from
   design system tokens (Principle V).
 - Tests never touch the network or real sources: recorded responses only.
+
+## Active Technologies
+- Dart 3.11.5 / Flutter 3.41.7 (stable) + project-owned FFI binding to QuickJS (quickjs-ng), built from source; `drift` for local persistence and versioned migrations; `dio` for HTTP with a host-enforced interceptor chain; `package:html` for host-side HTML parsing; `webview_flutter` and platform equivalents for Phase 4 only (001-extension-engine-contract)
+- SQLite via Drift, with generated per-version schema snapshots and forward migration tests; filesystem for the image cache (001-extension-engine-contract)
+
+## Recent Changes
+- 001-extension-engine-contract: Added Dart 3.11.5 / Flutter 3.41.7 (stable) + project-owned FFI binding to QuickJS (quickjs-ng), built from source; `drift` for local persistence and versioned migrations; `dio` for HTTP with a host-enforced interceptor chain; `package:html` for host-side HTML parsing; `webview_flutter` and platform equivalents for Phase 4 only

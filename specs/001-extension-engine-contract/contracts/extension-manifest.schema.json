@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/extension-manifest-1.json",
+  "title": "Extension Manifest",
+  "description": "Metadata an extension package must declare before any of its code is executed.",
+  "type": "object",
+  "required": ["manifestVersion", "packageId", "name", "version", "requiredHostApi", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "manifestVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "packageId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$",
+      "description": "Immutable reverse-DNS identifier for the package."
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of this package."
+    },
+    "requiredHostApi": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Minimum host API version required. A MAJOR the host does not implement is refused at load time."
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One package may declare several sources (FR-012).",
+      "items": {
+        "type": "object",
+        "required": ["sourceId", "name", "language", "entry"],
+        "additionalProperties": false,
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$",
+            "description": "Immutable once published. Unique across all loaded packages."
+          },
+          "name": { "type": "string", "minLength": 1 },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+            "description": "Exactly one language per source."
+          },
+          "icon": { "type": "string", "description": "Path to an icon inside the package." },
+          "isAdult": {
+            "type": "boolean",
+            "default": false,
+            "description": "Adult sources are hidden until the user turns them on (FR-009a)."
+          },
+          "entry": { "type": "string", "description": "Path to the code bundle inside the package." },
+          "rateLimits": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Optional. Clamped to the host ceiling; a clamp is recorded, never silently honoured (FR-013b).",
+            "properties": {
+              "metadata": { "$ref": "#/$defs/lane" },
+              "pageImage": { "$ref": "#/$defs/lane" }
+            }
+          },
+          "preferences": {
+            "type": "array",
+            "description": "User-facing settings the app renders without knowing the extension's internals (FR-016).",
+            "items": {
+              "type": "object",
+              "required": ["key", "type", "label"],
+              "additionalProperties": false,
+              "properties": {
+                "key": { "type": "string", "minLength": 1 },
+                "type": { "enum": ["bool", "text", "select", "multiSelect"] },
+                "label": { "type": "string", "minLength": 1 },
+                "default": {},
+                "options": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "authentication": {
+            "type": "object",
+            "description": "Phase 4. Declarative only; the host performs the exchange and the extension never sees the secret (FR-019).",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "retiredSources": {
+      "type": "array",
+      "description": "Maps retired source identifiers to their replacements. Applied exactly once (FR-011b).",
+      "items": {
+        "type": "object",
+        "required": ["retiredSourceId", "replacementSourceId"],
+        "additionalProperties": false,
+        "properties": {
+          "retiredSourceId": { "type": "string" },
+          "replacementSourceId": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxInFlight": { "type": "integer", "minimum": 1 },
+        "maxPerSecond": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}
