@@ -14,6 +14,19 @@ flutter create --org <reverse-dns-you-control> --project-name <dart_package_name
 Both are changeable before distribution. The application identifier only becomes
 expensive to change once a binary has reached a real device (research R7).
 
+## Environment requirement: the JDK
+
+Android Studio bundles JDK 25, and Gradle 8.14's embedded Kotlin compiler
+cannot parse that version string — the build dies during configuration with
+the bare message `25.0.2`. Point Flutter at a JDK between 17 and 24:
+
+```bash
+flutter config --jdk-dir="/path/to/jdk-21"
+```
+
+Reversible with `flutter config --jdk-dir=`. The durable fix is upgrading the
+Gradle wrapper and the Android Gradle Plugin, which is not yet a task.
+
 ## Running the tests
 
 ```bash
