@@ -75,6 +75,35 @@
 - What happens when [boundary condition]?
 - How does system handle [error scenario]?
 
+## Estados Vacíos, Errores y Fallbacks *(obligatorio — Principio III)*
+
+<!--
+  Ninguna spec pasa el Constitution Check sin esta sección rellena.
+  Redactar los mensajes en lenguaje llano, sin jerga técnica, y con una acción
+  concreta que devuelva al usuario a un camino útil.
+-->
+
+| Situación | Qué ve el usuario | Acción que se le ofrece |
+|-----------|-------------------|-------------------------|
+| Sin datos todavía (primer uso) | | |
+| Sin resultados para su búsqueda o filtro | | |
+| Sin conexión de red | | |
+| La fuente responde con error o no responde | | |
+| El usuario no ha instalado ninguna extensión | | |
+
+## Presupuestos No Funcionales *(obligatorio si toca el lector, la red o la carga de imágenes — Principio IV)*
+
+<!--
+  Declarar objetivos medibles y cómo se van a medir. Si la funcionalidad no toca
+  ninguna de esas tres áreas, escribir "N/A" y por qué.
+-->
+
+- **Latencia**:
+- **Frames**:
+- **Memoria**:
+- **Comportamiento offline**:
+- **Método de medición**:
+
 ## Requirements *(mandatory)*
 
 <!--

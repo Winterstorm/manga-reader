@@ -1,0 +1,60 @@
+# --- Claude Code / agentes ---
+# Las skills de spec-kit SÍ se versionan: son el flujo de trabajo del proyecto.
+# Lo que no se versiona es cualquier cosa con credenciales o local a la máquina.
+.claude/settings.local.json
+.claude/*.local.json
+.claude/state/
+.claude/todos/
+
+# --- Dart / Flutter ---
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+*.lock.bak
+.flutter-plugins
+.flutter-plugins-dependencies
+doc/api/
+coverage/
+*.mocks.dart
+
+# --- Android ---
+android/.gradle/
+android/local.properties
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
+*.apk
+*.aab
+
+# --- iOS / macOS ---
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework/
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+macos/Pods/
+macos/Flutter/Flutter-Debug.xcconfig
+macos/Flutter/Flutter-Release.xcconfig
+macos/Flutter/ephemeral/
+**/xcuserdata/
+**/DerivedData/
+*.ipa
+
+# --- Windows / Linux ---
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+
+# --- Secretos ---
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+
+# --- Sistema ---
+.DS_Store
+Thumbs.db
+*.swp

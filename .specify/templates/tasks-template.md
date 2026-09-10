@@ -8,7 +8,22 @@ description: "Task list template for feature implementation"
 **Input**: Design documents from `/specs/[###-feature-name]/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests**: NO son opcionales en este proyecto. El Principio VIII de
+`.specify/memory/constitution.md` es NO NEGOCIABLE: toda lógica de dominio y todo
+el motor de extensiones se desarrollan escribiendo primero la prueba que falla, y
+cada pantalla lleva pruebas de widget de sus estados vacío, de carga y de error.
+Las tareas de prueba MUST preceder a las de implementación que cubren, y MUST NOT
+depender de la red ni de fuentes reales (se usan respuestas grabadas).
+
+**Categorías de tarea exigidas por la constitución** — incluir cuando apliquen:
+
+- `[TEST]` prueba que falla, escrita antes de la implementación (Principio VIII)
+- `[CONTRACT]` prueba de contrato de la API de extensiones (Principios I, IX)
+- `[MIGRATION]` migración de esquema versionada y probada (Principio IX)
+- `[DESIGN]` tokens del sistema de diseño, nunca valores mágicos (Principio V)
+- `[A11Y]` navegación por teclado y mando, foco visible, contraste, semántica (Principio VI)
+- `[EMPTY]` estado vacío, estado de error y fallback de la pantalla (Principio III)
+- `[PERF]` medición contra el presupuesto declarado en la spec (Principio IV)
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
