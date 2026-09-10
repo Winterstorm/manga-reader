@@ -5,6 +5,16 @@
 **Status**: Draft  
 **Input**: User description: "Extension engine and source API contract. Define the portable JavaScript extension runtime, its sandbox boundary, the host API surface an extension may call (HTTP with host-enforced rate limiting, extension-scoped preferences, HTML/JSON parsing), the extension package format and manifest, the versioned contract between host and extension, and the runtime-agnostic SourceRepository domain interface the app consumes. Include the embedded MangaDex default source required by Principle III. Out of scope: repository browsing and extension install/update UI, library, reader, and downloads."
 
+## Clarifications
+
+### Session 2026-09-10
+
+- Q: When an extension update changes or drops a source identifier that saved data already references, what happens? → A: Identifiers are immutable, and a manifest may declare an explicit old→new alias map the host applies once to migrate saved references; anything not aliased leaves its references orphaned but preserved.
+- Q: What does this layer contribute to the backup export? → A: Installed package references (identifier, version, originating repository), which sources are enabled, and all source preferences. Sessions and credentials are excluded and must be re-established after a restore.
+- Q: How are source responses cached? → A: On disk, all response kinds, with expiry by kind (listings and searches in minutes, details and chapter lists in hours, covers indefinitely), user-clearable, excluded from the backup, and served offline marked as possibly out of date.
+- Q: What are the default concurrency and rate limits? → A: Per source and per request kind. Metadata defaults to 2 in flight and 1 per second; page images get a wider lane defaulting to 6 in flight. A source may declare its own, clamped by a host ceiling it cannot exceed.
+- Q: What does the app do with a source's adult-content declaration? → A: Adult sources are hidden by default behind a single setting, never asked about during onboarding, with no repeated warnings once enabled. Individual results from non-adult sources are not filtered.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read from a working source on first launch (Priority: P1)
@@ -151,6 +161,15 @@ Assert in both cases that the extension never observes the secret.
 - The user completes a challenge in the embedded browser but the source still refuses.
 - A source demands a sign-in only for some of its content, and browsing must keep working for the rest.
 - A package declares a source the user has disabled, and something saved earlier still refers to it.
+- A package update drops a source entirely, or renames its identifier without declaring a mapping.
+- A declared mapping points at a replacement identifier that does not exist, or forms a chain across several updates.
+- A source changes its adult-content declaration in an update, in either direction, while saved data references it.
+- A source declares a rate limit above the host's absolute ceiling.
+- A source starts throttling while several page images from it are already in flight.
+- Cached content still lists a title the source has since removed.
+- The cache reaches its ceiling in the middle of a browsing session.
+- A backup written by a newer app version is restored into an older one.
+- A backup is restored onto a device that already has some of the same packages installed at different versions.
 
 ## Empty States, Errors and Fallbacks *(mandatory — Principle III)*
 
@@ -158,7 +177,7 @@ Assert in both cases that the extension never observes the secret.
 |-----------|--------------------|----------------|
 | No data yet (first use) | The built-in source's popular listing, already populated — the user never faces an unconfigured app | None needed; browsing works immediately |
 | No results for their search or filter | "No titles match *<query>* in *<source name>*." | Clear the search, adjust filters, or switch to another available source |
-| No network connection | "You're offline, so new titles can't be loaded." | Retry, and open what is already downloaded |
+| No network connection | The last known content, labelled "Saved from <when>, may be out of date". Only where nothing was ever loaded: "You're offline, so new titles can't be loaded." | Retry, and open what is already downloaded |
 | The source returns an error or does not respond | "*<Source name>* isn't responding right now." No status codes, no stack traces. | Retry, switch source, or open that source's settings |
 | The user has installed no extensions | Never a dead end: the built-in source is always present and active. Extension management is presented as optional. | Browse with the built-in source, or explore extensions if they choose to |
 
@@ -172,6 +191,8 @@ Additional states specific to this feature:
 | A source demands human verification | "*<Source name>* wants to check you're a person." No mention of the protection vendor. | Open the check and complete it, or switch source |
 | Human verification is impossible on this platform | Treated exactly as an unreachable source; no dead-end explaining a capability the platform lacks. | Retry, switch source, or open downloaded content |
 | A source requires signing in | "*<Source name>* needs you to sign in before it will show this." | Sign in, or switch source |
+| Every installed source is hidden by the adult-content setting | "You have sources installed, but your content setting is hiding them." | Change the setting, or browse with the built-in source |
+| A restored backup references a package that can no longer be downloaded | "*<Package name>* isn't available any more. The titles you saved from it are still here, marked unavailable." | Find a replacement source, or export and keep the affected titles |
 | A stored sign-in has expired | "Your sign-in for *<Source name>* has expired." | Sign in again, or sign out and browse what is public |
 
 ## Non-Functional Budgets *(mandatory if it touches the reader, the network or image loading — Principle IV)*
@@ -189,6 +210,8 @@ low-end Android device before the first release.
   chapter page intact. Steps that wait for a person — completing a verification
   check, signing in — are excluded from every latency budget; what is measured
   there is the overhead the host adds around them, which MUST stay under 100 ms.
+  The page image lane MUST be able to sustain the constitution's 3-forward and
+  1-back preload without exceeding its concurrency ceiling.
 - **Frames**: no source call runs on the UI thread. No extension execution causes
   a dropped frame in a scrolling listing; frame build and raster stay within the
   device's refresh budget while results stream in.
@@ -196,10 +219,15 @@ low-end Android device before the first release.
   an initial target of 32 MB of engine heap per extension instance. Total engine
   overhead with three sources loaded stays under 100 MB. Decoded images are not
   the engine's concern: the contract returns page references, never image bytes.
-- **Offline behaviour**: every operation fails fast and distinguishably when there
-  is no connectivity — a connectivity error, never a source error and never a
-  hang. No source call waits longer than its declared timeout, offline or not.
-  Nothing in this feature is required for already-downloaded content to be read.
+- **Storage**: the response cache has an explicitly configured ceiling with
+  least-recently-used eviction, with an initial target of 200 MB, and it MUST
+  never grow without bound. Cover images are counted against that ceiling.
+- **Offline behaviour**: an operation with usable cached content MUST answer
+  from the cache, marked as possibly out of date, rather than failing. Where
+  nothing is cached, it MUST fail fast and distinguishably — a connectivity
+  error, never a source error and never a hang. No source call waits longer than
+  its declared timeout, offline or not. Nothing in this feature is required for
+  already-downloaded content to be read.
 - **Measurement method**: instrumented benchmarks over recorded responses for
   engine overhead, so the numbers exclude network variance and stay reproducible
   in CI; a device profile run on a real low-end Android for cold start and frame
@@ -222,10 +250,16 @@ low-end Android device before the first release.
 **Extension packaging and lifecycle**
 
 - **FR-007**: An extension MUST be distributed as a portable, interpreted package. The system MUST NOT load, link or execute platform-native binaries as extensions.
-- **FR-008**: Every package MUST carry a manifest declaring at minimum: package identifier, human-readable name, package version, required host API version, and the sources it provides.
+- **FR-008**: Every package MUST carry a manifest declaring at minimum: package identifier, human-readable name, package version, required host API version, and the sources it provides. It MAY additionally declare a map of retired source identifiers to their replacements.
 - **FR-009**: Each declared source MUST carry a stable identifier, a display name, a language, an icon, and whether it contains adult content.
+- **FR-009a**: A source declared as containing adult content MUST be hidden by default: it MUST NOT appear in browsing, in search, or in source lists until the user turns it on.
+- **FR-009b**: Revealing adult sources MUST be a single setting, applied once and remembered. It MUST NOT be part of onboarding, and once enabled the app MUST NOT repeat warnings or confirmations.
+- **FR-009c**: Results from sources not declared as adult MUST NOT be filtered by content. Per-result content filtering is out of scope for this feature.
 - **FR-010**: The system MUST support loading, unloading and reloading an extension while the app is running, without restarting the app.
 - **FR-011**: Source identifiers MUST be unique across all loaded extensions; a collision MUST be refused and reported, never silently resolved.
+- **FR-011a**: A source identifier MUST be immutable once published. A package update that changes an identifier MUST be treated as introducing a different source, never as renaming the existing one.
+- **FR-011b**: A manifest MAY declare an explicit map from retired source identifiers to their replacements. The host MUST apply each mapping exactly once, migrate saved references to the replacement, and record that the migration happened so it is neither repeated nor silent.
+- **FR-011c**: Saved references to a source that is no longer available and not covered by such a mapping MUST be preserved read-only and shown to the user as belonging to an unavailable source. They MUST NOT be deleted, and MUST NOT be silently re-pointed at a different source.
 - **FR-012**: One package MAY declare several sources, so a single codebase can serve many sites of the same family, or one site in many languages.
 - **FR-012a**: The user MUST be able to enable and disable each source individually, even when several arrive inside the same package. Installation and removal operate on the package; visibility and use operate on the source.
 - **FR-012b**: Removing a package MUST remove every source it provides. If any of them is in use or referenced by saved data, the user MUST be told which ones before the removal proceeds.
@@ -234,6 +268,10 @@ low-end Android device before the first release.
 **Host API surface**
 
 - **FR-013**: An extension MUST be able to perform HTTP requests only through the host, which MUST apply rate limiting, timeouts, a project-identifiable User-Agent, and `Retry-After` compliance on the extension's behalf.
+- **FR-013a**: Rate limiting MUST be applied per source and per request kind. Metadata requests default to at most 2 in flight and at most 1 per second. Page image requests use a separate, wider lane defaulting to at most 6 in flight, so the reader's preload requirement is reachable without loosening the metadata limits.
+- **FR-013b**: A source MAY declare its own limits. The host MUST enforce an absolute ceiling that a declared limit cannot exceed; a declaration above the ceiling MUST be clamped to it and the clamping recorded in the log the user can inspect, never silently honoured.
+- **FR-013c**: The host MUST honour a source's throttling responses, including `Retry-After`, by pausing that source's lanes for the requested time. Other sources MUST be unaffected.
+- **FR-013d**: Rate limiting MUST be enforced by the host. Extension code MUST NOT be able to bypass, raise or disable it, including through its declared limits.
 - **FR-014**: The host MUST provide HTML and JSON parsing utilities to extensions, so that parsing does not require capabilities beyond the sandbox.
 - **FR-015**: The host MUST provide each extension a preference store scoped to that extension, readable and writable only by it.
 - **FR-016**: An extension MUST be able to declare user-facing settings (such as preferred language or content filters) that the app can render without knowing the extension's internals.
@@ -245,6 +283,15 @@ low-end Android device before the first release.
 - **FR-019a**: Extension code MUST NOT receive, read, or be able to derive the person's credentials or the resulting session secret, at any point in any operation.
 - **FR-019b**: When authentication is absent, expired or rejected, the operation MUST fail with its own distinct failure type, never as a generic source error.
 - **FR-019c**: Signing out of a source MUST erase its stored secret and its stored session, and MUST take effect on the next request without an app restart.
+
+**Response caching**
+
+- **FR-038**: The host MUST cache source responses on disk, scoped per source, with an expiry that depends on the kind of response: listings and search results expire within minutes, title details and chapter lists within hours, cover images do not expire.
+- **FR-039**: A cache hit MUST NOT consume the source's rate limit budget and MUST NOT reach the network.
+- **FR-040**: Cached content MUST be served when the device is offline or the source is unreachable, and MUST be presented as possibly out of date rather than as fresh.
+- **FR-041**: The user MUST be able to see how much space the cache occupies and clear it, both per source and entirely, without affecting the library, reading progress or downloaded chapters.
+- **FR-042**: The cache MUST be excluded from the backup export.
+- **FR-043**: Removing a package MUST discard its sources' cached responses. Signing out of a source MUST discard every cached response that was retrieved using that sign-in.
 
 **Sandbox and isolation**
 
@@ -266,6 +313,13 @@ low-end Android device before the first release.
 - **FR-029**: The built-in source MUST implement the identical contract as third-party sources, and MUST be exercised by the identical contract test suite.
 - **FR-030**: The built-in source MUST respect its provider's published rate limits and identify the client honestly.
 
+**Portability and backup**
+
+- **FR-034**: The backup export MUST include, from this layer: the identifier, version and originating repository of every installed package; which of their sources are enabled; and every source preference value.
+- **FR-035**: The backup export MUST NOT contain sessions, credentials or any other secret, in any form. After a restore, sign-ins and verification checks MUST be performed again.
+- **FR-036**: A restore MUST complete even when a referenced package can no longer be obtained. The affected sources MUST be reported as unavailable and their saved references preserved under FR-011c, rather than failing the restore.
+- **FR-037**: This layer's contribution to the backup MUST be versioned and documented, and a later app version MUST be able to read what an earlier one wrote.
+
 **Domain abstraction**
 
 - **FR-031**: The application's domain and user interface MUST depend only on the source contract, never on the extension execution engine, its types, or its errors.
@@ -274,12 +328,14 @@ low-end Android device before the first release.
 
 ### Key Entities
 
-- **Extension Package**: a distributable unit of source code and metadata. Identifier, name, version, required host API version, the one or more sources it provides, and its granted capability set.
+- **Extension Package**: a distributable unit of source code and metadata. Identifier, name, version, required host API version, the one or more sources it provides, its granted capability set, and optionally a map of retired source identifiers to their replacements.
 - **Source**: one browsable content provider. Stable identifier, name, language, icon, adult-content flag, supported filters, declared settings. May be built-in or provided by an extension; the distinction is invisible to the domain.
 - **Title**: a work offered by a source. Source-scoped identifier, name, cover reference, description, authors, status, tags.
 - **Chapter**: an ordered unit of a title. Source-scoped identifier, number, name, publication date, scanlator or group, language.
 - **Page Reference**: an ordered pointer to one image of a chapter, plus the request parameters needed to fetch it. Never the image bytes themselves.
 - **Paged Result**: a slice of a listing plus whether more exists and how to ask for it.
+- **Rate Limit Policy**: the per-source, per-request-kind concurrency and rate allowance actually in force, whether it came from the default, from the source's declaration, or from a host clamp.
+- **Cached Response**: a stored source answer with the source it came from, when it was retrieved, when it expires, and whether it was retrieved under a sign-in. Never included in a backup.
 - **Source Preference**: a value declared by a source and set by the user, stored scoped to that source.
 - **Source Failure**: a typed, actionable description of why an operation did not succeed.
 - **Source Session**: host-held state that makes a source's requests succeed — a verification cookie, a sign-in token — scoped to one source, stored in the platform secure store when it is a secret, and never readable by extension code.
@@ -299,6 +355,11 @@ low-end Android device before the first release.
 - **SC-007**: A breaking host API change is detected by the contract test suite before release in 100% of cases, and every affected extension is refused at load time with an actionable message rather than failing at use time.
 - **SC-008**: The domain test suite runs to completion with no execution engine present and no network access.
 - **SC-009**: Across every scenario involving a verification check or a sign-in, extension code observes zero credentials, cookies or session tokens — verified by an automated test that inspects everything reachable from inside the sandbox, not by review.
+- **SC-010**: Across extension updates that rename or drop sources, zero saved references are lost or silently re-pointed; every one is either migrated through a declared mapping or preserved and shown as unavailable.
+- **SC-011**: Restoring a backup on a new device reproduces the previous source configuration exactly — same packages, same enabled sources, same preferences — with no manual step beyond signing in again where a source requires it.
+- **SC-012**: Opening the app with no connectivity, after content was loaded at least once, shows that content within the normal cold-start budget and never a blank screen — 100% of the time — with its staleness stated.
+- **SC-013**: Under load, no source ever receives more concurrent requests or a higher request rate than its policy permits — zero violations across the automated concurrency tests, including while the reader is preloading.
+- **SC-014**: A first-time user reaches a readable page without seeing adult content and without being asked a single content question — no onboarding step, no confirmation dialog.
 
 ## Assumptions
 

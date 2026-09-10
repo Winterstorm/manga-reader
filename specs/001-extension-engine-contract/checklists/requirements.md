@@ -59,4 +59,11 @@
   language runtime, archive format, browser component or storage technology is
   named anywhere in the requirements; those are deferred to `/speckit-plan` and
   recorded as such in Assumptions.
+- `/speckit-clarify` session 2026-09-10: five questions asked and answered,
+  covering source identifier stability across extension updates, this layer's
+  contribution to the backup export, the response cache policy, per-source and
+  per-kind rate limits, and adult-content defaults. Integrated as FR-009a-c,
+  FR-011a-c, FR-013a-d, FR-034 to FR-043, a Storage budget, a rewritten Offline
+  behaviour budget, three empty-state rows, nine edge cases, three key entities
+  and SC-010 to SC-014. Re-validated: all checklist items still pass.
 - Items marked incomplete require spec updates before `/speckit.clarify` or `/speckit.plan`
