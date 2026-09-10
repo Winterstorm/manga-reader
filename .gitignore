@@ -62,3 +62,8 @@ Thumbs.db
 # --- IDE project files ---
 *.iml
 .idea/
+
+# --- Engine spike (T007), throwaway ---
+spike/**/vendor/
+spike/**/build/
+spike/**/build-*/
