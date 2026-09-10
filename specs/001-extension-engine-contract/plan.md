@@ -27,7 +27,7 @@ typed failures it needs, so nothing downstream is blocked by that deferral.
 **Project Type**: cross-platform Flutter application; this feature is its source and extension layer  
 **Performance Goals**: engine overhead p95 < 50 ms for a typical listing and < 150 ms for a 1000-entry chapter list; cold engine init p95 < 200 ms off the first frame; source layer consuming no more than 10% of the constitution's 1500 ms first-page budget  
 **Constraints**: 32 MB engine heap ceiling per extension, 100 MB total with three sources loaded, 200 MB response cache ceiling with LRU eviction; metadata lane 2 in flight and 1/s per source, page image lane 6 in flight; no source call on the UI thread  
-**Scale/Scope**: 41 functional requirement groups spanning 61 requirements, 14 success criteria, 5 user stories, 9 key entities. Expected steady state of 3–10 enabled sources, chapter lists up to several thousand entries
+**Scale/Scope**: 61 functional requirements across 8 groups, 14 success criteria, 5 user stories, 13 key entities. Expected steady state of 3–10 enabled sources, chapter lists up to several thousand entries
 
 ## Constitution Check
 
@@ -44,8 +44,8 @@ Complexity Tracking blocks the research phase.*
 | 3 | Neither the UI nor the domain imports types, errors or symbols from the JS engine; the domain is testable with test doubles | II | **PASS** — the engine lives behind `SourceRepository`; Phase 1 ships the contract, the built-in source and a fake, all with no engine present (FR-031 to FR-033, SC-008) |
 | 4 | The feature is usable without the user configuring sources or repositories; empty state, error state and fallback are specified and jargon-free | III | **PASS** — Phase 1 alone delivers a usable app with the embedded MangaDex source; the spec's empty-state table covers 12 situations, each with an action |
 | 5 | If it touches the reader or image loading, it declares its budgets (frame budget, first-page p95, preload, cache ceiling) and how they are measured | IV | **PASS** — declared in the spec's Non-Functional Budgets and restated in Technical Context, each with an automated check that fails the build on regression |
-| 6 | The UI consumes design system tokens exclusively; no animation without semantic function; density adapted to the target platform | V | **PASS with deferral** — phases 0–3 and 5 ship no screens; they expose state and a message catalogue that a later UI feature renders. Phase 4 is the only part needing screens, and it is deferred until the design system exists. Recorded in Complexity Tracking |
-| 7 | Every flow is completable with keyboard and gamepad, with visible focus, AA contrast and screen reader semantics | VI | **N/A for phases 0–3 and 5** — no screens are produced. Binding on Phase 4 when it lands, and on the UI feature that renders this layer's states |
+| 6 | The UI consumes design system tokens exclusively; no animation without semantic function; density adapted to the target platform | V | **PASS with deferral** — phases 0–3 and 5 ship no widgets. They deliver the state and operations behind four user-facing controls (FR-009b, FR-012a, FR-024, FR-041) plus a message catalogue; the later UI feature draws them, and that is where the design system applies. Phase 4 is deferred for the same reason. Recorded in Complexity Tracking |
+| 7 | Every flow is completable with keyboard and gamepad, with visible focus, AA contrast and screen reader semantics | VI | **Deferred, not N/A** — an earlier draft marked this N/A on the grounds that no screens are produced. That was wrong: four user-facing controls (FR-009b, FR-012a, FR-024, FR-041) are in scope here as state and operations. Their keyboard, gamepad, focus, contrast and screen-reader obligations bind Phase 4 and the UI feature that renders them, and that feature MUST satisfy this gate on its own — it does not inherit this deferral |
 | 8 | New data is local, exportable in the backup, and introduces no dependency on a server of our own and no telemetry by default | VII | **PASS** — FR-034 to FR-037 define the backup contribution; secrets are excluded by FR-035; the cache is excluded by FR-042; no project-operated service exists anywhere in the design |
 | 9 | Tests are written first; there is a contract test if the extension API changes and a tested migration if the schema changes | VIII, IX | **PASS** — the contract test suite is the deliverable that both the built-in source and the reference extension must satisfy (SC-002); Drift schema snapshots make every migration testable forward from real prior-version data |
 
@@ -117,6 +117,21 @@ Export and import of installed package references, enabled sources and source
 preferences, with secrets excluded and restores that survive an unobtainable
 package. Covers FR-034 to FR-037.
 
+### Phase numbering
+
+`tasks.md` numbers its phases differently, because it adds a Setup phase and a
+Polish phase that have no design-level counterpart. The mapping is:
+
+| plan.md | tasks.md | Note |
+|---|---|---|
+| — | Phase 1 Setup | Project generation, dependencies, CI |
+| Phase 0 spike | Phase 2 Foundational, T007 | Gates everything below it |
+| Phase 1 | Phase 2 Foundational (T008–T019) + Phase 3 US1 | The contract, persistence, HTTP and cache are foundational for every story, so they sit in Foundational rather than inside User Story 1 |
+| Phase 2 | Phase 4 US3 | Runtime and sandbox |
+| Phase 3 | Phase 5 US2 + Phase 6 US4 | Packaging, then versioning and identity |
+| Phase 4 | Phase 7 US5 | Deferred |
+| Phase 5 | Phase 8 Polish (T064, T065) | Backup contribution |
+
 ## Project Structure
 
 ### Documentation (this feature)
@@ -165,11 +180,14 @@ native/
 
 test/
 ├── contract/                  # the suite both the built-in source and the reference extension must pass
-├── integration/               # the four constitutional flows
 ├── unit/
+├── performance/               # budget benchmarks over recorded responses
 └── fixtures/
     ├── recorded/              # recorded HTTP responses
     └── extensions/            # reference extension + the hostile suite
+
+integration_test/              # device-run flows; Flutter requires this at the repository root,
+                               # not under test/
 ```
 
 **Structure Decision**: four layers with one hard rule — nothing outside
@@ -182,5 +200,5 @@ thing to erode. `native/` exists because we own the engine build (research R1).
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|--------------------------------------|
-| Gate 6: Phase 4 would produce screens before a design system exists | Verification challenges and sign-in are unavoidably interactive; no headless design satisfies them | Building them now against ad-hoc styling would put magic values in the UI and require rewriting them later. Deferring Phase 4 until the design system lands is strictly simpler and costs nothing, because FR-005 already carries the typed failures those sources report in the meantime |
+| Gates 6 and 7: four user-facing controls (FR-009b, FR-012a, FR-024, FR-041) and all of Phase 4 need screens before a design system exists | Those capabilities are specified here and must exist as state and operations; verification challenges and sign-in are unavoidably interactive | Building screens now against ad-hoc styling would put magic values in the UI and require rewriting them later. Splitting state from rendering costs nothing here, because this feature exposes the operations and the UI feature draws them. The accessibility obligations transfer with the controls and are recorded as binding on that feature, not discharged |
 | Project-owned native engine build across five platforms | FR-021's enforced memory ceiling has no public API in JavaScriptCore, and the maintained shelf packages either use it on Apple platforms or are abandoned or experimental (research R1) | Every off-the-shelf alternative fails a NON-NEGOTIABLE principle or bets it on an unmaintained dependency. The cost is contained by making Phase 0 a throwaway spike with measured exit criteria, so the bet is tested before it is taken |

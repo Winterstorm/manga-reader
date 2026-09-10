@@ -72,6 +72,8 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 - [ ] T017 Implement the `dio` client and its lane scheduler in `lib/data/http/`, with the identifiable User-Agent and `Retry-After` compliance applied as interceptors
 - [ ] T018 [TEST] Write the cache tests in `test/unit/cache_test.dart`: expiry by kind, cache hits consuming no rate budget and no network, LRU eviction at the ceiling, and exclusion from the backup (FR-038 to FR-042)
 - [ ] T019 Implement the response cache in `lib/data/cache/`, metadata in Drift and images on the filesystem, with staleness exposed to callers
+- [ ] T019a [TEST] Write cache administration tests in `test/unit/cache_admin_test.dart`: reported size per source and in total, clearing one source, clearing everything, and proving none of it touches the library, reading progress or downloads (FR-041)
+- [ ] T019b Implement the cache administration operations in `lib/data/cache/cache_admin.dart` — size reporting and clearing, per source and entire — as an API the later UI feature renders (FR-041)
 
 **Checkpoint**: the contract exists, the fake passes it, persistence migrates, and the network layer obeys the constitution's citizenship rules.
 
@@ -147,11 +149,13 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 ### Implementation for User Story 2
 
 - [ ] T044 [US2] Implement manifest parsing and schema validation in `lib/engine/package/manifest.dart`, refusing a package before any of its code runs
-- [ ] T045 [US2] Implement package loading and unloading in `lib/engine/package/package_loader.dart`, with lazy instantiation so disabled sources consume no memory or execution time (FR-012c)
+- [ ] T045 [US2] Implement package loading and unloading in `lib/engine/package/package_loader.dart`, with lazy instantiation so disabled sources consume no memory or execution time, and discard of every cached response belonging to the removed package's sources (FR-012c, FR-043)
 - [ ] T046 [US2] Implement the host API surface in `lib/engine/hostapi/`: `host.http` with lane selection, `host.parse` for HTML and JSON, `host.prefs` scoped per extension, `host.meta` — exactly the surface in `contracts/host-api.md` and nothing beyond it
 - [ ] T047 [US2] Implement the scoped preference store in `lib/data/persistence/source_preference_dao.dart`, unreachable and non-enumerable across extensions (FR-015)
 - [ ] T048 [US2] Implement `ExtensionSourceRepository` in `lib/data/source/extension/extension_source_repository.dart`, satisfying the same contract as the built-in source
 - [ ] T049 [US2] Extend the source registry in `lib/data/source/registry/source_registry.dart` for multi-source packages, per-source enable and disable, and declared search filters (FR-012, FR-012a, FR-003)
+- [ ] T049a [US2] [TEST] Write removal-impact tests in `test/unit/package_removal_test.dart` asserting that removing a package reports exactly which of its sources are in use or referenced by saved data before the removal proceeds, and that cached responses are discarded afterwards (FR-012b, FR-043)
+- [ ] T049b [US2] Implement the removal impact report in `lib/data/source/registry/removal_impact.dart`, returning the affected sources for the later UI feature to present (FR-012b)
 - [ ] T050 [US2] [EMPTY] Implement the adult-content default in `lib/data/source/registry/content_visibility.dart`: adult sources hidden behind one setting, never asked during onboarding, no repeated warnings once on (FR-009a to FR-009c, SC-014)
 
 **Checkpoint**: an extension we did not write serves content, and nothing above the contract can tell.
@@ -175,6 +179,8 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 - [ ] T054 [US4] Implement host API version negotiation and refusal in `lib/engine/package/version_gate.dart`, with plain-language refusal messages carrying no version arithmetic (FR-025 to FR-027)
 - [ ] T055 [US4] Implement identifier immutability and conflict refusal in `lib/data/source/registry/source_identity.dart` (FR-011, FR-011a)
 - [ ] T056 [US4] [MIGRATION] Implement retirement mapping application in `lib/data/source/registry/retired_source_mapper.dart`, recording each application so it is neither repeated nor silent (FR-011b, FR-011c)
+
+- [ ] T056a [US4] [TEST] [CONTRACT] Add the host API version matrix to CI in `.github/workflows/ci.yaml` and `test/contract/version_matrix_test.dart`, running the contract suite against every supported host API version so a breaking change is caught before release rather than at use time (FR-027, SC-007)
 
 **Checkpoint**: every user story except the deferred one is independently functional.
 
@@ -238,10 +244,10 @@ runtime and a runtime must be contained before it loads code we did not write.
 ### Parallel Opportunities
 
 - Setup: T003, T004, T005 in parallel
-- Foundational: T008 and T009 in parallel; T012 and T013 in parallel once T011 exists
+- Foundational: T008 and T009 in parallel; T012 and T013 in parallel once T011 exists; T019a after T019
 - User Story 1: T020 to T023 in parallel
 - User Story 3: T029 and T031 in parallel
-- User Story 2: T039, T040, T042, T043 in parallel
+- User Story 2: T039, T040, T042, T043 in parallel; T049a after T049
 - User Story 4: T051 and T052 in parallel
 - Polish: T067 and T068 in parallel
 
@@ -286,6 +292,9 @@ ordered this way.
 
 ## Notes
 
+- Task IDs added after the first `/speckit-analyze` pass carry a letter suffix
+  (T019a, T019b, T049a, T049b, T056a) so that existing references stay valid.
+  They are ordinary tasks, executed in the position their number implies
 - `[P]` tasks touch different files and depend on nothing incomplete
 - Every test task must fail for the right reason before its implementation starts
 - No task is done while a test it introduced is skipped or marked pending
