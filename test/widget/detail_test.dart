@@ -149,7 +149,7 @@ void main() {
           reason: 'a number was invented for a chapter that had none');
     });
 
-    testWidgets('neither number nor name falls back to position',
+    testWidgets('neither number nor name says so, and does not invent one',
         (WidgetTester tester) async {
       await tall(tester);
       await tester.pumpWidget(host(
@@ -159,7 +159,32 @@ void main() {
       ));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.textContaining('Chapter 1'), findsOneWidget);
+
+      expect(find.text('Unnumbered chapter'), findsOneWidget);
+      expect(find.textContaining('#1 in this list'), findsOneWidget);
+    });
+
+    testWidgets('an unnumbered chapter cannot be confused with a numbered one',
+        (WidgetTester tester) async {
+      // Found by a golden. The fallback used to read 'Chapter
+      // <position>', so a list holding a real chapter 1 and an
+      // unnumbered chapter in position 1 drew two rows saying exactly
+      // "Chapter 1" — feature 001's refusal to invent a chapter number,
+      // quietly reinvented one layer up as a number that collides.
+      await tall(tester);
+      await tester.pumpWidget(host(
+        chapters: Ok<List<Chapter>>(<Chapter>[
+          Chapter(id: ChapterId(titleId, 'a'), number: 2, name: 'Two'),
+          Chapter(id: ChapterId(titleId, 'b'), number: 1),
+          Chapter(id: ChapterId(titleId, 'c')),
+        ]),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Chapter 1'), findsOneWidget,
+          reason: 'Two rows claim to be the same chapter.');
+      expect(find.text('Unnumbered chapter'), findsOneWidget);
     });
 
     testWidgets('an absent date shows nothing rather than a guess',

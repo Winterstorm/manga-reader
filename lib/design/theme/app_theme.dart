@@ -95,14 +95,93 @@ abstract final class AppTheme {
     onDanger: Color(0xFFFFFFFF),
   );
 
-  static const TypeTokens _type = TypeTokens(
-    display: TextStyle(fontSize: 40, height: 1.06, fontWeight: FontWeight.w700, letterSpacing: -0.8),
-    titleLarge: TextStyle(fontSize: 22, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.2),
-    titleSmall: TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600),
-    body: TextStyle(fontSize: 15, height: 1.55),
-    bodyMuted: TextStyle(fontSize: 14, height: 1.5),
-    label: TextStyle(fontSize: 12, height: 1.3, fontWeight: FontWeight.w600, letterSpacing: 0.4),
-    mono: TextStyle(fontSize: 12, height: 1.4, fontFamily: 'monospace'),
+  /// Two faces, both variable, both SIL Open Font Licence.
+  ///
+  /// **Inter** carries everything a reader spends time in: chapter
+  /// rows, descriptions, labels, settings. It was drawn for screens at
+  /// small sizes, its numerals and its `I`/`l`/`1` stay distinct, and
+  /// it has the Latin, Cyrillic and Greek coverage a catalogue of
+  /// scanlations needs.
+  ///
+  /// **Space Grotesk** carries the hero and the section headings, and
+  /// nothing else. A display face used everywhere stops meaning "this
+  /// one"; used twice on a screen it is decoration.
+  ///
+  /// **What is deliberately not bundled: CJK.** A manga catalogue is
+  /// full of Japanese, Korean and Chinese titles, and neither face
+  /// covers them. Bundling Noto Sans JP, KR and SC would add roughly
+  /// twenty megabytes to every install for glyphs both Android and iOS
+  /// already ship. So the fallback is the platform's own CJK face,
+  /// named explicitly in [_fallback] rather than left to whatever the
+  /// engine happens to pick — a fallback nobody chose is a fallback
+  /// nobody has looked at.
+  ///
+  /// Weights come from `fontVariations` because these are variable
+  /// fonts: `fontWeight` alone does not move a variable axis. Both are
+  /// set, because `fontWeight` is what the CJK fallback matches on.
+  static const List<String> _fallback = <String>[
+    // Android, and the name iOS also resolves for Japanese.
+    'Noto Sans CJK JP',
+    'Noto Sans JP',
+    'Hiragino Sans',
+    'Yu Gothic',
+    'Microsoft YaHei',
+  ];
+
+  static const String _body = 'Inter';
+  static const String _display = 'SpaceGrotesk';
+
+  static TextStyle _style({
+    required String family,
+    required double size,
+    required double height,
+    required int weight,
+    double? letterSpacing,
+  }) =>
+      TextStyle(
+        fontFamily: family,
+        fontFamilyFallback: _fallback,
+        fontSize: size,
+        height: height,
+        fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+        fontVariations: <FontVariation>[FontVariation('wght', weight.toDouble())],
+        letterSpacing: letterSpacing,
+      );
+
+  static final TypeTokens _type = TypeTokens(
+    display: _style(
+      family: _display,
+      size: 40,
+      height: 1.06,
+      weight: 700,
+      letterSpacing: -0.8,
+    ),
+    titleLarge: _style(
+      family: _display,
+      size: 22,
+      height: 1.2,
+      weight: 600,
+      letterSpacing: -0.2,
+    ),
+    titleSmall: _style(family: _body, size: 15, height: 1.3, weight: 600),
+    body: _style(family: _body, size: 15, height: 1.55, weight: 400),
+    bodyMuted: _style(family: _body, size: 14, height: 1.5, weight: 400),
+    label: _style(
+      family: _body,
+      size: 12,
+      height: 1.3,
+      weight: 600,
+      letterSpacing: 0.4,
+    ),
+    // Diagnostics only, and therefore not worth a third bundled face:
+    // the platform's own monospace is right for a log nobody reads in
+    // the course of reading.
+    mono: const TextStyle(
+      fontSize: 12,
+      height: 1.4,
+      fontFamily: 'monospace',
+      fontFamilyFallback: <String>['Menlo', 'Consolas', 'monospace'],
+    ),
   );
 
   static const SpacingTokens _spacingTouch = SpacingTokens(

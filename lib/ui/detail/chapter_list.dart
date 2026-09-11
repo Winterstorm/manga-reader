@@ -108,13 +108,29 @@ class _ChapterRow extends StatelessWidget {
     if (name != null) {
       return name;
     }
-    // Neither. Its position is the only true thing available, and saying
-    // so beats inventing a number that would sort wrongly.
-    return 'Chapter $position';
+    // Neither.
+    //
+    // The first version returned a positional chapter number, and a
+    // golden caught what that means: a list holding a real chapter 1
+    // and an unnumbered one in fourth place rendered two rows both
+    // reading "Chapter 1". Feature 001 refused to invent a chapter
+    // number, and this had quietly reinvented it one layer up — worse,
+    // as a number that can collide with a real one.
+    //
+    // So the row says it has no number, and its position moves to the
+    // second line where it reads as a position rather than as a number.
+    return 'Unnumbered chapter';
   }
+
+  /// True when the row's own title says nothing that tells two
+  /// chapters apart.
+  bool get _anonymous => chapter.number == null && chapter.name == null;
 
   String? _secondary() {
     final List<String> parts = <String>[
+      // Marked as a position, not a number: `#4` cannot be mistaken for
+      // chapter four the way "Chapter 4" can.
+      if (_anonymous) '#$position in this list',
       if (chapter.scanlator != null) chapter.scanlator!,
       if (chapter.publishedAt != null) _date(chapter.publishedAt!),
     ];

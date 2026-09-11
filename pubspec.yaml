@@ -49,3 +49,14 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Variable fonts: one file each, every weight. Weights are selected
+  # with `fontVariations` in the type tokens, not by declaring a file
+  # per weight.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk.ttf

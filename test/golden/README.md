@@ -22,17 +22,31 @@ repository has no remote and therefore no CI. These were generated on a
 developer's macOS machine. The first CI run will regenerate them once,
 and that regeneration is expected rather than a failure.
 
-**Text is rendered in Ahem — solid blocks — not in the app's type.**
-`load_fonts.dart` loads whatever is in `assets/fonts`, and the design
-system has not chosen its faces yet, so there is nothing to load. These
-images therefore say nothing about typography: a font change, a weight
-change or a line-height change will not move them. When the faces are
-chosen, drop them into `assets/fonts` and regenerate; the images become
-considerably more useful on that day.
+**They now record real type.** The faces are bundled — Inter for
+everything a reader spends time in, Space Grotesk for the hero and the
+headings — and `load_fonts.dart` loads them along with the SDK's
+Material icon font. An earlier set was rendered entirely in Ahem, solid
+blocks, because the loader derived the family by splitting the filename
+on a hyphen and `Inter.ttf` has none: it registered a family called
+`Inter.ttf`, nothing matched, and every test passed. Worth knowing,
+because that failure is silent in both directions.
+
+CJK is **not** bundled and therefore not in these pictures. A manga
+catalogue is full of Japanese titles and neither face covers them; the
+platform's own CJK font does, and bundling Noto would add roughly twenty
+megabytes for glyphs every phone already has. A golden cannot show that
+fallback, so the first place it will actually be seen is a device.
 
 Covers are a flat opaque grey rather than artwork, so the pictures
 record the shape of a tile rather than the contents of someone's
 illustration.
+
+## They are worth reading, not just diffing
+
+The chapter-list fallback said "Chapter 1" for two different rows — a
+real chapter 1 and an unnumbered chapter that happened to be first from
+the end — and no unit test noticed, because each row was individually
+correct. Looking at the picture is what caught it.
 
 ## The neutral set is the interesting one
 
