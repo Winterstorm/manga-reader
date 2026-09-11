@@ -10,8 +10,6 @@
 /// obligations that come with it.
 library;
 
-import 'package:drift/drift.dart';
-
 import '../../domain/model/identifiers.dart';
 import '../persistence/database.dart';
 import 'response_cache.dart';
