@@ -140,6 +140,8 @@ would). Flutter has a pending update.
 - SQLite via Drift, with generated per-version schema snapshots and forward migration tests; filesystem for the image cache (001-extension-engine-contract)
 - Dart 3.11.5 / Flutter 3.41.7 (stable) + `go_router` 18 for routing; `flutter_riverpod` 3 in the app layer only; everything else from the SDK — `ThemeExtension` for tokens, `ColorScheme.fromImageProvider` for tint extraction, `Hero` for shared-element transitions, `FocusTraversalPolicy` and `Shortcuts`/`Actions` for directional focus, `MediaQuery.disableAnimationsOf` for reduced motion (002-design-system-shell)
 - none of its own. The five controls write through feature 001's existing stores (002-design-system-shell)
+- Dart 3.11.5 / Flutter 3.41.7 (stable) + nothing new. `PageView`, `InteractiveViewer`, (003-chapter-reader)
+- SQLite via drift, schema v2 → **v3**, with a forward migration (003-chapter-reader)
 
 ## Recent Changes
 - 001-extension-engine-contract: Added Dart 3.11.5 / Flutter 3.41.7 (stable) + project-owned FFI binding to QuickJS (quickjs-ng), built from source; `drift` for local persistence and versioned migrations; `dio` for HTTP with a host-enforced interceptor chain; `package:html` for host-side HTML parsing; `webview_flutter` and platform equivalents for Phase 4 only
