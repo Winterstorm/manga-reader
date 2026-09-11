@@ -180,17 +180,17 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 
 ### Tests for User Story 4
 
-- [ ] T051 [P] [US4] [TEST] Write version negotiation tests in `test/unit/version_negotiation_test.dart` covering refusal above the supported MAJOR, acceptance below it, and no partial registration on refusal (FR-026)
-- [ ] T052 [P] [US4] [TEST] Write identifier conflict tests in `test/unit/source_identity_test.dart` for duplicate identifiers across packages (FR-011)
-- [ ] T053 [US4] [TEST] [MIGRATION] Write retirement mapping tests in `test/unit/retired_source_test.dart`: applied exactly once, chains resolved transitively, cycles refused, a replacement that does not exist refused, and unmapped references preserved read-only rather than deleted (FR-011a to FR-011c, SC-010)
+- [X] T051 [P] [US4] [TEST] Write version negotiation tests in `test/unit/version_negotiation_test.dart` covering refusal above the supported MAJOR, acceptance below it, and no partial registration on refusal (FR-026)
+- [X] T052 [P] [US4] [TEST] Write identifier conflict tests in `test/unit/source_identity_test.dart` for duplicate identifiers across packages (FR-011)
+- [X] T053 [US4] [TEST] [MIGRATION] Write retirement mapping tests in `test/unit/retired_source_test.dart`: applied exactly once, chains resolved transitively, cycles refused, a replacement that does not exist refused, and unmapped references preserved read-only rather than deleted (FR-011a to FR-011c, SC-010)
 
 ### Implementation for User Story 4
 
-- [ ] T054 [US4] Implement host API version negotiation and refusal in `lib/engine/package/version_gate.dart`, with plain-language refusal messages carrying no version arithmetic (FR-025 to FR-027)
-- [ ] T055 [US4] Implement identifier immutability and conflict refusal in `lib/data/source/registry/source_identity.dart` (FR-011, FR-011a)
-- [ ] T056 [US4] [MIGRATION] Implement retirement mapping application in `lib/data/source/registry/retired_source_mapper.dart`, recording each application so it is neither repeated nor silent (FR-011b, FR-011c)
+- [X] T054 [US4] Implement host API version negotiation and refusal in `lib/engine/package/version_gate.dart`, with plain-language refusal messages carrying no version arithmetic (FR-025 to FR-027)
+- [X] T055 [US4] Implement identifier immutability and conflict refusal in `lib/data/source/registry/source_identity.dart` (FR-011, FR-011a)
+- [X] T056 [US4] [MIGRATION] Implement retirement mapping application in `lib/data/source/registry/retired_source_mapper.dart`, recording each application so it is neither repeated nor silent (FR-011b, FR-011c)
 
-- [ ] T056a [US4] [TEST] [CONTRACT] Add the host API version matrix to CI in `.github/workflows/ci.yaml` and `test/contract/version_matrix_test.dart`, running the contract suite against every supported host API version so a breaking change is caught before release rather than at use time (FR-027, SC-007)
+- [X] T056a [US4] [TEST] [CONTRACT] Add the host API version matrix to CI in `.github/workflows/ci.yaml` and `test/contract/version_matrix_test.dart`, running the contract suite against every supported host API version so a breaking change is caught before release rather than at use time (FR-027, SC-007)
 
 **Checkpoint**: every user story except the deferred one is independently functional.
 

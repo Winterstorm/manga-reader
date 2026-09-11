@@ -12,6 +12,8 @@ library;
 
 import 'dart:convert';
 
+import 'version_gate.dart';
+
 /// Why a package was refused. Sealed so the host cannot forget a case, and
 /// phrased so a refusal can be explained later (FR-026, FR-008).
 sealed class ManifestError {
@@ -234,9 +236,9 @@ abstract final class ManifestParser {
     }
 
     // Checked here rather than at first use, so an incompatible package
-    // registers nothing at all instead of half-working (FR-026).
-    if (required.major > hostApi.major ||
-        (required.major == hostApi.major && required > hostApi)) {
+    // registers nothing at all instead of half-working (FR-026). The rule
+    // itself lives in VersionGate, so there is one place to get it wrong.
+    if (!VersionGate.check(required, implemented: hostApi).isSupported) {
       return ManifestRejected(HostApiTooNew(required, hostApi));
     }
 

@@ -26,4 +26,28 @@ jobs:
           channel: stable
       - run: flutter pub get
       - run: flutter analyze --fatal-infos
+      # The sandbox tests load a real engine, which Flutter builds for
+      # devices and not for the Dart VM that runs unit tests. Without this
+      # the containment suite — the one that proves Principle I holds —
+      # would be the first thing skipped.
+      - name: Build the QuickJS boundary for this host
+        run: bash tool/build_native.sh
       - run: flutter test --reporter expanded
+
+  # SC-007: a breaking host API change must be caught before release by the
+  # contract suite running across every version still served, not by
+  # somebody remembering to check.
+  host-api-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - run: flutter pub get
+      - run: bash tool/build_native.sh
+      - name: Contract and version matrix
+        run: |
+          flutter test test/contract --reporter expanded
+          flutter test test/unit/version_negotiation_test.dart --reporter expanded
