@@ -29,6 +29,20 @@
 - [X] Feature meets measurable outcomes defined in Success Criteria
 - [X] No implementation details leak into specification
 
+## Clarification session 2026-09-11
+
+Five questions asked, five answered. Two of the five went against the
+recommendation, and both are recorded with the trade they accept rather
+than as bare choices:
+
+- Continuous mode stops at the chapter boundary like paged mode does. It
+  costs a webtoon reader a gesture per chapter and buys a reader with
+  exactly one chapter open, so preloading, cancellation and progress never
+  straddle two.
+- The chrome is a central-band tap with no first-open reveal. It is the
+  convention and it is not discoverable; showing the chrome briefly on
+  open remains the cheap fix if first-time readers are seen to struggle.
+
 ## Notes
 
 Three things worth carrying into planning rather than leaving in a checklist.

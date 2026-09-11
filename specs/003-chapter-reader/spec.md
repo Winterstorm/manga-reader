@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: User description: "The reader: the screen where a chapter is actually read. Opening a chapter from the chapter list, seeing its pages, turning them, and coming back later to where reading stopped. Continuous vertical scrolling for webtoons and paged turning in both directions, right-to-left as the default with the option to change orientation, remembered per title. Chapter-to-chapter continuation without leaving the reader. Reading progress as first-class local data. Principle IV budgets as functional requirements. Every source failure surfaced from the message catalogue. Keyboard and directional-pad page turns, screen reader semantics. Out of scope: downloads for offline reading, the library, progress synchronisation, per-page image processing."
 
+## Clarifications
+
+### Session 2026-09-11
+
+- Q: Reading position is described both as one per title and as a per-chapter read flag. Which is stored? → A: Per-chapter position only; "continue this title" is derived from the most recently read chapter, not stored separately.
+- Q: In continuous mode, does the next chapter chain on seamlessly or does reading stop at the chapter boundary? → A: Both modes stop at the boundary and offer the next chapter explicitly.
+- Q: The decoded image cache needs a configured ceiling to be verifiable. In what unit, and what value? → A: Megabytes, fixed and conservative: 96 MB.
+- Q: FR-029 requires a deliberate gesture for the chrome, but in paged mode a tap already turns the page. Which gesture? → A: A tap in a central band; the side bands turn the page.
+- Q: FR-014 marks a chapter read at its last page. What happens to earlier chapters that were skipped? → A: They are marked read too, implicitly, when a later chapter is finished.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read a chapter (Priority: P1)
@@ -63,9 +73,15 @@ never at page 1.
    warning, **Then** at most one page of progress is lost.
 3. **Given** a chapter read to its last page, **When** the chapter list is
    shown, **Then** that chapter is marked as read.
+6. **Given** chapters 1 to 39 unread and chapter 40 finished, **When** the
+   chapter list is shown, **Then** 1 to 39 are marked read as well.
+7. **Given** a chapter marked read, **When** the reader marks it unread,
+   **Then** it is unread and stays that way.
 4. **Given** a title with progress, **When** it is opened, **Then** the
    reader offers to continue from the chapter and page where reading
-   stopped.
+   stopped — the most recently read chapter, not the furthest one.
+5. **Given** chapter 5 read and then chapter 3 read, **When** the title is
+   resumed, **Then** it continues in chapter 3.
 
 ---
 
@@ -79,7 +95,8 @@ case, not the exception. Returning to a list between every chapter turns a
 reading session into a navigation session.
 
 **Independent Test**: Read to the end of a chapter and continue into the
-next, then back into the previous, without leaving the reader.
+next, then back into the previous, without leaving the reader — in both
+reading modes, since both stop at the boundary.
 
 **Acceptance Scenarios**:
 
@@ -122,6 +139,9 @@ choice persisted for that title and did not leak to another.
 4. **Given** continuous mode, **When** a chapter is read, **Then** pages
    follow one another without a turn gesture and the position indicator
    still says where the reader is.
+5. **Given** continuous mode at the end of a chapter, **When** scrolling
+   continues, **Then** reading stops at the boundary and the next chapter
+   is offered, rather than the next chapter appearing in the same scroll.
 
 ---
 
@@ -185,6 +205,11 @@ then with a screen reader running, without touching the screen.
 
 - What happens when a chapter has exactly one page? Forward from it is the
   end of the chapter, and back from it is the previous chapter.
+- What happens when a reader deliberately jumps to the newest chapter of a
+  long-running title — is marking the previous three hundred as read the
+  right answer, and how easily can it be undone?
+- What happens when a tap lands on the boundary between the central band
+  and a page-turn band — and does that boundary move when the reader zooms?
 - What happens when a page's dimensions are unknown until it loads? The
   space is reserved so that a page arriving does not move the one being
   read.
@@ -195,7 +220,8 @@ then with a screen reader running, without touching the screen.
 - What happens when the same title is open and its reading mode is changed
   from a settings screen elsewhere?
 - What happens when a chapter is very long — several hundred pages — in
-  continuous mode?
+  continuous mode? The chapter boundary is the only stop, so a single long
+  chapter is the worst case for the decoded-image ceiling.
 - What happens when the device rotates mid-page, or the window is resized on
   a desktop?
 - What happens when the reader is left open for hours and the process is
@@ -239,9 +265,11 @@ of them blocks delivery of the feature that caused it.
   exist.
 - **Memory**: at least 3 pages preloaded forward and 1 backward, cancelled
   on chapter change. Pages decoded at presentation resolution, never at
-  native resolution. The decoded image cache has an explicitly configured
-  ceiling that is enforced and verified, and pages scrolled far past are
-  released.
+  native resolution. The decoded image cache is capped at **96 MB** —
+  declared by the app, not inherited from a framework default — which is
+  roughly ten to twelve pages at presentation resolution and leaves room
+  under the platform's own limit on a low-end phone. Pages far from the
+  reading position are released.
 - **Offline behaviour**: pages already loaded stay readable with no network.
   Reading position persists such that an abrupt process kill loses no more
   than one page. Downloading a chapter for offline reading is out of scope
@@ -280,7 +308,9 @@ of them blocks delivery of the feature that caused it.
 **Continuing**
 
 - **FR-007**: Reaching the end of a chapter MUST offer the next chapter
-  without returning to the chapter list.
+  without returning to the chapter list. **Both modes stop at the boundary
+  and require a deliberate act to continue**: continuous mode does not
+  chain the next chapter into the same scroll.
 - **FR-008**: Reaching the start of a chapter MUST offer the previous
   chapter, opening at its last page.
 - **FR-009**: The last chapter MUST say so and offer a way back to the
@@ -290,13 +320,27 @@ of them blocks delivery of the feature that caused it.
 
 **Remembering**
 
-- **FR-011**: The reader MUST persist reading position — title, chapter,
-  page and time — as local data.
+- **FR-011**: The reader MUST persist a reading position — chapter, page
+  and time — for every chapter opened, as local data. It MUST NOT keep a
+  separate per-title pointer: where a title is resumed from MUST be derived
+  from those positions, so the two can never disagree.
 - **FR-012**: An abrupt process termination MUST lose no more than one page
   of progress.
-- **FR-013**: Reopening a chapter MUST resume at the stored page.
+- **FR-013**: Reopening a chapter MUST resume at the page stored for that
+  chapter, including a chapter returned to out of reading order.
+- **FR-013a**: Resuming a title MUST open the chapter whose position was
+  recorded most recently, at that position. Reading chapter 5 and then
+  chapter 3 therefore resumes at chapter 3, which is where the reader
+  actually was.
 - **FR-014**: A chapter read to its end MUST be recorded as read, and the
   chapter list MUST show that.
+- **FR-014a**: Finishing a chapter MUST also mark every earlier unread
+  chapter of that title as read. Without it, reading from chapter 40
+  onward leaves thirty-nine chapters marked unread for good, and "unread"
+  stops meaning anything.
+- **FR-014b**: Read state MUST be reversible: any chapter MUST be
+  markable unread again, because FR-014a will sometimes be wrong — someone
+  who deliberately jumps to the newest chapter has not read the rest.
 - **FR-015**: Reading mode and direction MUST be stored per title and MUST
   NOT affect any other title.
 - **FR-016**: Stored progress MUST survive an app update, and MUST be
@@ -309,8 +353,14 @@ of them blocks delivery of the feature that caused it.
 - **FR-018**: Preloading MUST be cancelled when the reader leaves a chapter.
 - **FR-019**: Pages MUST be decoded at the resolution they are displayed at,
   never at their native resolution.
-- **FR-020**: The decoded image cache MUST have a configured ceiling that is
-  enforced, and pages far from the reading position MUST be released.
+- **FR-020**: The decoded image cache MUST NOT exceed **96 MB**, and pages
+  far from the reading position MUST be released to stay under it. The
+  ceiling is in megabytes rather than in pages because megabytes are what a
+  phone runs out of: a double-page spread decodes to several times what an
+  ordinary page does, so a page count bounds nothing.
+- **FR-020a**: The ceiling MUST be a declared value the app configures, not
+  a framework default that happens to apply. A default inherited and called
+  a ceiling is the thing Principle IV exists to prevent.
 - **FR-021**: Page images MUST be fetched through the host's rate-limited
   client on the page-image lane, carrying the per-source request headers the
   source declares.
@@ -337,16 +387,28 @@ of them blocks delivery of the feature that caused it.
   stable order and MUST carry a name a screen reader can announce.
 - **FR-028**: A page MUST be announced with its position in the chapter.
 - **FR-029**: The reader's chrome MUST be hidden while reading and summoned
-  by a deliberate gesture, never by an accidental one, and MUST be summonable
-  without a pointer.
+  by **a tap in a central band of the screen**, with the bands to either
+  side turning the page. The three zones MUST be sized so that neither
+  purpose steals the other's taps, and the page-turn zones MUST follow the
+  title's reading direction.
+- **FR-029a**: The chrome MUST also be summonable without a pointer, by
+  keyboard and by directional pad, since the central band does not exist for
+  a reader who has no thumb.
+- **FR-029b**: In continuous mode there is no page-turn tap, so the whole
+  surface MUST summon the chrome — a reader should not have to find a band
+  that is only there to avoid a conflict that mode does not have.
 - **FR-031**: All motion in the reader MUST be built through the design
   system's motion factory with a declared role, and MUST respect the
   platform's reduced-motion setting.
 
 ### Key Entities
 
-- **Reading position**: which title, which chapter, which page, and when it
-  was recorded. Local, durable, exportable. One per title.
+- **Reading position**: which chapter, which page, and when it was
+  recorded. Local, durable, exportable. **One per chapter, and nothing
+  per title**: "continue this title" is a question answered by the most
+  recently recorded position among its chapters, not a second record that
+  can disagree with them. Reopening any chapter — including one read long
+  ago and returned to out of order — resumes where that chapter was left.
 - **Reading preference**: how a title is read — mode and direction. Local,
   per title, independent of every other title.
 - **Chapter reading session**: the chapter currently open, the pages
@@ -376,10 +438,17 @@ of them blocks delivery of the feature that caused it.
   in the reader and shows its catalogue message with at least one action.
 - **SC-007**: A chapter can be read start to finish with a keyboard alone,
   and again with a screen reader alone.
-- **SC-008**: Reading a chapter of two hundred pages does not exceed the
-  configured decoded-image ceiling at any point.
+- **SC-008**: Reading a chapter of two hundred pages never exceeds 96 MB of
+  decoded images, verified by a test that fills the cache and asserts
+  eviction rather than by inspection.
 - **SC-009**: A title's reading mode and direction survive closing the app
   and do not affect any other title.
+- **SC-011**: Reading several chapters of one title out of order and then
+  resuming it continues from the chapter last read, and each chapter
+  reopened individually continues from its own page.
+- **SC-012**: Finishing one chapter of a title with many earlier unread
+  chapters leaves none of them marked unread, and any of them can be set
+  back to unread.
 - **SC-010**: With every treatment of the design system set to neutral, and
   with reduced motion on, the reader remains fully usable.
 
@@ -405,8 +474,36 @@ of them blocks delivery of the feature that caused it.
   in the exportable local data so a reader is not locked in.
 - **Offline reading means pages already fetched, not downloaded chapters.**
   Downloading is a separate feature; this one must simply not make it harder.
+- **Exactly one chapter is open at a time, in both reading modes.** Chaining
+  the next chapter into a continuous scroll was considered and rejected: it
+  costs webtoon readers a gesture per chapter, and it buys a reader that has
+  no single open chapter — which would spread preloading, cancellation and
+  progress recording across two chapters at once, where the hardest defects
+  live. The gesture is the price of a reader whose state is always
+  unambiguous.
 - **The design system and its motion, focus and density machinery exist**
   and are used as they are. The reader adds no new visual primitives.
+- **Implicit read-up-to is worth its false positives.** Marking earlier
+  chapters read when a later one is finished will occasionally be wrong,
+  and the wrongness is visible, immediate and undoable. The alternative —
+  marking only what was actually finished — is right every time and leaves
+  a permanent debris of unread chapters nobody will ever open, which
+  quietly empties the word "unread" of meaning. A reversible mistake beats
+  an accumulating one.
+- **The central band is a convention, not a discoverable affordance.** It is
+  what Tachiyomi and most comic readers do, so a reader arriving from one
+  will find it immediately and a reader arriving from nothing will not.
+  Showing the chrome briefly when a chapter opens was considered as a way to
+  teach it and rejected for now: it puts the interface over the artwork in
+  the first seconds of every chapter, which is the opposite of what this
+  screen is for. If first-time readers are seen to struggle, that is the
+  cheap fix.
+- **96 MB is a chosen number, not a measured one.** It was picked to sit
+  well under the platform's own limit on a low-end phone while holding
+  enough pages for the 3-forward-1-back preload with margin. Like the
+  constitution's other initial budgets it is a reasoned target, and the
+  first real low-end device may move it — with a recorded amendment, not
+  with a quiet edit.
 - **The measurement device does not exist yet.** Principle IV's budgets are
   stated against a physical low-end Android device, and the project has none.
   The harness is built and the verdict waits, which is the same position
