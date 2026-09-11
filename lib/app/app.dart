@@ -17,6 +17,7 @@ import '../domain/model/identifiers.dart';
 import '../domain/model/title.dart';
 import '../ui/browse/browse_screen.dart';
 import '../ui/detail/detail_screen.dart';
+import '../ui/search/search_screen.dart';
 import '../ui/shell/routes.dart';
 import 'di.dart';
 
@@ -40,9 +41,16 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
       ),
       onOpenSearch: () => context.push(Routes.search),
     ),
-    // T035a and T062–T068 replace these two. They are wired now so that
-    // the routes are exercised rather than declared and never taken.
-    search: (BuildContext context) => const _NotBuiltYet(what: 'Search'),
+    search: (BuildContext context) => SearchScreen(
+      onOpenTitle: (Title title) => context.push(
+        Routes.titlePath(
+          sourceId: title.id.source.value,
+          titleId: title.id.value,
+        ),
+      ),
+    ),
+    // T062–T068 replace this one. It is wired now so the route is
+    // exercised rather than declared and never taken.
     settings: (BuildContext context) => const _NotBuiltYet(what: 'Settings'),
     title: (BuildContext context, String sourceId, String titleId) =>
         DetailScreen(titleId: TitleId(SourceId(sourceId), titleId)),
