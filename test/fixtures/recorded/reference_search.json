@@ -1,0 +1,17 @@
+{
+ "items": [
+  {
+   "id": "ref-000",
+   "name": "Silent Harbor",
+   "description": "A synthetic title used to exercise the contract.",
+   "authors": [
+    "Reference Author"
+   ],
+   "tags": [
+    "synthetic",
+    "contract"
+   ]
+  }
+ ],
+ "total": 1
+}

@@ -1,0 +1,41 @@
+{
+ "items": [
+  {
+   "id": "ref-000",
+   "name": "Silent Harbor",
+   "description": "A synthetic title used to exercise the contract.",
+   "authors": [
+    "Reference Author"
+   ],
+   "tags": [
+    "synthetic",
+    "contract"
+   ]
+  },
+  {
+   "id": "ref-001",
+   "name": "Crimson Lantern",
+   "description": "A synthetic title used to exercise the contract.",
+   "authors": [
+    "Reference Author"
+   ],
+   "tags": [
+    "synthetic",
+    "contract"
+   ]
+  },
+  {
+   "id": "ref-002",
+   "name": "Drifting Ash",
+   "description": "A synthetic title used to exercise the contract.",
+   "authors": [
+    "Reference Author"
+   ],
+   "tags": [
+    "synthetic",
+    "contract"
+   ]
+  }
+ ],
+ "total": 6
+}

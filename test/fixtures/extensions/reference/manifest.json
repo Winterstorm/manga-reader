@@ -1,0 +1,30 @@
+{
+  "manifestVersion": 1,
+  "packageId": "io.example.reference",
+  "name": "Reference Sources",
+  "version": "1.0.0",
+  "requiredHostApi": "1.0.0",
+  "sources": [
+    {
+      "sourceId": "io.example.reference.en",
+      "name": "Reference (EN)",
+      "language": "en",
+      "entry": "main.js",
+      "preferences": [
+        {
+          "key": "resultsPerPage",
+          "type": "select",
+          "label": "Results per page",
+          "default": "3",
+          "options": ["3", "10"]
+        }
+      ]
+    },
+    {
+      "sourceId": "io.example.reference.ptbr",
+      "name": "Reference (PT-BR)",
+      "language": "pt-BR",
+      "entry": "main.js"
+    }
+  ]
+}

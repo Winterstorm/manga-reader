@@ -304,13 +304,22 @@ int qjs_poll(QjsBox *box, int64_t timeout_ms, char **out) {
   box->deadline_ms = 0;
   if (box->interrupted) return QJS_TIMEOUT;
 
-  if (!JS_IsObject(box->pending)) {
+  // Not every evaluation returns a promise. An extension's entry point
+  // typically returns whatever its last statement produced, and treating
+  // that object as a promise asks QuickJS for the result of something that
+  // has none.
+  if (!JS_IsPromise(box->pending)) {
     const char *s = JS_ToCString(box->ctx, box->pending);
     if (s) { *out = strdup(s); JS_FreeCString(box->ctx, s); }
     return QJS_OK;
   }
 
   JSPromiseStateEnum state = JS_PromiseState(box->ctx, box->pending);
+  if (state == JS_PROMISE_NOT_A_PROMISE) {
+    const char *s = JS_ToCString(box->ctx, box->pending);
+    if (s) { *out = strdup(s); JS_FreeCString(box->ctx, s); }
+    return QJS_OK;
+  }
   if (state == JS_PROMISE_PENDING) return QJS_PENDING;
 
   JSValue result = JS_PromiseResult(box->ctx, box->pending);

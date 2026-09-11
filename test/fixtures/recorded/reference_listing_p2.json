@@ -1,0 +1,41 @@
+{
+ "items": [
+  {
+   "id": "ref-003",
+   "name": "Hollow Tide",
+   "description": "A synthetic title used to exercise the contract.",
+   "authors": [
+    "Reference Author"
+   ],
+   "tags": [
+    "synthetic",
+    "contract"
+   ]
+  },
+  {
+   "id": "ref-004",
+   "name": "Northern Bell",
+   "description": "A synthetic title used to exercise the contract.",
+   "authors": [
+    "Reference Author"
+   ],
+   "tags": [
+    "synthetic",
+    "contract"
+   ]
+  },
+  {
+   "id": "ref-005",
+   "name": "Quiet Ember",
+   "description": "A synthetic title used to exercise the contract.",
+   "authors": [
+    "Reference Author"
+   ],
+   "tags": [
+    "synthetic",
+    "contract"
+   ]
+  }
+ ],
+ "total": 6
+}
