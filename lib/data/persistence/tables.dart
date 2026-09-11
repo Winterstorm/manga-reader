@@ -131,6 +131,21 @@ class CachedResponses extends Table {
       <Column<Object>>{sourceId, requestKey};
 }
 
+/// Settings that belong to the app rather than to any one source.
+///
+/// Separate from [SourcePreferences] on purpose: those are an extension's
+/// own data and go into the backup as such (FR-034), while these are the
+/// user's choices about the app. Mixing them would mean restoring a backup
+/// could silently change an app-wide setting.
+@DataClassName('AppSetting')
+class AppSettings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{key};
+}
+
 @DataClassName('DeniedCapabilityEvent')
 class DeniedCapabilityEvents extends Table {
   IntColumn get id => integer().autoIncrement()();
