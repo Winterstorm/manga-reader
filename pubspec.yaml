@@ -28,6 +28,8 @@ dependencies:
   flutter_secure_storage: ^9.2.2
   meta: ^1.17.0
   clock: ^1.1.2
+  quickjs_ffi:
+    path: packages/quickjs_ffi
 
 dev_dependencies:
   flutter_test:

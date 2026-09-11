@@ -120,19 +120,19 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 
 ### Tests for User Story 3
 
-- [ ] T029 [P] [US3] [TEST] Write the hostile extension fixtures in `test/fixtures/extensions/hostile/`, one file per attack: infinite loop, allocation bomb, malformed return, file system probe, credential probe, cross-extension preference probe
-- [ ] T030 [US3] [TEST] Write the containment suite in `test/unit/sandbox_containment_test.dart` asserting zero crashes, zero data loss and zero degradation of other sources across every fixture (SC-003)
-- [ ] T031 [P] [US3] [TEST] Write boundary validation tests in `test/unit/boundary_validation_test.dart` proving malformed extension output becomes `SourceFailure.unusableResponse` and is never persisted or displayed (FR-023)
+- [X] T029 [P] [US3] [TEST] Write the hostile extension fixtures in `test/fixtures/extensions/hostile/`, one file per attack: infinite loop, allocation bomb, malformed return, file system probe, credential probe, cross-extension preference probe
+- [X] T030 [US3] [TEST] Write the containment suite in `test/unit/sandbox_containment_test.dart` asserting zero crashes, zero data loss and zero degradation of other sources across every fixture (SC-003)
+- [X] T031 [P] [US3] [TEST] Write boundary validation tests in `test/unit/boundary_validation_test.dart` proving malformed extension output becomes `SourceFailure.unusableResponse` and is never persisted or displayed (FR-023)
 
 ### Implementation for User Story 3
 
-- [ ] T032 [US3] Vendor quickjs-ng into `native/quickjs/` with per-platform build files: CMake for Android, Linux and Windows, Xcode toolchain for iOS and macOS
-- [ ] T033 [US3] Generate and hand-finish the FFI bindings in `lib/engine/ffi/`, covering `JS_SetInterruptHandler`, `JS_SetMemoryLimit` and `JS_SetMaxStackSize`
-- [ ] T034 [US3] Implement the per-extension runtime in `lib/engine/runtime/extension_runtime.dart`: one QuickJS runtime per extension, on its own isolate, with a wall-clock deadline and a 32 MB memory ceiling, aborting the offending call only (FR-021, FR-022)
-- [ ] T035 [US3] Implement value marshalling in `lib/engine/runtime/marshal.dart`, copying every value across the boundary and never sharing a reference
-- [ ] T036 [US3] Implement boundary validation in `lib/data/source/extension/response_validator.dart` (FR-023)
-- [ ] T037 [US3] Implement the denied-capability log in `lib/engine/runtime/capability_log.dart`, persisting `DeniedCapabilityEvent` and exposing it for user inspection (FR-024)
-- [ ] T038 [US3] [PERF] Add the engine overhead benchmark in `test/performance/engine_overhead_test.dart`: p95 under 50 ms for a typical listing, under 150 ms for a 1000-entry chapter list, cold init under 200 ms off the first frame
+- [X] T032 [US3] Vendor quickjs-ng into `native/quickjs/` with per-platform build files: CMake for Android, Linux and Windows, Xcode toolchain for iOS and macOS
+- [X] T033 [US3] Generate and hand-finish the FFI bindings in `lib/engine/ffi/`, covering `JS_SetInterruptHandler`, `JS_SetMemoryLimit` and `JS_SetMaxStackSize`
+- [X] T034 [US3] Implement the per-extension runtime in `lib/engine/runtime/extension_runtime.dart`: one QuickJS runtime per extension, on its own isolate, with a wall-clock deadline and a 32 MB memory ceiling, aborting the offending call only (FR-021, FR-022)
+- [X] T035 [US3] Implement value marshalling in `lib/engine/runtime/marshal.dart`, copying every value across the boundary and never sharing a reference
+- [X] T036 [US3] Implement boundary validation in `lib/data/source/extension/response_validator.dart` (FR-023)
+- [X] T037 [US3] Implement the denied-capability log in `lib/engine/runtime/capability_log.dart`, persisting `DeniedCapabilityEvent` and exposing it for user inspection (FR-024)
+- [X] T038 [US3] [PERF] Add the engine overhead benchmark in `test/performance/engine_overhead_test.dart`: p95 under 50 ms for a typical listing, under 150 ms for a 1000-entry chapter list, cold init under 200 ms off the first frame
 
 **Checkpoint**: the sandbox holds. Only now is it defensible to load code we did not write.
 
