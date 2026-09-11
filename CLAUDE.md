@@ -62,8 +62,8 @@ Spec-Driven Development with GitHub Spec Kit. Mandatory order:
 /speckit-constitution  → done (v1.2.0, twice amended: default source)
 /speckit-specify       → done (001-extension-engine-contract)
 /speckit-clarify       → done (5 questions resolved)
-/speckit-plan          → done (phased, Phase 4 deferred)
-/speckit-tasks         → next
+/speckit-plan          → done for 001 and 002
+/speckit-tasks         → next (002)
 /speckit-implement
 ```
 
@@ -84,6 +84,12 @@ The templates in `.specify/templates/` are already aligned with the constitution
 - [x] Constitution v1.0.0 ratified and propagated to the 3 templates
 - [x] `.gitignore` for cross-platform Flutter
 - [x] Constitution and templates translated to English (v1.0.1)
+- [x] Feature 001 implemented: 69 of 83 tasks, 200 tests. The remainder is
+      blocked on network reachability, a git remote, a real low-end device,
+      or the design system
+- [x] Spec 002 written and planned — design system and application shell,
+      visual direction chosen (ambient theming) and required to stay
+      reversible
 - [x] Spec 001 written, clarified and planned — extension engine and source
       API contract, phased, with Phase 4 (sessions and sign-in) deferred until
       the design system exists
@@ -125,6 +131,8 @@ would). Flutter has a pending update.
 ## Active Technologies
 - Dart 3.11.5 / Flutter 3.41.7 (stable) + project-owned FFI binding to QuickJS (quickjs-ng), built from source; `drift` for local persistence and versioned migrations; `dio` for HTTP with a host-enforced interceptor chain; `package:html` for host-side HTML parsing; `webview_flutter` and platform equivalents for Phase 4 only (001-extension-engine-contract)
 - SQLite via Drift, with generated per-version schema snapshots and forward migration tests; filesystem for the image cache (001-extension-engine-contract)
+- Dart 3.11.5 / Flutter 3.41.7 (stable) + `go_router` 18 for routing; `flutter_riverpod` 3 in the app layer only; everything else from the SDK — `ThemeExtension` for tokens, `ColorScheme.fromImageProvider` for tint extraction, `Hero` for shared-element transitions, `FocusTraversalPolicy` and `Shortcuts`/`Actions` for directional focus, `MediaQuery.disableAnimationsOf` for reduced motion (002-design-system-shell)
+- none of its own. The five controls write through feature 001's existing stores (002-design-system-shell)
 
 ## Recent Changes
 - 001-extension-engine-contract: Added Dart 3.11.5 / Flutter 3.41.7 (stable) + project-owned FFI binding to QuickJS (quickjs-ng), built from source; `drift` for local persistence and versioned migrations; `dio` for HTTP with a host-enforced interceptor chain; `package:html` for host-side HTML parsing; `webview_flutter` and platform equivalents for Phase 4 only
