@@ -47,13 +47,25 @@ class RegisteredSource {
 }
 
 class SourceRegistry {
-  SourceRegistry({required SourceRepository builtIn}) {
-    _sources[builtIn.id] = RegisteredSource(
-      repository: builtIn,
-      isBuiltIn: true,
-      isEnabled: true,
-      isAdult: false,
-    );
+  /// [builtIn] is the source that ships in the binary.
+  ///
+  /// Nullable, and that is a statement about the current state of the
+  /// project rather than a design choice. Settled decision 5 requires a
+  /// default source embedded and active from first launch, and there
+  /// is not one: MangaDex was removed because it does not answer, and
+  /// its replacement is not built. Modelling the gap as null makes the
+  /// app render an honest empty state instead of throwing on start-up,
+  /// and makes the gap visible in the type rather than hidden in a
+  /// `firstWhere` that happens to throw.
+  SourceRegistry({SourceRepository? builtIn}) {
+    if (builtIn != null) {
+      _sources[builtIn.id] = RegisteredSource(
+        repository: builtIn,
+        isBuiltIn: true,
+        isEnabled: true,
+        isAdult: false,
+      );
+    }
   }
 
   final Map<SourceId, RegisteredSource> _sources =
@@ -73,10 +85,25 @@ class SourceRegistry {
 
   RegisteredSource? byId(SourceId id) => _sources[id];
 
-  /// The source used when the user has expressed no preference. Never null,
-  /// which is the whole point of embedding one.
-  RegisteredSource get defaultSource =>
-      _sources.values.firstWhere((RegisteredSource s) => s.isBuiltIn);
+  /// The source used when the user has expressed no preference.
+  ///
+  /// The embedded one if there is one, otherwise the first enabled
+  /// source an installed package brought — and null when there is
+  /// nothing at all, which is a state the app has to render rather than
+  /// crash on.
+  RegisteredSource? get defaultSource {
+    for (final RegisteredSource source in _sources.values) {
+      if (source.isBuiltIn) {
+        return source;
+      }
+    }
+    for (final RegisteredSource source in _sources.values) {
+      if (source.isEnabled) {
+        return source;
+      }
+    }
+    return null;
+  }
 
   /// Returns false when the identifier is already taken. A collision is
   /// refused and reported, never silently resolved (FR-011).

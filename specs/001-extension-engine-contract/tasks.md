@@ -84,7 +84,7 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 
 ## Phase 3: User Story 1 - Read from a working source on first launch (Priority: P1) 🎯 MVP
 
-**Goal**: A fresh install browses, searches, opens a title and retrieves chapter pages from the embedded MangaDex source, with no configuration.
+**Goal**: A fresh install browses, searches, opens a title and retrieves chapter pages from the embedded source, with no configuration. (The embedded source was MangaDex; it was removed on 2026-09-11 and this goal is unmet until T024b lands.)
 
 **Independent Test**: fresh install, no extensions, no repositories; complete browse → search → details → chapters → pages using only recorded responses.
 
@@ -99,8 +99,8 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 
 - [X] T024 [US1] Implement `MangaDexSource` in `lib/data/source/builtin/mangadex/`, honouring the provider's published rate limits (FR-028 to FR-030)
 - [ ] T024a [US1] [TEST] Capture ComicK responses into `test/fixtures/recorded/comick_*` and write the parsing tests. **Blocked on capture**: the service is unreachable from the environment this was built in, and ComicK publishes no API documentation, so these have to be captures rather than reconstructions: there is nothing to read instead
-- [ ] T024b [US1] Implement `ComickSource` in `lib/data/source/builtin/comick/`, with its wire mapping isolated in its own file the way MangaDex's is, and conservative host-imposed rate limits because the service publishes none
-- [ ] T024c [US1] Make ComicK the registry's built-in source and demote `MangaDexSource` to a contract test subject — kept because it is the second implementor that gives SC-002 something to compare against, and because it becomes an ordinary extension if MangaDex returns. **Until T024b lands, MangaDexSource stays wired as the built-in source: an interim placeholder that currently cannot answer, so FR-028 is not satisfied in code.** Recorded rather than hidden
+- [ ] T024b [US1] Implement `ComickSource` in `lib/data/source/builtin/comick/`, with its wire mapping isolated in its own file, and conservative host-imposed rate limits because the service publishes none. **Unblocked on 2026-09-11**: the API answers at `api.comick.dev` (not `api.comick.fun`, which no longer resolves), so its fixtures can be *captured* rather than authored — which is what the removed MangaDex fixtures got wrong
+- [X] T024c [US1] ~~Make ComicK the registry's built-in source and demote `MangaDexSource` to a contract test subject.~~ **Superseded on 2026-09-11 (constitution 1.3.0).** `MangaDexSource`, its fixtures and its tests were removed outright rather than demoted: the host never resolved, so its fixtures were authored from documentation and its contract tests passed against a description of the API rather than the API — a second implementor that proves nothing is not worth keeping. `SourceRegistry` now tolerates having no embedded source. **Settled decision 5 is unmet in code until T024b lands**, which makes T024b the highest-value task in the project. SC-002's second implementor is now `FakeSource` against the reference extension
 - [X] T025 [US1] Implement the source registry in `lib/data/source/registry/source_registry.dart`, registering the built-in source as active from first launch with no network needed to become available
 - [X] T026 [US1] [EMPTY] Implement the message catalogue in `lib/domain/messages/source_messages.dart`, one entry per row of the spec's empty-state table, as data rather than widgets
 - [X] T027 [US1] Wire the composition root in `lib/app/di.dart` so the app resolves `SourceRepository` without naming any implementation
@@ -142,7 +142,7 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 
 **Goal**: A packaged extension is indistinguishable from the built-in source to everything above the contract.
 
-**Independent Test**: load the reference extension and run the identical contract suite that `MangaDexSource` passes, unmodified, with recorded responses.
+**Independent Test**: load the reference extension and run the identical contract suite the in-memory `FakeSource` passes, unmodified, with recorded responses.
 
 ### Tests for User Story 2
 

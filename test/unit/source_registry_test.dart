@@ -14,7 +14,7 @@ void main() {
       () {
     // No await, no network, no database: the registry is usable the instant
     // it is constructed (Principle III, FR-028).
-    expect(registry.defaultSource.id, builtIn.id);
+    expect(registry.defaultSource?.id, builtIn.id);
     expect(registry.usable(showAdult: false), hasLength(1));
   });
 

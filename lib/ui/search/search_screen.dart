@@ -39,7 +39,7 @@ class SearchScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Tokens t = context.tokens;
-    final RegisteredSource active = ref.watch(searchSourceResolvedProvider);
+    final RegisteredSource? active = ref.watch(searchSourceResolvedProvider);
     final List<FilterDefinition> declared = ref.watch(declaredFiltersProvider);
 
     return Scaffold(
@@ -60,8 +60,13 @@ class SearchScreen extends ConsumerWidget {
               ),
             ],
             SizedBox(height: t.spacing.snug),
-            Expanded(child: _Results(imageOverride: imageOverride,
-                onOpenTitle: onOpenTitle, sourceName: active.id.value)),
+            Expanded(
+              child: _Results(
+                imageOverride: imageOverride,
+                onOpenTitle: onOpenTitle,
+                sourceName: active?.id.value,
+              ),
+            ),
           ],
         ),
       ),
@@ -139,7 +144,7 @@ class _QueryFieldState extends ConsumerState<_QueryField> {
 class _SourcePicker extends ConsumerWidget {
   const _SourcePicker({required this.active});
 
-  final RegisteredSource active;
+  final RegisteredSource? active;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -159,7 +164,7 @@ class _SourcePicker extends ConsumerWidget {
           final RegisteredSource source = sources[index];
           return FilterChoice(
             label: source.id.value,
-            selected: source.id == active.id,
+            selected: source.id == active?.id,
             // Changing source cancels whatever the previous one was
             // already doing, through the provider's disposal.
             onPressed: () =>
@@ -178,7 +183,7 @@ class _Results extends ConsumerWidget {
     this.imageOverride,
   });
 
-  final String sourceName;
+  final String? sourceName;
   final void Function(Title title, String placement)? onOpenTitle;
   final ImageProvider<Object>? imageOverride;
 

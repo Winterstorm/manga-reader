@@ -28,12 +28,12 @@ void main() {
     // throws synchronously, before a future exists, which is why this is a
     // closure rather than an awaited future.
     expect(
-      () => HttpClient().getUrl(Uri.parse('https://api.mangadex.org/manga')),
+      () => HttpClient().getUrl(Uri.parse('https://api.comick.dev/v1.0/search')),
       throwsA(
         isA<NetworkAccessInTestError>().having(
           (NetworkAccessInTestError e) => e.uri.host,
           'host',
-          'api.mangadex.org',
+          'api.comick.dev',
         ),
       ),
     );

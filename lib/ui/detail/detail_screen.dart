@@ -23,6 +23,7 @@ import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/detail/chapter_list.dart';
 import 'package:manga_reader/ui/detail/providers.dart';
 import 'package:manga_reader/ui/image/cover_image.dart';
+import 'package:manga_reader/ui/states/failure_region.dart';
 import 'package:manga_reader/ui/states/state_renderers.dart';
 
 class DetailScreen extends ConsumerWidget {
@@ -47,10 +48,10 @@ class DetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Tokens t = context.tokens;
-    final AsyncValue<SourceResult<Title>> detail = ref.watch(
+    final AsyncValue<SourceResult<Title>?> detail = ref.watch(
       titleDetailProvider(titleId),
     );
-    final AsyncValue<SourceResult<List<Chapter>>> chapters = ref.watch(
+    final AsyncValue<SourceResult<List<Chapter>>?> chapters = ref.watch(
       chaptersProvider(titleId),
     );
 
@@ -74,7 +75,7 @@ class DetailScreen extends ConsumerWidget {
   Widget _header(
     BuildContext context,
     WidgetRef ref,
-    AsyncValue<SourceResult<Title>> value,
+    AsyncValue<SourceResult<Title>?> value,
   ) {
     final Tokens t = context.tokens;
     return value.when(
@@ -90,7 +91,12 @@ class DetailScreen extends ConsumerWidget {
           const UnusableResponse(detail: 'provider failure'),
         ),
       ),
-      data: (SourceResult<Title> result) => switch (result) {
+      data: (SourceResult<Title>? result) => switch (result) {
+        // A deep link that outlived the source it pointed at.
+        null => EmptyRegion(
+            situation: EmptySituation.noSourcesAvailable,
+            sourceName: titleId.source.value,
+          ),
         Failed<Title>(:final SourceFailure failure) => StateMessageView(
           message: SourceMessages.forFailure(failure),
           sourceName: titleId.source.value,
@@ -113,7 +119,7 @@ class DetailScreen extends ConsumerWidget {
   Widget _chapters(
     BuildContext context,
     WidgetRef ref,
-    AsyncValue<SourceResult<List<Chapter>>> value,
+    AsyncValue<SourceResult<List<Chapter>>?> value,
   ) {
     final Tokens t = context.tokens;
     return value.when(
@@ -141,7 +147,8 @@ class DetailScreen extends ConsumerWidget {
           ),
         ),
       ),
-      data: (SourceResult<List<Chapter>> result) => switch (result) {
+      data: (SourceResult<List<Chapter>>? result) => switch (result) {
+        null => const SliverToBoxAdapter(child: SizedBox.shrink()),
         Failed<List<Chapter>>(:final SourceFailure failure) =>
           SliverToBoxAdapter(
             child: StateMessageView(

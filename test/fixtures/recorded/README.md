@@ -7,28 +7,19 @@ Everything in here is served to tests instead of the network (Principle VIII).
 | File | Source | Verified against the live API |
 |---|---|---|
 | `listing_reference.json` | Generated. Its only job is to be ~50 KB of realistic listing-shaped JSON for the latency budget | Not applicable |
-| `mangadex_*.json` | **Authored from the published MangaDex API v5 documentation**, not captured from the live service | **No** |
 
-## Why the MangaDex fixtures are not captures
+## MangaDex is gone
 
-`api.mangadex.org` does not resolve from the environment these were written
-in, so no live capture was possible. The shapes come from the documented API
-and from the at-home endpoint's documented response format.
+Its fixtures and the source that used them were removed on 2026-09-11.
 
-**This is a real risk and not a formality.** MangaDex is the built-in source
-every user meets on first launch (FR-028). If a field name here is wrong, the
-contract tests will pass against a fiction and the app will fail on a real
-device. Replace these with genuine captures before trusting T024:
+They were never captures. `api.mangadex.org` did not resolve from the
+environment they were written in, so they were authored from the
+published API documentation — fixtures that record what the docs say
+rather than what the service sends, which is the kind that keeps passing
+while the real integration is broken. That risk was written down at the
+time and never came due, because the source never reached a device.
 
-```bash
-UA='MangaReader/0.1.0 (+https://github.com/PanchoFB)'
-API=https://api.mangadex.org
-curl -sS -A "$UA" "$API/manga?limit=3&order%5BfollowedCount%5D=desc&includes%5B%5D=cover_art" -o mangadex_popular.json
-curl -sS -A "$UA" "$API/manga?limit=3&title=frieren&includes%5B%5D=cover_art"                 -o mangadex_search.json
-curl -sS -A "$UA" "$API/manga?limit=3&title=zzzznotathing"                                    -o mangadex_search_empty.json
-curl -sS -A "$UA" "$API/manga/<id>?includes%5B%5D=cover_art&includes%5B%5D=author"            -o mangadex_details.json
-curl -sS -A "$UA" "$API/manga/<id>/feed?limit=5&translatedLanguage%5B%5D=en"                  -o mangadex_feed.json
-curl -sS -A "$UA" "$API/at-home/server/<chapterId>"                                           -o mangadex_athome.json
-```
-
-Rate limit is 5 requests per second; the calls above are well inside it.
+The host still does not resolve. ComicK does, at `api.comick.dev`
+(verified 2026-09-11; the `api.comick.fun` host named in the
+constitution no longer resolves). When that source is written, its
+fixtures should be **captured**, not authored.

@@ -122,9 +122,6 @@ void main() {
       micros.add(watch.elapsedMicroseconds);
     }
 
-    // ignore: avoid_print
-    print('PROBE raw first5=${micros.take(5).map((int m) => (m / 1000).round()).toList()} '
-        'last5=${micros.skip(micros.length - 5).map((int m) => (m / 1000).round()).toList()}');
     final List<int> measured = micros.sublist(warmUp)..sort();
     final int p95 = measured[(measured.length * 95 / 100).floor().clamp(
       0,

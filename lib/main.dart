@@ -20,7 +20,16 @@ import 'ui/browse/providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(await bootstrap(AppComponents.build(executor: await openDatabase())));
+  final Directory support = await getApplicationSupportDirectory();
+  final AppComponents components = AppComponents.build(
+    executor: await openDatabase(support),
+    packageRoot: Directory(p.join(support.path, 'packages')),
+  );
+  // Before the first frame: a source that appears a second after the
+  // browse screen does is a screen that says "nothing here" and then
+  // contradicts itself.
+  await components.restorer.restoreAll();
+  runApp(await bootstrap(components));
 }
 
 /// Shared by both entry points so the demo build differs in its source and
@@ -33,9 +42,7 @@ Future<Widget> bootstrap(AppComponents components) async => ProviderScope(
 /// On a background isolate: opening and migrating a database on the UI
 /// isolate is a jank source that only shows up on the devices least able
 /// to absorb it.
-Future<QueryExecutor> openDatabase() async {
-  final Directory dir = await getApplicationSupportDirectory();
-  return NativeDatabase.createInBackground(
-    File(p.join(dir.path, 'manga_reader.sqlite')),
-  );
-}
+Future<QueryExecutor> openDatabase(Directory support) async =>
+    NativeDatabase.createInBackground(
+      File(p.join(support.path, 'manga_reader.sqlite')),
+    );

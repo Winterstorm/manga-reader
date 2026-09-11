@@ -1,7 +1,7 @@
 /// The one suite every source implementor must pass, unmodified.
 ///
 /// SC-002 is the reason this file is parameterised rather than duplicated:
-/// the built-in MangaDex source and a third-party extension must be
+/// the built-in source and a third-party extension must be
 /// indistinguishable, and the only way to keep that true is to run identical
 /// assertions against both. If a case here needs an `if (subject is ...)`,
 /// the contract has a hole in it.

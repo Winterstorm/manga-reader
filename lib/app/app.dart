@@ -50,6 +50,7 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
         ),
       ),
       onOpenSearch: () => context.push(Routes.search),
+      onOpenSettings: () => context.push(Routes.settingsSources),
     ),
     search: (BuildContext context) => SearchScreen(
       onOpenTitle: (Title title, String placement) => context.push(

@@ -29,6 +29,7 @@ class BrowseScreen extends ConsumerWidget {
   const BrowseScreen({
     this.onOpenTitle,
     this.onOpenSearch,
+    this.onOpenSettings,
     this.imageOverride,
     super.key,
   });
@@ -38,16 +39,21 @@ class BrowseScreen extends ConsumerWidget {
   final void Function(Title title, String placement)? onOpenTitle;
   final VoidCallback? onOpenSearch;
 
+  /// Where the "no sources" state sends the reader. The catalogue
+  /// offers that action, and an action with nowhere to go is worse
+  /// than none.
+  final VoidCallback? onOpenSettings;
+
   /// Test seam, handed down to every tile. See CoverImage.imageOverride.
   final ImageProvider<Object>? imageOverride;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Tokens t = context.tokens;
-    final AsyncValue<SourceResult<PagedResult<Title>>> popular = ref.watch(
+    final AsyncValue<SourceResult<PagedResult<Title>>?> popular = ref.watch(
       popularProvider,
     );
-    final AsyncValue<SourceResult<PagedResult<Title>>> latest = ref.watch(
+    final AsyncValue<SourceResult<PagedResult<Title>>?> latest = ref.watch(
       latestProvider,
     );
 
@@ -90,7 +96,7 @@ class BrowseScreen extends ConsumerWidget {
   Widget _heroFor(
     BuildContext context,
     WidgetRef ref,
-    AsyncValue<SourceResult<PagedResult<Title>>> value,
+    AsyncValue<SourceResult<PagedResult<Title>>?> value,
   ) {
     final Tokens t = context.tokens;
     return value.when(
@@ -109,7 +115,14 @@ class BrowseScreen extends ConsumerWidget {
           const UnusableResponse(detail: 'provider failure'),
         ),
       ),
-      data: (SourceResult<PagedResult<Title>> result) => switch (result) {
+      data: (SourceResult<PagedResult<Title>>? result) => switch (result) {
+        // Nothing was asked, because there is nothing to ask.
+        null => EmptyRegion(
+            situation: EmptySituation.noSourcesAvailable,
+            onAction: onOpenSettings == null
+                ? null
+                : (RecoveryAction action) => onOpenSettings!(),
+          ),
         Failed<PagedResult<Title>>(:final SourceFailure failure) =>
           FailureRegion(
             failure: failure,
@@ -179,7 +192,7 @@ class BrowseScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     String heading,
-    AsyncValue<SourceResult<PagedResult<Title>>> value, {
+    AsyncValue<SourceResult<PagedResult<Title>>?> value, {
     required String placement,
   }) {
     final client = ref.watch(appComponentsProvider).httpClient;
@@ -197,7 +210,11 @@ class BrowseScreen extends ConsumerWidget {
           const UnusableResponse(detail: 'provider failure'),
         ),
       ),
-      data: (SourceResult<PagedResult<Title>> result) => switch (result) {
+      data: (SourceResult<PagedResult<Title>>? result) => switch (result) {
+        // With no source there is nothing to head a shelf with, and the
+        // hero above has already said so once. Saying it per shelf
+        // would be three copies of one problem.
+        null => const SizedBox.shrink(),
         // In place, at the row's own height: the shelf below keeps what
         // it already had and does not jump (FR-023, FR-013).
         Failed<PagedResult<Title>>(:final SourceFailure failure) => _heading(
@@ -243,8 +260,8 @@ class BrowseScreen extends ConsumerWidget {
     );
   }
 
-  String _sourceName(WidgetRef ref) =>
-      ref.watch(appComponentsProvider).registry.defaultSource.id.value;
+  String? _sourceName(WidgetRef ref) =>
+      ref.watch(appComponentsProvider).registry.defaultSource?.id.value;
 
   static const double _heroCoverFactor = 1.4;
 

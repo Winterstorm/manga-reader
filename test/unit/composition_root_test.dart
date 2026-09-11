@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:manga_reader/app/di.dart';
 import 'package:manga_reader/design/theme/treatments.dart';
-import 'package:manga_reader/data/source/builtin/mangadex/mangadex_source.dart';
 
 void main() {
   test('the graph builds and is immediately usable, offline', () {
@@ -12,8 +11,13 @@ void main() {
     // screen had a chance to honour it.
     final AppComponents app =
         AppComponents.build(executor: NativeDatabase.memory());
-    expect(app.registry.defaultSource.id, MangaDexSource.sourceId);
-    expect(app.registry.usable(showAdult: false), isNotEmpty);
+    // No embedded source, and that is the current truth rather than a
+    // design choice: MangaDex was removed for not answering and its
+    // replacement is not written. Settled decision 5 is unmet until it
+    // is, and this assertion is what will fail — loudly, in the right
+    // place — on the day one is added and this expectation is stale.
+    expect(app.registry.defaultSource, isNull);
+    expect(app.registry.usable(showAdult: false), isEmpty);
     app.dispose();
   });
 

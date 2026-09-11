@@ -26,16 +26,23 @@ final Provider<AppComponents> appComponentsProvider =
 /// The source the browse surface is showing. One at a time, deliberately:
 /// searching or browsing every enabled source at once needs result
 /// grouping and per-source failure, which is a different feature.
-final Provider<SourceRepository> activeSourceProvider =
-    Provider<SourceRepository>((Ref ref) =>
-        ref.watch(appComponentsProvider).registry.defaultSource.repository);
+///
+/// Null when there is no source at all. That used to be impossible —
+/// one shipped in the binary — and stopped being impossible when the
+/// embedded source was removed for not answering. The screens render
+/// it rather than the providers pretending otherwise.
+final Provider<SourceRepository?> activeSourceProvider =
+    Provider<SourceRepository?>((Ref ref) =>
+        ref.watch(appComponentsProvider).registry.defaultSource?.repository);
 
-final FutureProvider<SourceResult<PagedResult<Title>>> popularProvider =
-    FutureProvider<SourceResult<PagedResult<Title>>>(
-  (Ref ref) => ref.watch(activeSourceProvider).popular(),
+/// Null means there was nothing to ask, which is a different answer
+/// from an empty listing and from a failure.
+final FutureProvider<SourceResult<PagedResult<Title>>?> popularProvider =
+    FutureProvider<SourceResult<PagedResult<Title>>?>(
+  (Ref ref) => ref.watch(activeSourceProvider)?.popular(),
 );
 
-final FutureProvider<SourceResult<PagedResult<Title>>> latestProvider =
-    FutureProvider<SourceResult<PagedResult<Title>>>(
-  (Ref ref) => ref.watch(activeSourceProvider).latest(),
+final FutureProvider<SourceResult<PagedResult<Title>>?> latestProvider =
+    FutureProvider<SourceResult<PagedResult<Title>>?>(
+  (Ref ref) => ref.watch(activeSourceProvider)?.latest(),
 );

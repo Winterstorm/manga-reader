@@ -11,12 +11,14 @@ import 'package:manga_reader/domain/model/source_result.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 
+/// Null when there is no source to ask — a deep link that outlived the
+/// source it pointed at, or a build with none installed.
 final titleDetailProvider =
-    FutureProvider.family<SourceResult<Title>, TitleId>(
-  (Ref ref, TitleId id) => ref.watch(activeSourceProvider).details(id),
+    FutureProvider.family<SourceResult<Title>?, TitleId>(
+  (Ref ref, TitleId id) => ref.watch(activeSourceProvider)?.details(id),
 );
 
 final chaptersProvider =
-    FutureProvider.family<SourceResult<List<Chapter>>, TitleId>(
-  (Ref ref, TitleId id) => ref.watch(activeSourceProvider).chapters(id),
+    FutureProvider.family<SourceResult<List<Chapter>>?, TitleId>(
+  (Ref ref, TitleId id) => ref.watch(activeSourceProvider)?.chapters(id),
 );

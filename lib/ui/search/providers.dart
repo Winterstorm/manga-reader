@@ -89,9 +89,10 @@ final Provider<List<RegisteredSource>> searchableSourcesProvider =
 
 /// The source a search will actually run against. Resolved rather than
 /// stored, so a source being disabled cannot leave the screen pointing at
-/// something that is no longer there.
-final Provider<RegisteredSource> searchSourceResolvedProvider =
-    Provider<RegisteredSource>((Ref ref) {
+/// something that is no longer there — and null when there is nothing
+/// to point at.
+final Provider<RegisteredSource?> searchSourceResolvedProvider =
+    Provider<RegisteredSource?>((Ref ref) {
   final SourceRegistry registry = ref.watch(appComponentsProvider).registry;
   final SourceId? chosen = ref.watch(searchSourceProvider);
   return (chosen == null ? null : registry.byId(chosen)) ??
@@ -101,7 +102,8 @@ final Provider<RegisteredSource> searchSourceResolvedProvider =
 /// The filters the active source declares, and only those (FR-006c).
 final Provider<List<FilterDefinition>> declaredFiltersProvider =
     Provider<List<FilterDefinition>>((Ref ref) =>
-        ref.watch(searchSourceResolvedProvider).repository.supportedFilters);
+        ref.watch(searchSourceResolvedProvider)?.repository.supportedFilters ??
+        const <FilterDefinition>[]);
 
 /// Null means no query has been entered. That is a third state, distinct
 /// from "found nothing" and from "failed", and collapsing it into either
@@ -112,8 +114,11 @@ final FutureProvider<SourceResult<PagedResult<Title>>?> searchResultsProvider =
   if (query.isEmpty) {
     return null;
   }
-  final SourceRepository repository =
-      ref.watch(searchSourceResolvedProvider).repository;
+  final SourceRepository? repository =
+      ref.watch(searchSourceResolvedProvider)?.repository;
+  if (repository == null) {
+    return null;
+  }
   final List<FilterValue> filters = ref.watch(searchFiltersProvider);
 
   // Registered before the call, so a dependency changing during the await

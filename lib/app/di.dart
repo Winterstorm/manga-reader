@@ -6,6 +6,8 @@
 /// edits this file and nothing else.
 library;
 
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:drift/drift.dart';
@@ -21,8 +23,11 @@ import '../design/theme/treatments.dart';
 import '../design/tokens/density_tokens.dart';
 import '../domain/model/identifiers.dart';
 import '../domain/repository/source_repository.dart';
-import '../data/source/builtin/mangadex/mangadex_source.dart';
+import '../data/source/installed_packages.dart';
 import '../data/source/registry/source_registry.dart';
+import '../engine/hostapi/host_api.dart';
+import '../engine/package/package_loader.dart';
+import '../engine/runtime/capability_log.dart';
 
 class AppComponents {
   AppComponents._({
@@ -32,6 +37,8 @@ class AppComponents {
     required this.registry,
     required this.httpClient,
     required this.treatments,
+    required this.preferences,
+    required this.restorer,
   });
 
   /// Builds the graph. [executor] is injected so tests and the app share one
@@ -40,15 +47,20 @@ class AppComponents {
   /// be able to build the real graph without the real network. Left null
   /// it builds the production client, so nothing in the app has to know
   /// the seam is there.
-  /// [builtIn] replaces the embedded source. It exists for the same reason
-  /// [transport] does — the demo entry point needs the real graph without a
-  /// reachable host — and it changes nothing above this file, which is the
-  /// claim FR-033 makes.
+  /// [builtIn] is the source that ships in the binary.
+  ///
+  /// There is currently none, and that is recorded rather than papered
+  /// over. MangaDex was removed — it does not answer, and the project
+  /// decided to stop spending rounds on it — and its replacement is
+  /// not written. Until one exists, production starts with an empty
+  /// registry and the app says so; `lib/main_demo.dart` passes one in
+  /// so the interface can be worked on.
   factory AppComponents.build({
     required QueryExecutor executor,
     Treatments treatments = Treatments.ambient,
     Dio? transport,
     SourceRepository? builtIn,
+    Directory? packageRoot,
   }) {
     final AppDatabase database = AppDatabase(executor);
     final ResponseCache cache = ResponseCache(database);
@@ -81,15 +93,41 @@ class AppComponents {
       cache: cache,
     );
 
+    // Constructed, not fetched. The app is usable the moment this
+    // returns; installed packages are brought back separately, before
+    // the first frame, by whoever owns the start-up sequence.
+    final SourceRegistry registry = SourceRegistry(builtIn: builtIn);
+    final CapabilityLog log = CapabilityLog(database);
+    final SourcePreferenceStore preferences = SourcePreferenceStore(database);
+
     return AppComponents._(
       database: database,
       cache: cache,
       httpClient: client,
       treatments: treatments,
       cacheAdmin: CacheAdmin(database, cache),
-      // Constructed, not fetched. The app is usable the moment this returns.
-      registry:
-          SourceRegistry(builtIn: builtIn ?? MangaDexSource(client: client)),
+      registry: registry,
+      preferences: preferences,
+      restorer: PackageRestorer(
+        database: database,
+        registry: registry,
+        // Off the working directory when nowhere else is given, which
+        // is what a test wants and what production never uses.
+        root: packageRoot ?? Directory('packages'),
+        loader: PackageLoader(
+          log: log,
+          hostApi: (SourceId source, String packageId) => HostApi(
+            source: source,
+            packageId: packageId,
+            // The same client, and therefore the same rate limiter, as
+            // everything else. An extension given its own would be an
+            // extension outside the ceilings.
+            http: client,
+            preferences: preferences,
+            log: log,
+          ),
+        ),
+      ),
     );
   }
 
@@ -98,8 +136,12 @@ class AppComponents {
 
   /// One store, shared. Two instances would be two caches of the same
   /// rows, disagreeing the first time either is written to.
-  late final SourcePreferenceStore preferences =
-      SourcePreferenceStore(database);
+  final SourcePreferenceStore preferences;
+
+  /// Brings installed packages back at start-up. Nothing called this
+  /// before it existed, which is why an extension installed on Monday
+  /// was gone on Tuesday.
+  final PackageRestorer restorer;
   final CacheAdmin cacheAdmin;
   final SourceRegistry registry;
 

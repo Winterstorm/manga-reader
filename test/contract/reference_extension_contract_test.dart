@@ -1,6 +1,7 @@
 /// SC-002, which is the reason the extension engine exists.
 ///
-/// The same contract suite that `MangaDexSource` passes is run here against
+/// The same contract suite that the in-memory `FakeSource` passes is run
+/// here against
 /// a package of JavaScript loaded into a sandbox, reached through the host
 /// bridge, validated at the boundary. Not a variant of the suite — the same
 /// file, unmodified. If a case here needed special handling, the contract

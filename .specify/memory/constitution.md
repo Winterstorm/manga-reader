@@ -1,9 +1,47 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.1.0 → 1.2.0
-Bump rationale: MINOR. The default source is replaced again, and the trade it
-represents changes again. No principle was added, removed or redefined.
+Version change: 1.2.0 → 1.3.0
+Bump rationale: MINOR. The embedded source is removed and not replaced, so a
+settled decision is now unmet in code. No principle was added, removed or
+redefined.
+
+Amendment 1.3.0 (2026-09-11) — the embedded source is removed, and the
+question 1.2.0 left open is answered
+  1.2.0 ended by asking whoever read it next to test whether the previous
+  source was blocked by a resolver rather than removed from the internet,
+  before amending a third time. That was tested on 2026-09-11 from the
+  development network:
+
+    api.mangadex.org   does not resolve
+    api.mangadex.dev   does not resolve
+    weebcentral.com    answers
+    mangapark.net      answers
+    comick.io          answers
+    api.comick.dev     answers, with usable JSON
+    api.comick.dev     does not resolve
+
+  So it is not a blanket block on manga hosts: other sources are reachable
+  from exactly the network MangaDex is not. 1.1.0's premise was sound, and
+  1.2.0's accepted risk — that ComicK's reachability was unverified — is
+  now discharged in ComicK's favour. One correction: the host named in
+  1.2.0, `api.comick.dev`, no longer resolves. The API lives at
+  `api.comick.dev`.
+
+  What changed: `MangaDexSource`, its fixtures and its tests were removed
+  from the repository on the user's instruction, and nothing replaced them.
+  `SourceRegistry` now tolerates having no embedded source and the app
+  renders an honest empty state.
+  What this costs, stated rather than buried: **settled decision 5 — a
+  default source embedded and active from first launch — is unmet in code
+  until ComicK is written.** A fresh install currently browses nothing.
+  That is a regression against Principle III accepted deliberately and for
+  a bounded time, not an oversight, and it is the reason T024b is now the
+  highest-value task in the project.
+  Also recorded: the MangaDex fixtures were never captures. They were
+  authored from published documentation because the host never resolved,
+  which means the contract tests passed against a description of the API
+  rather than the API. ComicK's fixtures must be captured.
 
 Amendment 1.2.0 (2026-09-10) — default source, second attempt
   Motivating information: 1.1.0 chose MangaPlus for survivability and paid
@@ -369,4 +407,4 @@ seven gates in the previous section.
 operational context and the concrete conventions; it derives from this document
 and MUST NOT contradict it.
 
-**Version**: 1.2.0 | **Ratified**: 2026-09-10 | **Last Amended**: 2026-09-10
+**Version**: 1.3.0 | **Ratified**: 2026-09-10 | **Last Amended**: 2026-09-11

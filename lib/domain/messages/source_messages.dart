@@ -49,6 +49,17 @@ enum EmptySituation {
   noResultsForFilters,
   everySourceHiddenByContentSetting,
   restoredPackageUnavailable,
+
+  /// Nothing to browse at all: no embedded source and nothing
+  /// installed.
+  ///
+  /// Settled decision 5 says this should be unreachable — a default
+  /// source ships in the binary — and for a while it was. It became
+  /// reachable when the embedded source was removed for not
+  /// answering, and it stays reachable afterwards because a reader can
+  /// legitimately disable or remove everything. A state that is
+  /// supposed to be impossible still needs words the day it happens.
+  noSourcesAvailable,
 }
 
 abstract final class SourceMessages {
@@ -150,6 +161,14 @@ abstract final class SourceMessages {
                 'hiding them.',
             actions: <RecoveryAction>[
               RecoveryAction.openContentSetting,
+            ],
+          ),
+        EmptySituation.noSourcesAvailable => const UserMessage(
+            headline: 'No sources are set up',
+            body: 'Sources are where titles come from, and this app needs '
+                'at least one to show you anything.',
+            actions: <RecoveryAction>[
+              RecoveryAction.openSourceSettings,
             ],
           ),
         EmptySituation.restoredPackageUnavailable => const UserMessage(
