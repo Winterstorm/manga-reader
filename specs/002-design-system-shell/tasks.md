@@ -58,21 +58,21 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 
 **⚠️ CRITICAL**: No screen work can begin until this phase is complete.
 
-- [ ] T005 [TEST] Write WCAG contrast tests in `test/unit/contrast_test.dart` against the specification's published worked examples, before implementing the formula (research R4)
-- [ ] T006 Implement relative luminance and contrast ratio in `lib/design/contrast.dart`, the single implementation every other check uses
-- [ ] T007 [P] [DESIGN] Define `ColourTokens` in `lib/design/tokens/colour_tokens.dart` as a `ThemeExtension` with the roles from `data-model.md`, including `lerp`
-- [ ] T008 [P] [DESIGN] Define `TypeTokens` in `lib/design/tokens/type_tokens.dart`, with sizes expressed relative to the platform text scale so FR-009 is a property of the token rather than of each screen
-- [ ] T009 [P] [DESIGN] Define `SpacingTokens`, `RadiusTokens` and `ElevationTokens` in `lib/design/tokens/`, named by intent rather than by number
-- [ ] T010 [P] [DESIGN] Define `MotionTokens` in `lib/design/tokens/motion_tokens.dart`: durations, curves, and the amplitude multiplier that reduced motion and the neutral treatment both drive to zero
-- [ ] T011 [P] [DESIGN] Define `DensityTokens` in `lib/design/tokens/density_tokens.dart`, one instance per profile including the `distant` profile that is defined but not built (FR-007a)
-- [ ] T012 [DESIGN] Implement `Treatments` in `lib/design/theme/treatments.dart`: the seven switches from `data-model.md`, each independently addressable, each with a neutral value
-- [ ] T013 [DESIGN] Assemble the light and dark themes in `lib/design/theme/app_theme.dart`, and the `context.tokens` accessor that resolves the whole set already interpolated
-- [ ] T014 [TEST] Write the token enforcement test in `test/unit/token_enforcement_test.dart`: scan every file under `lib/ui/`, strip comments and strings, and fail on a literal colour, duration, curve or raw pixel measurement. Verify it catches a deliberate violation, and that it does **not** fire on prose — the lesson feature 001 learned when its architecture check caught its own documentation (FR-002, SC-002)
-- [ ] T015 [TEST] Write the contrast verification test in `test/unit/token_contrast_test.dart` asserting every `on*`-to-surface pairing meets AA in both themes (FR-004)
+- [X] T005 [TEST] Write WCAG contrast tests in `test/unit/contrast_test.dart` against the specification's published worked examples, before implementing the formula (research R4)
+- [X] T006 Implement relative luminance and contrast ratio in `lib/design/contrast.dart`, the single implementation every other check uses
+- [X] T007 [P] [DESIGN] Define `ColourTokens` in `lib/design/tokens/colour_tokens.dart` as a `ThemeExtension` with the roles from `data-model.md`, including `lerp`
+- [X] T008 [P] [DESIGN] Define `TypeTokens` in `lib/design/tokens/type_tokens.dart`, with sizes expressed relative to the platform text scale so FR-009 is a property of the token rather than of each screen
+- [X] T009 [P] [DESIGN] Define `SpacingTokens`, `RadiusTokens` and `ElevationTokens` in `lib/design/tokens/`, named by intent rather than by number
+- [X] T010 [P] [DESIGN] Define `MotionTokens` in `lib/design/tokens/motion_tokens.dart`: durations, curves, and the amplitude multiplier that reduced motion and the neutral treatment both drive to zero
+- [X] T011 [P] [DESIGN] Define `DensityTokens` in `lib/design/tokens/density_tokens.dart`, one instance per profile including the `distant` profile that is defined but not built (FR-007a)
+- [X] T012 [DESIGN] Implement `Treatments` in `lib/design/theme/treatments.dart`: the seven switches from `data-model.md`, each independently addressable, each with a neutral value
+- [X] T013 [DESIGN] Assemble the light and dark themes in `lib/design/theme/app_theme.dart`, and the `context.tokens` accessor that resolves the whole set already interpolated
+- [X] T014 [TEST] Write the token enforcement test in `test/unit/token_enforcement_test.dart`: scan every file under `lib/ui/`, strip comments and strings, and fail on a literal colour, duration, curve or raw pixel measurement. Verify it catches a deliberate violation, and that it does **not** fire on prose — the lesson feature 001 learned when its architecture check caught its own documentation (FR-002, SC-002)
+- [X] T015 [TEST] Write the contrast verification test in `test/unit/token_contrast_test.dart` asserting every `on*`-to-surface pairing meets AA in both themes (FR-004)
 - [ ] T016 [TEST] Write ambient derivation tests in `test/unit/ambient_test.dart` over the cover corpus from `contracts/ambient-theming.md` — near-white, near-black, one saturated hue, one muddy average — asserting that a candidate failing contrast is discarded whole and the neutral palette used, never softened (FR-003c)
 - [ ] T017 Implement tint derivation in `lib/design/ambient/tint_derivation.dart` using `ColorScheme.fromImageProvider` over the already-decoded display image, never a second fetch and never full resolution (research R3)
 - [ ] T018 Implement the contrast gate and neutral fallback in `lib/design/ambient/ambient_palette.dart`, recording rejected candidates rather than discarding them silently so the corpus test can report which covers fail and why
-- [ ] T019 [TEST] Write the neutral-configuration test in `test/unit/treatments_test.dart` asserting the token set resolves coherently with every treatment neutral — the first half of what makes the direction reversible (FR-003b)
+- [X] T019 [TEST] Write the neutral-configuration test in `test/unit/treatments_test.dart` asserting the token set resolves coherently with every treatment neutral — the first half of what makes the direction reversible (FR-003b)
 - [ ] T020 [TEST] [EMPTY] Write state renderer tests in `test/widget/state_renderers_test.dart` covering every situation in feature 001's message catalogue, including that no rendered message carries a status code, exception name or stack trace (FR-022, FR-025)
 - [ ] T021 [EMPTY] Implement the state renderers in `lib/ui/states/`: loading as a placeholder in the shape and size of what is coming, empty and failed drawn from the catalogue with their actions, and a staleness note that states age without hiding content (FR-013, FR-023, FR-024)
 - [ ] T022 [TEST] Write image provider tests in `test/unit/cover_image_test.dart` asserting that a cover fetch goes through the host client on the page-image lane, carries the source's request headers, and decodes at presentation size — and that no code path reaches `Image.network`
