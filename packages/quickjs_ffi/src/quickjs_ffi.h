@@ -46,6 +46,42 @@ FFI_EXPORT int qjs_eval(QjsBox *box, const char *source, const char *filename,
 // guessing whether it is near the ceiling.
 FFI_EXPORT int64_t qjs_memory_used(QjsBox *box);
 
+// --- host bridge ------------------------------------------------------------
+//
+// An extension cannot perform I/O; it asks the host to. The asking is a
+// promise, because the host's answer arrives on a Dart event loop that this
+// thread is not running.
+//
+// The protocol is deliberately one-directional and pull-based: JavaScript
+// queues a request and suspends, Dart drains the queue, does the work and
+// settles the promise. Nothing calls from C into Dart, which keeps the one
+// mechanism that stops a hostile loop independent of the scheduler it would
+// have to escape.
+
+// Installs the `__hostCall` bridge and the `host` facade on the global
+// object. Called once per runtime, before any extension code is evaluated.
+FFI_EXPORT int qjs_install_host(QjsBox *box);
+
+// Evaluation that may suspend. Returns QJS_* as qjs_eval does, except that
+// QJS_PENDING means the result is a promise still waiting on the host.
+#define QJS_PENDING 4
+// *out carries the error text when the result is not QJS_PENDING; losing it
+// would leave an extension author debugging a failure with no message.
+FFI_EXPORT int qjs_eval_async(QjsBox *box, const char *source,
+                              const char *filename, int64_t timeout_ms,
+                              char **out);
+
+// Next queued host request as JSON, or NULL when the queue is empty. The
+// caller frees it with qjs_string_free.
+FFI_EXPORT char *qjs_next_request(QjsBox *box);
+
+// Answers one request. ok != 0 resolves, ok == 0 rejects.
+FFI_EXPORT void qjs_settle(QjsBox *box, int64_t id, int ok, const char *json);
+
+// Runs queued jobs and reports the pending evaluation's state: QJS_PENDING,
+// QJS_OK with *out set, or QJS_THREW with *out set to the error text.
+FFI_EXPORT int qjs_poll(QjsBox *box, int64_t timeout_ms, char **out);
+
 FFI_EXPORT void qjs_string_free(char *s);
 
 #endif  // QUICKJS_FFI_H

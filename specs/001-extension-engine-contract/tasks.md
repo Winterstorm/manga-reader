@@ -146,17 +146,17 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 
 ### Tests for User Story 2
 
-- [ ] T039 [P] [US2] [TEST] Write manifest validation tests in `test/unit/manifest_test.dart` against `contracts/extension-manifest.schema.json`, covering valid manifests, missing required fields and malformed versions (FR-008)
+- [X] T039 [P] [US2] [TEST] Write manifest validation tests in `test/unit/manifest_test.dart` against `contracts/extension-manifest.schema.json`, covering valid manifests, missing required fields and malformed versions (FR-008)
 - [ ] T040 [P] [US2] [TEST] Build the synthetic reference extension in `test/fixtures/extensions/reference/` with a manifest declaring two sources in different languages
 - [ ] T041 [US2] [TEST] [CONTRACT] Run the contract suite against the reference extension in `test/contract/reference_extension_contract_test.dart`, asserting it passes unmodified (SC-002)
-- [ ] T042 [P] [US2] [TEST] Write host API surface tests in `test/unit/host_api_test.dart` proving each documented capability works and every undocumented one is denied and logged (FR-017, FR-020)
+- [X] T042 [P] [US2] [TEST] Write host API surface tests in `test/unit/host_api_test.dart` proving each documented capability works and every undocumented one is denied and logged (FR-017, FR-020)
 - [ ] T043 [P] [US2] [TEST] Write lifecycle tests in `test/unit/package_lifecycle_test.dart`: load, unload cancelling in-flight work, reload preserving preferences, and per-source enable and disable within one package (FR-010, FR-012a)
 
 ### Implementation for User Story 2
 
-- [ ] T044 [US2] Implement manifest parsing and schema validation in `lib/engine/package/manifest.dart`, refusing a package before any of its code runs
+- [X] T044 [US2] Implement manifest parsing and schema validation in `lib/engine/package/manifest.dart`, refusing a package before any of its code runs
 - [ ] T045 [US2] Implement package loading and unloading in `lib/engine/package/package_loader.dart`, with lazy instantiation so disabled sources consume no memory or execution time, and discard of every cached response belonging to the removed package's sources (FR-012c, FR-043)
-- [ ] T046 [US2] Implement the host API surface in `lib/engine/hostapi/`: `host.http` with lane selection, `host.parse` for HTML and JSON, `host.prefs` scoped per extension, `host.meta` — exactly the surface in `contracts/host-api.md` and nothing beyond it
+- [X] T046 [US2] Implement the host API surface in `lib/engine/hostapi/`: `host.http` with lane selection, `host.parse` for HTML and JSON, `host.prefs` scoped per extension, `host.meta` — exactly the surface in `contracts/host-api.md` and nothing beyond it
 - [ ] T047 [US2] Implement the scoped preference store in `lib/data/persistence/source_preference_dao.dart`, unreachable and non-enumerable across extensions (FR-015)
 - [ ] T047a [US2] Implement declared-settings exposure in `lib/data/source/registry/source_settings.dart`, returning each source's preference declarations as data — type, label, default, options — for the later UI feature to render without knowing the extension's internals (FR-016)
 - [ ] T048 [US2] Implement `ExtensionSourceRepository` in `lib/data/source/extension/extension_source_repository.dart`, satisfying the same contract as the built-in source
