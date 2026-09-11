@@ -153,6 +153,45 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('a tile scrolled into view does not animate in',
+      (WidgetTester tester) async {
+    // T076's finding, kept as a test. A shelf builds lazily, so
+    // wrapping every tile in an arrival meant a tile animated when the
+    // *reader* moved rather than when content arrived — the shelf
+    // dealing cards at whoever scrolled it. Past the staggered window
+    // there is no animation at all.
+    await tall(tester);
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+
+    // Scroll the first shelf sideways, which builds tiles that were
+    // never on screen.
+    await tester.drag(find.byType(CoverTile).first, const Offset(-600, 0));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate((Widget w) =>
+          w is ContentArrival && w.position > ContentArrival.maxStaggered),
+      findsAtLeastNWidgets(1),
+      reason: 'Nothing past the staggered window was built, so this test '
+          'would pass without proving anything.',
+    );
+
+    for (final ContentArrival arrival in tester
+        .widgetList<ContentArrival>(find.byType(ContentArrival))) {
+      if (arrival.position > ContentArrival.maxStaggered) {
+        expect(
+          find.descendant(
+            of: find.byWidget(arrival),
+            matching: find.byType(AnimatedSlide),
+          ),
+          findsNothing,
+          reason: 'Tile ${arrival.position} animated on scroll.',
+        );
+      }
+    }
+  });
+
   testWidgets('the arrival never outlasts the micro-interaction ceiling',
       (WidgetTester tester) async {
     // A stagger is a delay plus a duration, and only the sum is what the

@@ -215,36 +215,6 @@ class Respond extends StatelessWidget {
   }
 }
 
-/// A colour, size or decoration change that means "this is the same thing,
-/// changed" — the generic continuity wrapper.
-class Settle extends StatelessWidget {
-  const Settle({
-    required this.child,
-    this.role = MotionRole.continuity,
-    this.alignment = Alignment.center,
-    super.key,
-  });
-
-  final Widget child;
-  final MotionRole role;
-  final AlignmentGeometry alignment;
-
-  @override
-  Widget build(BuildContext context) {
-    final MotionSpec spec = MotionSpec.of(context, role);
-    return AnimatedSwitcher(
-      duration: spec.duration,
-      switchInCurve: spec.curve,
-      switchOutCurve: spec.curve,
-      layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
-        alignment: alignment,
-        children: <Widget>[...previous, ?current],
-      ),
-      child: child,
-    );
-  }
-}
-
 /// This came from there: the cover carried from a tile into the detail
 /// view.
 ///

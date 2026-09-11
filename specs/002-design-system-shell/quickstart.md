@@ -6,12 +6,18 @@
 
 ```bash
 ./tool/build_native.sh          # once — the engine, for anything touching sources
-flutter run -d macos            # the desktop profile
-flutter run -d <android device> # the touch profile
+flutter run -t lib/main_demo.dart -d macos            # the desktop profile
+flutter run -t lib/main_demo.dart -d <android device> # the touch profile
 ```
 
-With no reachable source the app opens on its empty states, which is a
-legitimate way to work on them and the reason they were specified first.
+**Use `lib/main_demo.dart` to look at the app.** The production entry
+point builds the real graph with the embedded source, which currently
+cannot answer, so `flutter run` alone opens on the offline message — a
+legitimate way to work on that message and a poor way to review a
+design. The demo entry substitutes only the two seams the composition
+root already declares, the source and the transport, and draws its
+covers on the device: no fixture, no asset, no host. Everything above
+the source is production code.
 
 ## Changing how it looks
 
@@ -54,18 +60,37 @@ import 'package:flutter/material.dart' hide Title;
    empty, failed. Feature 001's message catalogue supplies the words; do not
    write new ones in a screen.
 2. Read values from `context.tokens`. Never a literal.
-3. Build animations through `motion.animate(role: ...)`. An animation made
-   any other way fails the inventory test, which is how "every animation has
-   a job" stays true.
-4. Add a golden for both themes at default and largest font size.
+3. Build animations through `lib/design/motion/`, which is where the
+   role-carrying widgets live — `Arrive`, `Respond`, `SharedElement`,
+   `MotionTheme`, `Breathe`. (The contract writes this as
+   `motion.animate(role: ...)`; the implementation is a widget per role
+   instead, because each needed different inputs. The rule is the same:
+   an animation built any other way fails the inventory test.)
+4. Build anything a person acts on with `Pressable`, which applies the
+   minimum target, the focus indicator and the semantics in one place.
+   A bare `InkWell` or `GestureDetector` in `lib/ui/` fails
+   `touch_targets_test`.
+5. Add the screen to `test/golden/screens_golden_test.dart`, which
+   photographs it in both themes, at two text sizes, under both visual
+   configurations — eight images, from one entry.
 
 ## Cover images
 
 Use the project's image provider, never `Image.network`:
 
 ```dart
-CoverImage(reference: title.coverRef)
+CoverImage(
+  client: components.httpClient,
+  source: title.id.source,
+  url: title.coverRef,
+  title: title.name,
+  width: t.density.tileWidth,
+  height: t.density.tileHeight,
+)
 ```
+
+The client is passed rather than reached for, so nothing below this can
+quietly make its own.
 
 `Image.network` opens its own HTTP client, which would route every cover
 around the rate limiter feature 001 built — the app would be a careful
@@ -88,12 +113,29 @@ reasons that have nothing to do with the design. Until this repository has a
 remote and therefore CI, that cross-platform guarantee is unverified — local
 runs compare against whatever was generated locally.
 
+Two further limits, recorded in `test/golden/README.md`: the committed
+images were generated on macOS, and their text is rendered in Ahem —
+solid blocks — because `assets/fonts` is empty until the design system
+chooses its faces. They catch layout and palette regressions today and
+say nothing at all about typography.
+
 ## Measuring the frame budget
 
 ```bash
-flutter test integration_test/frame_budget_test.dart -d <a real low-end device>
+flutter drive \
+  --driver=test_driver/integration_test.dart \
+  --target=integration_test/frame_budget_test.dart \
+  --profile -d <a real low-end device>
 ```
 
-An emulator on Apple silicon will report numbers that flatter the app. The
-budget in the constitution is about a cheap phone, and only a cheap phone
-can answer it.
+`flutter drive` and `--profile`, not `flutter test`, and both matter. A
+debug build carries assertions, an unoptimised widget tree and no AOT:
+on this project's Android emulator the cold start measured 4179 ms in
+debug against a 1000 ms budget, which says nothing about the app. Under
+plain `flutter test` the harness therefore prints its numbers and does
+not assert them, because a budget that fails for the wrong reason is a
+budget somebody eventually relaxes for the wrong reason.
+
+And an emulator on Apple silicon will report numbers that flatter the
+app in other ways. The budget in the constitution is about a cheap
+phone, and only a cheap phone can answer it.

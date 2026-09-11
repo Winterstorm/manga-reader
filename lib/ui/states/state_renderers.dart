@@ -188,12 +188,26 @@ class ContentArrival extends StatelessWidget {
   static const int maxStaggered = 6;
 
   @override
-  Widget build(BuildContext context) => Arrive(
-        role: MotionRole.progress,
-        delay:
-            context.tokens.motion.stagger * position.clamp(0, maxStaggered),
-        child: child,
-      );
+  Widget build(BuildContext context) {
+    // Past the staggered window, nothing animates at all — and that is
+    // a correction, not an optimisation.
+    //
+    // A shelf builds its tiles lazily, so wrapping every tile in an
+    // arrival meant a tile animated when it was *scrolled into view*.
+    // That is not content arriving; it is the reader moving, and the
+    // shelf answering by dealing cards at them. The role was
+    // `progress`, but nothing was in progress: the data had been there
+    // for some time. An animation whose role only holds for the first
+    // few entries should only exist for the first few entries.
+    if (position > maxStaggered) {
+      return child;
+    }
+    return Arrive(
+      role: MotionRole.progress,
+      delay: context.tokens.motion.stagger * position,
+      child: child,
+    );
+  }
 }
 
 /// Content that is older than its freshness, shown with its age stated.
