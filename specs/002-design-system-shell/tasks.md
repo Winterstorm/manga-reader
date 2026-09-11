@@ -77,8 +77,8 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 - [X] T021 [EMPTY] Implement the state renderers in `lib/ui/states/`: loading as a placeholder in the shape and size of what is coming, empty and failed drawn from the catalogue with their actions, and a staleness note that states age without hiding content (FR-013, FR-023, FR-024)
 - [X] T022 [TEST] Write image provider tests in `test/unit/cover_image_test.dart` asserting that a cover fetch goes through the host client on the page-image lane, carries the source's request headers, and decodes at presentation size — and that no code path reaches `Image.network`
 - [X] T023 Implement `CoverImage` and its `ImageProvider` in `lib/ui/image/`, fetching through feature 001's `HostHttpClient` and decoding via `ResizeImage`. This is research R7: a stock image widget would route every cover around the rate limiter the constitution requires
-- [ ] T024 Wire routing in `lib/ui/shell/routes.dart` with `go_router`, passing only identifiers through routes and never objects, so a future migration touches one file
-- [ ] T025 Extend `lib/app/di.dart` to provide the design system and the router alongside the existing components, keeping the composition root the only file that names concrete classes
+- [X] T024 Wire routing in `lib/ui/shell/routes.dart` with `go_router`, passing only identifiers through routes and never objects, so a future migration touches one file
+- [X] T025 Extend `lib/app/di.dart` to provide the design system and the router alongside the existing components, keeping the composition root the only file that names concrete classes
 
 **Checkpoint**: the system exists, its rules are enforced, and a screen has everything it needs to render.
 

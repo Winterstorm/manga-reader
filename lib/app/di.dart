@@ -7,6 +7,7 @@
 library;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:drift/drift.dart';
 
 import '../data/cache/cache_admin.dart';
@@ -14,6 +15,9 @@ import '../data/cache/response_cache.dart';
 import '../data/http/host_http_client.dart';
 import '../data/http/rate_limiter.dart';
 import '../data/persistence/database.dart';
+import '../design/theme/app_theme.dart';
+import '../design/theme/treatments.dart';
+import '../design/tokens/density_tokens.dart';
 import '../domain/model/identifiers.dart';
 import '../data/source/builtin/mangadex/mangadex_source.dart';
 import '../data/source/registry/source_registry.dart';
@@ -24,11 +28,16 @@ class AppComponents {
     required this.cache,
     required this.cacheAdmin,
     required this.registry,
+    required this.httpClient,
+    required this.treatments,
   });
 
   /// Builds the graph. [executor] is injected so tests and the app share one
   /// construction path rather than diverging quietly.
-  factory AppComponents.build({required QueryExecutor executor}) {
+  factory AppComponents.build({
+    required QueryExecutor executor,
+    Treatments treatments = Treatments.ambient,
+  }) {
     final AppDatabase database = AppDatabase(executor);
     final ResponseCache cache = ResponseCache(database);
 
@@ -62,6 +71,8 @@ class AppComponents {
     return AppComponents._(
       database: database,
       cache: cache,
+      httpClient: client,
+      treatments: treatments,
       cacheAdmin: CacheAdmin(database, cache),
       // Constructed, not fetched. The app is usable the moment this returns.
       registry: SourceRegistry(builtIn: MangaDexSource(client: client)),
@@ -72,6 +83,22 @@ class AppComponents {
   final ResponseCache cache;
   final CacheAdmin cacheAdmin;
   final SourceRegistry registry;
+
+  /// The one client every network request goes through, images included.
+  /// Exposed here because the cover widget needs it and must not be given
+  /// the chance to make its own (research R7).
+  final HostHttpClient httpClient;
+
+  /// The visual direction, as data. Changing it is a value change here and
+  /// nothing else — which is what FR-003b promises and SC-003a checks.
+  final Treatments treatments;
+
+  ThemeData themeFor(Brightness brightness, {DensityProfile? density}) =>
+      AppTheme.build(
+        brightness: brightness,
+        treatments: treatments,
+        density: density ?? DensityProfile.touch,
+      );
 
   Future<void> dispose() => database.close();
 }
