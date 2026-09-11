@@ -84,9 +84,16 @@ The templates in `.specify/templates/` are already aligned with the constitution
 - [x] Constitution v1.0.0 ratified and propagated to the 3 templates
 - [x] `.gitignore` for cross-platform Flutter
 - [x] Constitution and templates translated to English (v1.0.1)
-- [x] Feature 001 implemented: 69 of 83 tasks, 200 tests. The remainder is
-      blocked on network reachability, a git remote, a real low-end device,
-      or the design system
+- [x] Feature 001 implemented: the engine, sandbox, host API, package loader and
+      source contract. What remains is Phase 4 (sessions and sign-in) plus a
+      measurement on real low-end hardware
+- [x] Feature 002 implemented: 84 of 85 tasks. The one open task needs real
+      covers for the ambient contrast corpus, which needs a reachable source
+- [x] **The app runs on Android and on an iPhone**, browsing, searching and
+      listing chapters from WeebCentral — a JavaScript extension shipped inside
+      the binary, sandboxed and rate limited like any other
+- [ ] **There is no reader.** The app can find a chapter and cannot open one.
+      That is the next feature
 - [x] Spec 002 written and planned — design system and application shell,
       visual direction chosen (ambient theming) and required to stay
       reversible
