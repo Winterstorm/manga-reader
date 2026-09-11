@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter/material.dart' hide Title;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:manga_reader/design/focus/pressable.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/messages/source_messages.dart';
 import 'package:manga_reader/domain/model/paged_result.dart';
@@ -225,35 +226,33 @@ class _SearchBar extends StatelessWidget {
     final Tokens t = context.tokens;
     return Padding(
       padding: EdgeInsets.all(t.spacing.gutter),
-      child: Semantics(
-        button: true,
-        label: 'Search',
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: t.density.minimumTarget),
-          child: Material(
-            color: t.colour.surface,
+      child: Pressable(
+        onPressed: onTap,
+        semanticLabel: 'Search',
+        builder: (BuildContext context, bool highlighted) => DecoratedBox(
+          decoration: BoxDecoration(
+            color: highlighted ? t.colour.surfaceRaised : t.colour.surface,
             borderRadius: BorderRadius.circular(t.radius.pill),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(t.radius.pill),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: t.spacing.base,
-                  vertical: t.spacing.snug,
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: t.spacing.base,
+              vertical: t.spacing.snug,
+            ),
+            child: Row(
+              children: <Widget>[
+                // Decorative: the control is already named "Search", and
+                // an icon repeating the name makes a screen reader say
+                // it twice.
+                ExcludeSemantics(
+                  child: Icon(Icons.search, color: t.colour.onSurfaceMuted),
                 ),
-                child: Row(
-                  children: <Widget>[
-                    Icon(Icons.search, color: t.colour.onSurfaceMuted),
-                    SizedBox(width: t.spacing.snug),
-                    Text(
-                      'Search',
-                      style: t.type.body.copyWith(
-                        color: t.colour.onSurfaceMuted,
-                      ),
-                    ),
-                  ],
+                SizedBox(width: t.spacing.snug),
+                Text(
+                  'Search',
+                  style: t.type.body.copyWith(color: t.colour.onSurfaceMuted),
                 ),
-              ),
+              ],
             ),
           ),
         ),

@@ -27,6 +27,7 @@ class DensityTokens extends ThemeExtension<DensityTokens> {
     required this.tileWidth,
     required this.tileAspect,
     required this.focusRingWidth,
+    required this.focusRingGap,
   });
 
   final DensityProfile profile;
@@ -44,6 +45,15 @@ class DensityTokens extends ThemeExtension<DensityTokens> {
 
   final double focusRingWidth;
 
+  /// How far the ring sits outside the element it marks.
+  ///
+  /// The gap is the point. A focus indicator that only recolours an
+  /// existing edge is a colour difference, and a colour difference is
+  /// what a reader with a colour vision deficiency, or a screen in
+  /// sunlight, does not get. A ring standing off the element changes its
+  /// silhouette, which survives both.
+  final double focusRingGap;
+
   double get tileHeight => tileWidth / tileAspect;
 
   @override
@@ -54,6 +64,7 @@ class DensityTokens extends ThemeExtension<DensityTokens> {
     double? tileWidth,
     double? tileAspect,
     double? focusRingWidth,
+    double? focusRingGap,
   }) =>
       DensityTokens(
         profile: profile ?? this.profile,
@@ -62,6 +73,7 @@ class DensityTokens extends ThemeExtension<DensityTokens> {
         tileWidth: tileWidth ?? this.tileWidth,
         tileAspect: tileAspect ?? this.tileAspect,
         focusRingWidth: focusRingWidth ?? this.focusRingWidth,
+        focusRingGap: focusRingGap ?? this.focusRingGap,
       );
 
   @override
@@ -77,6 +89,7 @@ class DensityTokens extends ThemeExtension<DensityTokens> {
       tileWidth: mix(tileWidth, other.tileWidth),
       tileAspect: mix(tileAspect, other.tileAspect),
       focusRingWidth: mix(focusRingWidth, other.focusRingWidth),
+      focusRingGap: mix(focusRingGap, other.focusRingGap),
     );
   }
 }

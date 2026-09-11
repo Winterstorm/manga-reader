@@ -150,19 +150,19 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 
 ### Tests for User Story 3
 
-- [ ] T047 [P] [US3] [TEST] [A11Y] Write keyboard completability tests in `test/widget/keyboard_flows_test.dart` walking browse → search → detail → chapter list with keyboard input only (FR-017, SC-001)
-- [ ] T048 [P] [US3] [TEST] Write the pointer-independence check in `test/unit/focus_independence_test.dart`, failing on any screen that reads a pointer position to decide focus — the automated half of SC-001 and what keeps the third profile an addition rather than a rewrite
-- [ ] T049 [P] [US3] [TEST] [A11Y] Write focus visibility tests in `test/widget/focus_visibility_test.dart` asserting the focused element differs by more than colour and meets the 3:1 indicator ratio (FR-018)
-- [ ] T050 [P] [US3] [TEST] Write density adaptation tests in `test/widget/density_test.dart` at phone width, desktop width, a window narrower than a phone, and at the platform's largest text scale (FR-008, FR-009)
+- [X] T047 [P] [US3] [TEST] [A11Y] Write keyboard completability tests in `test/widget/keyboard_flows_test.dart` walking browse → search → detail → chapter list with keyboard input only (FR-017, SC-001)
+- [X] T048 [P] [US3] [TEST] Write the pointer-independence check in `test/unit/focus_independence_test.dart`, failing on any screen that reads a pointer position to decide focus — the automated half of SC-001 and what keeps the third profile an addition rather than a rewrite
+- [X] T049 [P] [US3] [TEST] [A11Y] Write focus visibility tests in `test/widget/focus_visibility_test.dart` asserting the focused element differs by more than colour and meets the 3:1 indicator ratio (FR-018)
+- [X] T050 [P] [US3] [TEST] Write density adaptation tests in `test/widget/density_test.dart` at phone width, desktop width, a window narrower than a phone, and at the platform's largest text scale (FR-008, FR-009)
 
 ### Implementation for User Story 3
 
-- [ ] T050a [P] [US3] [TEST] [A11Y] Write the touch target test in `test/widget/touch_targets_test.dart`, walking every interactive widget at the touch profile and failing any smaller than 44 logical pixels (FR-021)
-- [ ] T051 [US3] Implement `DensityProfile` resolution in `lib/ui/shell/density.dart` from window size and primary pointer, never from the operating system alone — a tablet with a keyboard is a pointer profile
-- [ ] T052 [US3] [A11Y] Implement directional focus traversal in `lib/ui/shell/focus.dart` with `Shortcuts` and `Actions` over `DirectionalFocusIntent`, so arrow keys today and a directional pad later produce the same intent (FR-019, research R12)
-- [ ] T053 [US3] [A11Y] Implement the focus indicator in `lib/design/tokens/` and apply it across interactive widgets, differing in shape as well as colour
-- [ ] T054 [US3] [A11Y] Add screen-reader semantics across `lib/ui/` to every image and control, and fail `test/widget/semantics_test.dart` on an icon-only control without a label (FR-020)
-- [ ] T055 [US3] Apply density tokens across `lib/ui/browse/`, `lib/ui/detail/` and `lib/ui/shell/` so one written screen is correct at both built distances (FR-007)
+- [X] T050a [P] [US3] [TEST] [A11Y] Write the touch target test in `test/widget/touch_targets_test.dart`, walking every interactive widget at the touch profile and failing any smaller than 44 logical pixels (FR-021)
+- [X] T051 [US3] Implement `DensityProfile` resolution in `lib/ui/shell/density.dart` from window size and primary pointer, never from the operating system alone — a tablet with a keyboard is a pointer profile
+- [X] T052 [US3] [A11Y] Implement directional focus traversal in `lib/ui/shell/focus.dart` with `Shortcuts` and `Actions` over `DirectionalFocusIntent`, so arrow keys today and a directional pad later produce the same intent (FR-019, research R12)
+- [X] T053 [US3] [A11Y] Implement the focus indicator in `lib/design/tokens/` and apply it across interactive widgets, differing in shape as well as colour
+- [X] T054 [US3] [A11Y] Add screen-reader semantics across `lib/ui/` to every image and control, and fail `test/widget/semantics_test.dart` on an icon-only control without a label (FR-020)
+- [X] T055 [US3] Apply density tokens across `lib/ui/browse/`, `lib/ui/detail/` and `lib/ui/shell/` so one written screen is correct at both built distances (FR-007)
 
 **Checkpoint**: two profiles work, the third is a token set and an input adapter away.
 

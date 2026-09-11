@@ -122,6 +122,7 @@ abstract final class AppTheme {
     tileWidth: 116,
     tileAspect: 0.68,
     focusRingWidth: 2,
+    focusRingGap: 3,
   );
   static const DensityTokens _densityPointer = DensityTokens(
     profile: DensityProfile.pointer,
@@ -130,6 +131,7 @@ abstract final class AppTheme {
     tileWidth: 132,
     tileAspect: 0.68,
     focusRingWidth: 2,
+    focusRingGap: 3,
   );
 
   static const MotionTokens _motion = MotionTokens(

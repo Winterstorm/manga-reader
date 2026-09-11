@@ -6,13 +6,13 @@
 /// knows both which screens exist and which routing package is in use.
 library;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Title;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design/theme/app_theme.dart';
-import '../design/tokens/density_tokens.dart';
+import '../ui/shell/density.dart';
+import '../ui/shell/focus.dart';
 import '../domain/model/identifiers.dart';
 import '../domain/model/title.dart';
 import '../ui/browse/browse_screen.dart';
@@ -70,24 +70,20 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final DensityProfile density = _densityForPlatform();
-    return MaterialApp.router(
-      title: 'MangaReader',
-      debugShowCheckedModeBanner: false,
-      theme: widget.components.themeFor(Brightness.light, density: density),
-      darkTheme: widget.components.themeFor(Brightness.dark, density: density),
-      routerConfig: _router,
-    );
-  }
-
-  /// Chosen from the platform, not from the window size: a phone held in
-  /// landscape is still a phone, and a small desktop window is still driven
-  /// by a pointer. The third profile is defined and not built (FR-007a).
-  static DensityProfile _densityForPlatform() => switch (defaultTargetPlatform) {
-        TargetPlatform.android || TargetPlatform.iOS => DensityProfile.touch,
-        _ => DensityProfile.pointer,
-      };
+  Widget build(BuildContext context) => MaterialApp.router(
+        title: 'MangaReader',
+        debugShowCheckedModeBanner: false,
+        // A starting point only. The real profile needs a MediaQuery and
+        // the mouse tracker, neither of which exists above MaterialApp,
+        // so DensityScope re-themes underneath it.
+        theme: widget.components.themeFor(Brightness.light),
+        darkTheme: widget.components.themeFor(Brightness.dark),
+        builder: (BuildContext context, Widget? child) => DensityScope(
+          components: widget.components,
+          child: DirectionalFocus(child: child ?? const SizedBox.shrink()),
+        ),
+        routerConfig: _router,
+      );
 }
 
 /// A placeholder that says so. Better than a route that silently does

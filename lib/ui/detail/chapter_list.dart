@@ -12,15 +12,12 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:manga_reader/design/focus/pressable.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/model/chapter.dart';
 
 class ChapterList extends StatelessWidget {
-  const ChapterList({
-    required this.chapters,
-    this.onOpen,
-    super.key,
-  });
+  const ChapterList({required this.chapters, this.onOpen, super.key});
 
   final List<Chapter> chapters;
   final void Function(Chapter chapter)? onOpen;
@@ -30,10 +27,8 @@ class ChapterList extends StatelessWidget {
     final Tokens t = context.tokens;
     return SliverList.separated(
       itemCount: chapters.length,
-      separatorBuilder: (BuildContext context, int index) => Divider(
-        height: t.spacing.hair,
-        color: t.colour.outline,
-      ),
+      separatorBuilder: (BuildContext context, int index) =>
+          Divider(height: t.spacing.hair, color: t.colour.outline),
       itemBuilder: (BuildContext context, int index) => _ChapterRow(
         chapter: chapters[index],
         position: chapters.length - index,
@@ -57,45 +52,43 @@ class _ChapterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Tokens t = context.tokens;
-    return Semantics(
-      label: _label(),
-      button: onOpen != null,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: t.density.minimumTarget),
-        child: InkWell(
-          onTap: onOpen == null ? null : () => onOpen!(chapter),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: t.spacing.gutter,
-              vertical: t.spacing.snug,
-            ),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
+    return Pressable(
+      onPressed: onOpen == null ? null : () => onOpen!(chapter),
+      semanticLabel: _label(),
+      radius: t.radius.sharp,
+      builder: (BuildContext context, bool highlighted) => DecoratedBox(
+        decoration: BoxDecoration(color: highlighted ? t.colour.surface : null),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: t.spacing.gutter,
+            vertical: t.spacing.snug,
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      _primary(),
+                      style: t.type.body.copyWith(color: t.colour.onSurface),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (_secondary() != null)
                       Text(
-                        _primary(),
-                        style:
-                            t.type.body.copyWith(color: t.colour.onSurface),
+                        _secondary()!,
+                        style: t.type.label.copyWith(
+                          color: t.colour.onSurfaceMuted,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (_secondary() != null)
-                        Text(
-                          _secondary()!,
-                          style: t.type.label
-                              .copyWith(color: t.colour.onSurfaceMuted),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -143,7 +136,6 @@ class _ChapterRow extends StatelessWidget {
         '${when.day.toString().padLeft(2, '0')}';
   }
 
-  String _label() => _secondary() == null
-      ? _primary()
-      : '${_primary()}, ${_secondary()}';
+  String _label() =>
+      _secondary() == null ? _primary() : '${_primary()}, ${_secondary()}';
 }

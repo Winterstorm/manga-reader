@@ -12,6 +12,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:manga_reader/design/focus/pressable.dart';
 import 'package:manga_reader/design/motion/motion.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/messages/source_messages.dart';
@@ -83,28 +84,27 @@ class _ActionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final Tokens t = context.tokens;
     final bool enabled = onPressed != null;
-    return ConstrainedBox(
-      // FR-021: nothing a person acts on is smaller than the floor for the
-      // distance they are acting from.
-      constraints: BoxConstraints(minHeight: t.density.minimumTarget),
-      child: Material(
-        color: enabled ? t.colour.surfaceRaised : t.colour.surfaceSunken,
-        borderRadius: BorderRadius.circular(t.radius.pill),
-        child: InkWell(
-          onTap: onPressed,
+    return Pressable(
+      onPressed: onPressed,
+      semanticLabel: labelFor(action),
+      builder: (BuildContext context, bool highlighted) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: !enabled
+              ? t.colour.surfaceSunken
+              : (highlighted ? t.colour.surfaceRaised : t.colour.surface),
           borderRadius: BorderRadius.circular(t.radius.pill),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: t.spacing.base,
-              vertical: t.spacing.snug,
-            ),
-            child: Center(
-              widthFactor: 1,
-              child: Text(
-                labelFor(action),
-                style: t.type.label.copyWith(
-                  color: enabled ? t.colour.onSurface : t.colour.onSurfaceMuted,
-                ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: t.spacing.base,
+            vertical: t.spacing.snug,
+          ),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              labelFor(action),
+              style: t.type.label.copyWith(
+                color: enabled ? t.colour.onSurface : t.colour.onSurfaceMuted,
               ),
             ),
           ),

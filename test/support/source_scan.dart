@@ -51,9 +51,20 @@ Iterable<File> dartFilesIn(Directory dir) {
 
 /// Matches [pattern] against the code of every file under [dir], reporting
 /// `path: match` for each hit.
-List<String> scanCode(Directory dir, RegExp pattern) {
+/// [skip] names files the rule deliberately does not apply to, by path.
+/// An exemption is a claim that has to be argued at the call site, which
+/// is why it is a parameter and not a marker comment a file can grant
+/// itself.
+List<String> scanCode(
+  Directory dir,
+  RegExp pattern, {
+  Set<String> skip = const <String>{},
+}) {
   final List<String> hits = <String>[];
   for (final File file in dartFilesIn(dir)) {
+    if (skip.contains(file.path)) {
+      continue;
+    }
     final String code = stripCommentsAndStrings(file.readAsStringSync());
     for (final RegExpMatch match in pattern.allMatches(code)) {
       hits.add('${file.path}: ${match.group(0)!.trim()}');

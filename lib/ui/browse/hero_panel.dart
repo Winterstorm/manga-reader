@@ -11,6 +11,7 @@ library;
 
 import 'package:flutter/material.dart' hide Title;
 import 'package:manga_reader/data/http/host_http_client.dart';
+import 'package:manga_reader/design/focus/pressable.dart';
 import 'package:manga_reader/design/motion/motion.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/model/title.dart';
@@ -234,25 +235,24 @@ class _OpenButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Tokens t = context.tokens;
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: t.density.minimumTarget),
-      child: Material(
-        color: t.colour.accent,
-        borderRadius: BorderRadius.circular(t.radius.pill),
-        child: InkWell(
-          onTap: onPressed,
+    return Pressable(
+      onPressed: onPressed,
+      semanticLabel: 'Open',
+      builder: (BuildContext context, bool highlighted) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.colour.accent,
           borderRadius: BorderRadius.circular(t.radius.pill),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: t.spacing.roomy,
-              vertical: t.spacing.snug,
-            ),
-            child: Center(
-              widthFactor: 1,
-              child: Text(
-                'Open',
-                style: t.type.titleSmall.copyWith(color: t.colour.onAccent),
-              ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: t.spacing.roomy,
+            vertical: t.spacing.snug,
+          ),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              'Open',
+              style: t.type.titleSmall.copyWith(color: t.colour.onAccent),
             ),
           ),
         ),

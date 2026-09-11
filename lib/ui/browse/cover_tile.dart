@@ -10,6 +10,7 @@ library;
 // app means by a title. Hiding it here is the convention across lib/ui.
 import 'package:flutter/material.dart' hide Title;
 import 'package:manga_reader/data/http/host_http_client.dart';
+import 'package:manga_reader/design/focus/focus_ring.dart';
 import 'package:manga_reader/design/motion/motion.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/model/title.dart';
@@ -56,7 +57,7 @@ class CoverTile extends StatefulWidget {
     final Tokens t = context.tokens;
     final double lineHeight =
         (t.type.titleSmall.fontSize ?? t.spacing.base) *
-            (t.type.titleSmall.height ?? 1);
+        (t.type.titleSmall.height ?? 1);
     return MediaQuery.textScalerOf(context).scale(lineHeight) * 2;
   }
 
@@ -67,7 +68,9 @@ class CoverTile extends StatefulWidget {
   /// type — which is how this was found: by seven pixels, in a test.
   static double heightFor(BuildContext context) {
     final Tokens t = context.tokens;
-    return t.density.tileHeight + t.spacing.snug + CoverTile.labelHeight(context);
+    return t.density.tileHeight +
+        t.spacing.snug +
+        CoverTile.labelHeight(context);
   }
 }
 
@@ -102,6 +105,18 @@ class _CoverTileState extends State<CoverTile> {
       child: SizedBox(
         width: width,
         child: FocusableActionDetector(
+          // Registered on the node that holds focus, for the reason
+          // spelled out in Pressable: an Actions lookup walks up from
+          // the focused node, so the InkWell's own handler below it is
+          // unreachable and the tile would be focusable but unopenable.
+          actions: <Type, Action<Intent>>{
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (ActivateIntent intent) {
+                widget.onOpen?.call();
+                return null;
+              },
+            ),
+          },
           onShowFocusHighlight: (bool value) => _set(() => _focused = value),
           onShowHoverHighlight: (bool value) => _set(() => _hovered = value),
           mouseCursor: widget.onOpen == null
@@ -116,32 +131,31 @@ class _CoverTileState extends State<CoverTile> {
               children: <Widget>[
                 Respond(
                   active: _highlighted,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(t.radius.soft),
-                      // The ring is not motion, so it survives both
-                      // reduced motion and the neutral treatment. When
-                      // travel is off, this is the whole of the response.
-                      border: _highlighted
-                          ? Border.all(
-                              color: t.colour.focus,
-                              width: t.density.focusRingWidth,
-                            )
-                          : null,
-                      boxShadow: _highlighted
-                          ? t.elevation.raised()
-                          : t.elevation.resting(),
-                    ),
-                    child: SharedElement(
-                      tag: widget.heroTag,
-                      child: CoverImage(
-                        client: widget.client,
-                        source: title.id.source,
-                        url: title.coverRef,
-                        title: title.name,
-                        width: width,
-                        height: t.density.tileHeight,
-                        imageOverride: widget.imageOverride,
+                  // The ring is not motion, so it survives both reduced
+                  // motion and the neutral treatment. When travel is off
+                  // it is the whole of the response — which is why it
+                  // has to differ in shape and not only in colour.
+                  child: FocusRing(
+                    visible: _highlighted,
+                    radius: t.radius.soft,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(t.radius.soft),
+                        boxShadow: _highlighted
+                            ? t.elevation.raised()
+                            : t.elevation.resting(),
+                      ),
+                      child: SharedElement(
+                        tag: widget.heroTag,
+                        child: CoverImage(
+                          client: widget.client,
+                          source: title.id.source,
+                          url: title.coverRef,
+                          title: title.name,
+                          width: width,
+                          height: t.density.tileHeight,
+                          imageOverride: widget.imageOverride,
+                        ),
                       ),
                     ),
                   ),

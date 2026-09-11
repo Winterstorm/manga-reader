@@ -8,6 +8,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:manga_reader/design/focus/pressable.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/model/search_filter.dart';
 
@@ -169,30 +170,28 @@ class FilterChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Tokens t = context.tokens;
-    return Semantics(
+    return Pressable(
+      onPressed: onPressed,
+      semanticLabel: label,
       selected: selected,
-      button: true,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: t.density.minimumTarget),
-        child: Material(
-          color: selected ? t.colour.accent : t.colour.surfaceRaised,
+      builder: (BuildContext context, bool highlighted) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected
+              ? t.colour.accent
+              : (highlighted ? t.colour.surfaceRaised : t.colour.surface),
           borderRadius: BorderRadius.circular(t.radius.pill),
-          child: InkWell(
-            onTap: onPressed,
-            borderRadius: BorderRadius.circular(t.radius.pill),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: t.spacing.base,
-                vertical: t.spacing.snug,
-              ),
-              child: Center(
-                widthFactor: 1,
-                child: Text(
-                  label,
-                  style: t.type.label.copyWith(
-                    color: selected ? t.colour.onAccent : t.colour.onSurface,
-                  ),
-                ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: t.spacing.base,
+            vertical: t.spacing.snug,
+          ),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: t.type.label.copyWith(
+                color: selected ? t.colour.onAccent : t.colour.onSurface,
               ),
             ),
           ),
