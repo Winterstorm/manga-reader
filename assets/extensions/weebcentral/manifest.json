@@ -1,0 +1,32 @@
+{
+  "manifestVersion": 1,
+  "packageId": "com.weebcentral",
+  "name": "Weeb Central",
+  "version": "1.0.0",
+  "requiredHostApi": "1.0.0",
+  "sources": [
+    {
+      "sourceId": "com.weebcentral.en",
+      "name": "Weeb Central",
+      "language": "en",
+      "entry": "main.js",
+      "metadataLane": { "maxInFlight": 2, "maxPerSecond": 1 },
+      "pageImageLane": { "maxInFlight": 4, "maxPerSecond": 6 },
+      "preferences": [
+        {
+          "key": "hideAdult",
+          "type": "bool",
+          "label": "Hide adult results",
+          "default": true
+        },
+        {
+          "key": "sortBy",
+          "type": "select",
+          "label": "Sort popular by",
+          "default": "Popularity",
+          "options": ["Popularity", "Latest Updates", "Recently Added"]
+        }
+      ]
+    }
+  ]
+}

@@ -99,6 +99,55 @@ class PackageRestorer {
   Directory directoryFor(String packageId) =>
       Directory('${_root.path}/$packageId');
 
+  /// Puts a package that ships inside the app on disk, once, and
+  /// records it as installed.
+  ///
+  /// This is how settled decision 5 — a source embedded and active from
+  /// first launch — is met without a second code path. The bundled
+  /// source is not special: it is written, loaded, sandboxed and rate
+  /// limited exactly like one a reader installs later, which means the
+  /// extension format is validated by the app's own default rather
+  /// than by a fixture. It is also the reason a bug in the loader
+  /// cannot hide: it would take the default source down first.
+  ///
+  /// [readAsset] is passed in rather than reaching for an asset bundle,
+  /// so this layer keeps knowing nothing about how the app packages
+  /// itself.
+  Future<bool> installBundled({
+    required String packageId,
+    required List<String> files,
+    required Future<String> Function(String file) readAsset,
+  }) async {
+    final Directory dir = directoryFor(packageId);
+    final bool alreadyOnDisk = dir.existsSync();
+    if (!alreadyOnDisk) {
+      dir.createSync(recursive: true);
+      for (final String file in files) {
+        File('${dir.path}/$file').writeAsStringSync(await readAsset(file));
+      }
+    }
+
+    // Recorded even when the files were already there, because the row
+    // is what `restoreAll` reads and a reader who refused this package
+    // once should not have it reinstated on every launch.
+    final InstalledPackage? existing = await (_db.select(_db.installedPackages)
+          ..where(($InstalledPackagesTable t) =>
+              t.packageId.equals(packageId)))
+        .getSingleOrNull();
+    if (existing != null) {
+      return false;
+    }
+    await _db.into(_db.installedPackages).insert(
+          InstalledPackagesCompanion.insert(
+            packageId: packageId,
+            name: packageId,
+            version: '0.0.0',
+            requiredHostApi: '1.0.0',
+          ),
+        );
+    return true;
+  }
+
   /// Loads every package the database says is installed and registers
   /// its sources.
   ///

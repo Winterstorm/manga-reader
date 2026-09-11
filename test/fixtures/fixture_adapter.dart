@@ -19,10 +19,15 @@ import 'recorded_responses.dart';
 enum WireFault { offline, serverError, tooManyRequests, malformedBody }
 
 class FixtureAdapter implements HttpClientAdapter {
-  FixtureAdapter(this.routes);
+  FixtureAdapter(this.routes, {this.contentType = 'application/json'});
 
   /// Substring of the request URL to fixture filename.
   final Map<String, String> routes;
+
+  /// What the recorded responses claim to be. A source that scrapes
+  /// HTML must be served HTML: a fixture that lies about its type is a
+  /// fixture that passes while the real integration does not.
+  final String contentType;
 
   WireFault? pendingFault;
 
@@ -56,7 +61,16 @@ class FixtureAdapter implements HttpClientAdapter {
           'retry-after': <String>['30'],
         });
       case WireFault.malformedBody:
-        return _body('{"result": "ok", "data": [ this is not json', 200);
+        // Well-formed at the transport level and meaningless above it,
+        // which is what a source has to survive. For a JSON source that
+        // is broken JSON; for an HTML one it is a page with none of the
+        // structure the source knows how to read.
+        return _body(
+          contentType.startsWith('text/html')
+              ? '<html><body><p>nothing the source can use</p></body></html>'
+              : '{"result": "ok", "data": [ this is not json',
+          200,
+        );
       case null:
         break;
     }
@@ -81,7 +95,7 @@ class FixtureAdapter implements HttpClientAdapter {
         payload,
         status,
         headers: <String, List<String>>{
-          Headers.contentTypeHeader: <String>['application/json'],
+          Headers.contentTypeHeader: <String>[contentType],
           ...headers,
         },
       );

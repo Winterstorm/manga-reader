@@ -56,6 +56,7 @@ class ResponseValidator {
           description: _optionalString(entry['description']),
           authors: _stringList(entry['authors']),
           tags: _stringList(entry['tags']),
+          status: _status(entry['status']),
         ),
       );
     }
@@ -193,3 +194,20 @@ class ResponseValidator {
         _ => 'an unexpected value',
       };
 }
+
+/// A source's publication status, or unknown.
+///
+/// Unknown is the answer for anything unrecognised, absent or of the
+/// wrong type, and never a rejection: a source that spells its status
+/// differently is a source with one field we cannot read, not a source
+/// that failed. Before this existed the field was simply dropped, so
+/// every extension-provided title arrived as unknown however carefully
+/// it had reported itself — which is the sort of hole that survives a
+/// contract suite, because nothing asserts a value nobody sets.
+PublicationStatus _status(Object? raw) => switch (raw) {
+      'ongoing' => PublicationStatus.ongoing,
+      'completed' => PublicationStatus.completed,
+      'hiatus' => PublicationStatus.hiatus,
+      'cancelled' => PublicationStatus.cancelled,
+      _ => PublicationStatus.unknown,
+    };

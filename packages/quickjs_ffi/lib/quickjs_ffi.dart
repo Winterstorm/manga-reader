@@ -357,15 +357,38 @@ void _isolateMain(_StartRequest start) {
     }
   }
 
+  // One runtime is one QuickJS context, and the native layer holds
+  // exactly one pending promise at a time: `evalAsync` writes into the
+  // box that `poll` reads. Two evaluations in flight therefore
+  // overwrite each other, and the second one's answer comes back for
+  // both — silently, with no error anywhere.
+  //
+  // That is not hypothetical. The browse screen asks a source for its
+  // popular and its latest shelves at once, and the first extension
+  // running against a real site drew the same shelf twice on a device
+  // while every test passed, because every test called it sequentially.
+  //
+  // So calls queue. Nothing is lost by it: the host rate limiter
+  // already paces one source's metadata requests to one per second, so
+  // there was no concurrency to spend here in the first place.
+  Future<void> chain = Future<void>.value();
+  void enqueue(Future<void> Function() work) {
+    chain = chain.then((_) => work()).catchError((Object _) {});
+  }
+
   commands.listen((Object? message) {
     switch (message) {
       case final _EvalRequest request:
-        unawaited(runEval(request));
+        enqueue(() => runEval(request));
       case final _SettleCommand settled:
         awaiting[settled.id]?.complete(settled);
       case final _MemoryRequest request:
-        start.reply.send(_EvalReply(
-            request.evalId, _qjsOk, '${native.memoryUsed(box)}'));
+        // Queued with the rest: reading the heap mid-evaluation is
+        // both a wrong number and a touch of the same box.
+        enqueue(() async {
+          start.reply.send(_EvalReply(
+              request.evalId, _qjsOk, '${native.memoryUsed(box)}'));
+        });
       case _DisposeRequest():
         native.boxFree(box);
         commands.close();

@@ -50,6 +50,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    # The source that ships in the binary, as an ordinary extension
+    # package. Copied to disk and installed on first launch.
+    - assets/extensions/weebcentral/
+
   # Variable fonts: one file each, every weight. Weights are selected
   # with `fontVariations` in the type tokens, not by declaring a file
   # per weight.

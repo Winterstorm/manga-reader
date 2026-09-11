@@ -192,6 +192,37 @@ void main() {
     );
   });
 
+  test('a bundled package installs once and is not reinstated', () async {
+    // Settled decision 5 through the ordinary path: the source that
+    // ships in the binary is installed like any other, which is what
+    // makes the extension format proved by the app's own default
+    // rather than by a fixture.
+    Future<String> asset(String file) async =>
+        File('test/fixtures/extensions/reference/$file').readAsStringSync();
+
+    expect(
+      await restorer.installBundled(
+        packageId: 'io.example.bundled',
+        files: const <String>['manifest.json', 'main.js'],
+        readAsset: asset,
+      ),
+      isTrue,
+    );
+    await restorer.restoreAll();
+    expect(registry.all, isNotEmpty);
+
+    // A reader who removes it should not find it back tomorrow, so a
+    // second call must not record a second install.
+    expect(
+      await restorer.installBundled(
+        packageId: 'io.example.bundled',
+        files: const <String>['manifest.json', 'main.js'],
+        readAsset: asset,
+      ),
+      isFalse,
+    );
+  });
+
   test('the settings a source declares survive the restart', () async {
     install('io.example.reference');
     await record('io.example.reference');

@@ -1,6 +1,51 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 1.3.0 → 1.4.0
+Bump rationale: MINOR. The default source is named again, this time from a
+source that was verified end to end rather than reported. No principle was
+added, removed or redefined.
+
+Amendment 1.4.0 (2026-09-11) — WeebCentral, verified rather than reported
+  1.2.0 chose ComicK partly because it "reportedly sits behind no
+  bot-protection challenge, which also keeps the deferred Phase 4 out of the
+  first-launch path". That was tested on 2026-09-11 and is false:
+
+    api.comick.dev/v1.0/search      200, usable JSON
+    api.comick.dev/comic/<id>       403, Cloudflare interstitial
+    api.comick.dev/comic/<id>/...   403, Cloudflare interstitial
+    api.comick.dev/chapter/...      403, Cloudflare interstitial
+
+  Confirmed after a cooldown and with browser headers, so it is a standing
+  challenge rather than rate limiting. ComicK can therefore list titles and
+  cannot open one. A default source a reader cannot read from is not a
+  default source, and resolving the challenge needs exactly the Phase 4
+  flow that choosing ComicK was meant to avoid.
+
+  What changed: the default source becomes **WeebCentral**, verified end to
+  end from this network on the same day — search, series page, full chapter
+  list and a chapter's page images, all reachable with the app's own
+  User-Agent and no challenge.
+
+  What was traded away: it is an HTML site rather than a JSON API, so the
+  source is a scraper and will break when the site is redesigned. That cost
+  is accepted for two reasons. It is *visible* — a scraper that breaks
+  reports an unusable response, where a silently changed JSON field is
+  wrong data that looks right. And the site emits an explicit "no results"
+  notice, which lets the source tell an empty search from a page it no
+  longer understands; without that distinction a redesign becomes a source
+  that quietly has no titles forever.
+
+  The larger change: the default source is now **an extension**, not Dart.
+  It is written in JavaScript, sandboxed, rate limited and loaded by the
+  package loader exactly like one a reader installs. Settled decision 5 is
+  met by a package that ships in the binary rather than by privileged code.
+  This is deliberate and load-bearing: until now the engine, the sandbox,
+  the host API and the loader had one consumer between them, a synthetic
+  test fixture, and nothing in production exercised any of it. Now a bug in
+  any of them takes the default source down first, where it cannot be
+  ignored.
+
 Version change: 1.2.0 → 1.3.0
 Bump rationale: MINOR. The embedded source is removed and not replaced, so a
 settled decision is now unmet in code. No principle was added, removed or
@@ -327,22 +372,39 @@ the extension; an identifiable User-Agent; respect for `Retry-After` and for
 each API's published limits; response caching to avoid repeating requests.
 Aggressive or unbounded parallel scraping MUST NOT be implemented.
 
-**Default source**: ComicK, chosen for a JSON interface, a catalogue
-aggregated across many scanlation groups, and no bot-protection challenge in
-front of it — which keeps the deferred verification flow out of the path
-every user walks on first launch.
+**Default source**: WeebCentral, chosen because every call the app needs was
+verified reachable end to end — search, series, chapter list and page images
+— with the app's own User-Agent and no challenge in front of any of it.
+ComicK was chosen before it and rejected after testing: it answers listings
+and returns a Cloudflare interstitial for every detail and chapter endpoint,
+so it can list titles and cannot open one.
 
-What this costs, stated rather than buried: ComicK publishes no rate limits
-and no API documentation, so the host MUST impose conservative limits of its
-own rather than reading them from the service, and MUST treat the interface
-as liable to change without notice. It is also not first-party, so it carries
-the same takedown exposure that removed the project's original choice. That
-exposure is accepted deliberately: a default source that survives but nobody
-wants to open fails Principle III just as completely as one that is gone.
+The default source MUST ship as an ordinary extension package inside the
+binary, not as privileged code. It is sandboxed, rate limited and loaded by
+the same loader as one a reader installs. This is not tidiness: it means the
+extension format is proved by the app's own default, and a defect in the
+engine, the sandbox, the host API or the loader takes that default down
+first, where nobody can ignore it.
+
+What this costs, stated rather than buried: WeebCentral is an HTML site, so
+the source is a scraper and a redesign will break it. That is accepted
+because the breakage is *visible* — a scraper that no longer recognises a
+page reports an unusable response, where a silently renamed JSON field is
+wrong data that looks right — and because the site emits an explicit
+"no results" notice, which lets the source tell an empty search from a page
+it no longer understands. Without that distinction a redesign becomes a
+source that quietly has no titles, forever, with nothing to report. The host
+MUST impose conservative rate limits of its own, because the site publishes
+none. Takedown exposure is accepted deliberately: a default source that
+survives but nobody wants to open fails Principle III just as completely as
+one that is gone.
 
 Selecting a default source MUST weigh three things together — reachability,
-takedown exposure, and whether the catalogue makes the app worth opening.
-Optimising any one of them alone has now produced a wrong answer twice.
+takedown exposure, and whether the catalogue makes the app worth opening —
+and reachability MUST be verified for **every call the app makes**, not for
+the service in general. Optimising any one of them alone has now produced a
+wrong answer three times, and the third time the service was reachable: it
+was reachable for listings and challenged for everything else.
 
 The default source's obligation is bounded: satisfy Principle III, and
 nothing more. Breadth beyond it is the extension ecosystem's job, which is
@@ -407,4 +469,4 @@ seven gates in the previous section.
 operational context and the concrete conventions; it derives from this document
 and MUST NOT contradict it.
 
-**Version**: 1.3.0 | **Ratified**: 2026-09-10 | **Last Amended**: 2026-09-11
+**Version**: 1.4.0 | **Ratified**: 2026-09-10 | **Last Amended**: 2026-09-11

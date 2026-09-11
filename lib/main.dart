@@ -14,9 +14,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:flutter/services.dart' show rootBundle;
+
 import 'app/app.dart';
 import 'app/di.dart';
 import 'ui/browse/providers.dart';
+
+/// The source that ships inside the app (settled decision 5).
+const String bundledSourcePackage = 'com.weebcentral';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +30,18 @@ Future<void> main() async {
     executor: await openDatabase(support),
     packageRoot: Directory(p.join(support.path, 'packages')),
   );
+  // The source that ships in the binary, installed the way any other
+  // would be. It is an extension, not a special case: the same loader,
+  // the same sandbox, the same rate limiting — which means the
+  // extension format is proved by the app's own default rather than by
+  // a test fixture.
+  await components.restorer.installBundled(
+    packageId: bundledSourcePackage,
+    files: const <String>['manifest.json', 'main.js'],
+    readAsset: (String file) =>
+        rootBundle.loadString('assets/extensions/weebcentral/$file'),
+  );
+
   // Before the first frame: a source that appears a second after the
   // browse screen does is a screen that says "nothing here" and then
   // contradicts itself.
