@@ -17,6 +17,7 @@ import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/browse/hero_panel.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/browse/shelf.dart';
+import 'package:manga_reader/ui/shell/routes.dart';
 import 'package:manga_reader/ui/states/state_renderers.dart';
 
 class BrowseScreen extends ConsumerWidget {
@@ -27,7 +28,9 @@ class BrowseScreen extends ConsumerWidget {
     super.key,
   });
 
-  final void Function(Title title)? onOpenTitle;
+  /// The placement is carried out with the title so the route can name
+  /// where the cover flew from.
+  final void Function(Title title, String placement)? onOpenTitle;
   final VoidCallback? onOpenSearch;
 
   /// Test seam, handed down to every tile. See CoverImage.imageOverride.
@@ -50,11 +53,23 @@ class BrowseScreen extends ConsumerWidget {
             SliverToBoxAdapter(child: _heroFor(context, ref, popular)),
             SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
             SliverToBoxAdapter(
-              child: _shelf(context, ref, 'Popular this week', popular),
+              child: _shelf(
+                context,
+                ref,
+                'Popular this week',
+                popular,
+                placement: _popularPlacement,
+              ),
             ),
             SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
             SliverToBoxAdapter(
-              child: _shelf(context, ref, 'Recently updated', latest),
+              child: _shelf(
+                context,
+                ref,
+                'Recently updated',
+                latest,
+                placement: _latestPlacement,
+              ),
             ),
             SliverToBoxAdapter(child: SizedBox(height: t.spacing.loose)),
           ],
@@ -98,10 +113,15 @@ class BrowseScreen extends ConsumerWidget {
               : HeroPanel(
                   client: ref.watch(appComponentsProvider).httpClient,
                   title: value.items.first,
+                  heroTag: coverHeroTag(
+                    _heroPlacement,
+                    value.items.first.id.source.value,
+                    value.items.first.id.value,
+                  ),
                   imageOverride: imageOverride,
                   onOpen: onOpenTitle == null
                       ? null
-                      : () => onOpenTitle!(value.items.first),
+                      : () => onOpenTitle!(value.items.first, _heroPlacement),
                 ),
       },
     );
@@ -111,13 +131,15 @@ class BrowseScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     String heading,
-    AsyncValue<SourceResult<PagedResult<Title>>> value,
-  ) {
+    AsyncValue<SourceResult<PagedResult<Title>>> value, {
+    required String placement,
+  }) {
     final client = ref.watch(appComponentsProvider).httpClient;
     return value.when(
       loading: () => Shelf(
         heading: heading,
         client: client,
+        placement: placement,
         titles: const <Title>[],
         isLoading: true,
         imageOverride: imageOverride,
@@ -145,8 +167,11 @@ class BrowseScreen extends ConsumerWidget {
               : Shelf(
                   heading: heading,
                   client: client,
+                  placement: placement,
                   titles: value.items,
-                  onOpen: onOpenTitle,
+                  onOpen: onOpenTitle == null
+                      ? null
+                      : (Title title) => onOpenTitle!(title, placement),
                   imageOverride: imageOverride,
                 ),
       },
@@ -157,6 +182,12 @@ class BrowseScreen extends ConsumerWidget {
       ref.watch(appComponentsProvider).registry.defaultSource.id.value;
 
   static const double _heroCoverFactor = 1.4;
+
+  /// Placement names. They end up in a URL, so they are short, stable and
+  /// readable: a deep link is something a person may look at.
+  static const String _heroPlacement = 'hero';
+  static const String _popularPlacement = 'popular';
+  static const String _latestPlacement = 'latest';
 }
 
 class _SearchBar extends StatelessWidget {

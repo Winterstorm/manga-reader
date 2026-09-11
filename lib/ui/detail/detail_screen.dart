@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart' hide Title;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_reader/data/http/host_http_client.dart';
+import 'package:manga_reader/design/motion/motion.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/messages/source_messages.dart';
 import 'package:manga_reader/domain/model/chapter.dart';
@@ -25,12 +26,17 @@ import 'package:manga_reader/ui/states/state_renderers.dart';
 class DetailScreen extends ConsumerWidget {
   const DetailScreen({
     required this.titleId,
+    this.heroTag,
     this.onOpenChapter,
     this.imageOverride,
     super.key,
   });
 
   final TitleId titleId;
+
+  /// The cover this screen was opened from, so it can fly rather than
+  /// appear. Null on a deep link, which has no origin to fly from.
+  final String? heroTag;
   final void Function(Chapter chapter)? onOpenChapter;
 
   /// Test seam, as everywhere else covers are drawn.
@@ -86,6 +92,7 @@ class DetailScreen extends ConsumerWidget {
           ),
         Ok<Title>(:final Title value) => _TitleHeader(
             title: value,
+            heroTag: heroTag,
             client: ref.watch(appComponentsProvider).httpClient,
             imageOverride: imageOverride,
           ),
@@ -153,11 +160,13 @@ class _TitleHeader extends StatelessWidget {
   const _TitleHeader({
     required this.title,
     required this.client,
+    this.heroTag,
     this.imageOverride,
   });
 
   final Title title;
   final HostHttpClient client;
+  final String? heroTag;
   final ImageProvider<Object>? imageOverride;
 
   @override
@@ -171,14 +180,17 @@ class _TitleHeader extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              CoverImage(
-                client: client,
-                source: title.id.source,
-                url: title.coverRef,
-                title: title.name,
-                width: t.density.tileWidth,
-                height: t.density.tileHeight,
-                imageOverride: imageOverride,
+              SharedElement(
+                tag: heroTag,
+                child: CoverImage(
+                  client: client,
+                  source: title.id.source,
+                  url: title.coverRef,
+                  title: title.name,
+                  width: t.density.tileWidth,
+                  height: t.density.tileHeight,
+                  imageOverride: imageOverride,
+                ),
               ),
               SizedBox(width: t.spacing.base),
               Expanded(

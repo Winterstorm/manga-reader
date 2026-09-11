@@ -12,6 +12,7 @@ import 'package:manga_reader/data/http/host_http_client.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/browse/cover_tile.dart';
+import 'package:manga_reader/ui/shell/routes.dart';
 import 'package:manga_reader/ui/states/state_renderers.dart';
 
 class Shelf extends StatelessWidget {
@@ -19,7 +20,9 @@ class Shelf extends StatelessWidget {
     required this.heading,
     required this.client,
     required this.titles,
+    required this.placement,
     this.onOpen,
+    this.onHighlight,
     this.isLoading = false,
     this.placeholderCount = 6,
     this.imageOverride,
@@ -29,7 +32,13 @@ class Shelf extends StatelessWidget {
   final String heading;
   final HostHttpClient client;
   final List<Title> titles;
+
+  /// Which shelf this is. It scopes the shared-element tags, because the
+  /// same title can sit on two shelves at once.
+  final String placement;
+
   final void Function(Title title)? onOpen;
+  final void Function(Title title, bool highlighted)? onHighlight;
 
   /// While loading, the shelf shows placeholders of exactly the tile size,
   /// so the row does not change height when content arrives (FR-013).
@@ -75,11 +84,20 @@ class Shelf extends StatelessWidget {
                 );
               }
               final Title title = titles[index];
-              return CoverTile(
-                client: client,
-                title: title,
-                onOpen: onOpen == null ? null : () => onOpen!(title),
-                imageOverride: imageOverride,
+              return ContentArrival(
+                position: index,
+                child: CoverTile(
+                  client: client,
+                  title: title,
+                  heroTag: coverHeroTag(
+                    placement,
+                    title.id.source.value,
+                    title.id.value,
+                  ),
+                  onOpen: onOpen == null ? null : () => onOpen!(title),
+                  onHighlight: onHighlight,
+                  imageOverride: imageOverride,
+                ),
               );
             },
           ),

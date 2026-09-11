@@ -15,9 +15,26 @@ abstract final class Routes {
   static const String title = '/title/:sourceId/:titleId';
   static const String settings = '/settings';
 
-  static String titlePath({required String sourceId, required String titleId}) =>
-      '/title/$sourceId/$titleId';
+  static String titlePath({
+    required String sourceId,
+    required String titleId,
+    String? from,
+  }) =>
+      from == null
+          ? '/title/$sourceId/$titleId'
+          : '/title/$sourceId/$titleId?from=${Uri.encodeComponent(from)}';
 }
+
+/// Where a cover is being shown, for the shared-element transition.
+///
+/// A hero tag must be unique within a route, and the same title
+/// legitimately appears in the browse hero and on a shelf at the same
+/// time. So the tag is scoped by placement, and the placement travels to
+/// the detail screen in the route — which is also why a deep link, which
+/// has no placement, simply gets no shared element instead of flying the
+/// wrong cover.
+String coverHeroTag(String placement, String sourceId, String titleId) =>
+    'cover:$placement:$sourceId/$titleId';
 
 /// Builds the router. Screens are injected rather than imported here, so
 /// that this file stays the only place that knows the routing package
@@ -25,7 +42,12 @@ abstract final class Routes {
 GoRouter buildRouter({
   required Widget Function(BuildContext) browse,
   required Widget Function(BuildContext) search,
-  required Widget Function(BuildContext, String sourceId, String titleId) title,
+  required Widget Function(
+    BuildContext context,
+    String sourceId,
+    String titleId,
+    String? from,
+  ) title,
   required Widget Function(BuildContext) settings,
 }) =>
     GoRouter(
@@ -47,6 +69,7 @@ GoRouter buildRouter({
             context,
             state.pathParameters['sourceId']!,
             state.pathParameters['titleId']!,
+            state.uri.queryParameters['from'],
           ),
         ),
         GoRoute(

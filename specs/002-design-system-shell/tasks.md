@@ -124,18 +124,18 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 
 ### Tests for User Story 2
 
-- [ ] T037 [P] [US2] [TEST] Write the motion inventory test in `test/unit/motion_inventory_test.dart`: scan `lib/ui/` for animation construction and fail on any not made through the role-carrying factory. This is what turns SC-005 from a document that goes stale into a fact about the code
-- [ ] T038 [P] [US2] [TEST] Write reduced-motion tests in `test/widget/reduced_motion_test.dart` asserting that with `disableAnimations` on, every flow still completes and no element becomes invisible or unreachable (FR-015)
-- [ ] T039 [P] [US2] [TEST] Write motion budget tests in `test/unit/motion_budget_test.dart` asserting no micro-interaction token exceeds 300 ms and no transition token exceeds 500 ms
-- [ ] T040 [P] [US2] [TEST] Write interruption tests in `test/widget/motion_interrupt_test.dart` asserting that navigating away mid-animation takes effect immediately rather than after it completes (FR-016)
+- [X] T037 [P] [US2] [TEST] Write the motion inventory test in `test/unit/motion_inventory_test.dart`: scan `lib/ui/` for animation construction and fail on any not made through the role-carrying factory. This is what turns SC-005 from a document that goes stale into a fact about the code
+- [X] T038 [P] [US2] [TEST] Write reduced-motion tests in `test/widget/reduced_motion_test.dart` asserting that with `disableAnimations` on, every flow still completes and no element becomes invisible or unreachable (FR-015)
+- [X] T039 [P] [US2] [TEST] Write motion budget tests in `test/unit/motion_budget_test.dart` asserting no micro-interaction token exceeds 300 ms and no transition token exceeds 500 ms
+- [X] T040 [P] [US2] [TEST] Write interruption tests in `test/widget/motion_interrupt_test.dart` asserting that navigating away mid-animation takes effect immediately rather than after it completes (FR-016)
 
 ### Implementation for User Story 2
 
-- [ ] T041 [US2] Implement the motion factory in `lib/design/motion/motion.dart`, requiring a `MotionRole` and reading duration and curve from tokens — the single construction path the inventory test depends on
-- [ ] T042 [US2] Implement reduced-motion collapse inside that factory, reading `MediaQuery.disableAnimationsOf` and collapsing duration to zero while keeping the state change, so the end state is always reached (research R6)
-- [ ] T043 [US2] Implement the shared-element transition from cover to detail in `lib/ui/browse/cover_tile.dart` and `lib/ui/detail/detail_screen.dart` using `Hero`, role `origin` (FR-011)
-- [ ] T044 [US2] Implement content-arrival motion in `lib/ui/states/`, role `progress`, so a shelf announces that it is filling rather than replacing a blank area in one frame (FR-012)
-- [ ] T045 [US2] [A11Y] Implement hover, pointer and focus affordances in `lib/ui/browse/cover_tile.dart`, role `continuity`, giving focus the same response as hover so hover is never the only signal that something is interactive (FR-014)
+- [X] T041 [US2] Implement the motion factory in `lib/design/motion/motion.dart`, requiring a `MotionRole` and reading duration and curve from tokens — the single construction path the inventory test depends on
+- [X] T042 [US2] Implement reduced-motion collapse inside that factory, reading `MediaQuery.disableAnimationsOf` and collapsing duration to zero while keeping the state change, so the end state is always reached (research R6)
+- [X] T043 [US2] Implement the shared-element transition from cover to detail in `lib/ui/browse/cover_tile.dart` and `lib/ui/detail/detail_screen.dart` using `Hero`, role `origin` (FR-011)
+- [X] T044 [US2] Implement content-arrival motion in `lib/ui/states/`, role `progress`, so a shelf announces that it is filling rather than replacing a blank area in one frame (FR-012)
+- [X] T045 [US2] [A11Y] Implement hover, pointer and focus affordances in `lib/ui/browse/cover_tile.dart`, role `continuity`, giving focus the same response as hover so hover is never the only signal that something is interactive (FR-014)
 - [ ] T046 [US2] Make the ambient palette travel with focus rather than snap, using the interpolation `ThemeExtension` already provides (research R1)
 
 **Checkpoint**: the app moves, every movement has a reason, and turning motion off leaves it usable.

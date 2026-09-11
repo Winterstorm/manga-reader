@@ -25,12 +25,13 @@ import 'package:manga_reader/ui/browse/cover_tile.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/search/filters.dart';
 import 'package:manga_reader/ui/search/providers.dart';
+import 'package:manga_reader/ui/shell/routes.dart';
 import 'package:manga_reader/ui/states/state_renderers.dart';
 
 class SearchScreen extends ConsumerWidget {
   const SearchScreen({this.onOpenTitle, this.imageOverride, super.key});
 
-  final void Function(Title title)? onOpenTitle;
+  final void Function(Title title, String placement)? onOpenTitle;
 
   /// Test seam, as on every other surface that draws covers.
   final ImageProvider<Object>? imageOverride;
@@ -178,8 +179,12 @@ class _Results extends ConsumerWidget {
   });
 
   final String sourceName;
-  final void Function(Title title)? onOpenTitle;
+  final void Function(Title title, String placement)? onOpenTitle;
   final ImageProvider<Object>? imageOverride;
+
+  /// One placement for the whole result set: a title appears at most once
+  /// in it, so the tag is unique without any further scoping.
+  static const String placement = 'search';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -240,13 +245,22 @@ class _Results extends ConsumerWidget {
                 : _grid(
                     context,
                     count: value.items.length,
-                    builder: (BuildContext context, int index) => CoverTile(
-                      client: ref.watch(appComponentsProvider).httpClient,
-                      title: value.items[index],
-                      onOpen: onOpenTitle == null
-                          ? null
-                          : () => onOpenTitle!(value.items[index]),
-                      imageOverride: imageOverride,
+                    builder: (BuildContext context, int index) =>
+                        ContentArrival(
+                      position: index,
+                      child: CoverTile(
+                        client: ref.watch(appComponentsProvider).httpClient,
+                        title: value.items[index],
+                        heroTag: coverHeroTag(
+                          placement,
+                          value.items[index].id.source.value,
+                          value.items[index].id.value,
+                        ),
+                        onOpen: onOpenTitle == null
+                            ? null
+                            : () => onOpenTitle!(value.items[index], placement),
+                        imageOverride: imageOverride,
+                      ),
                     ),
                   ),
         };

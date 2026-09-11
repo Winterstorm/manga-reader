@@ -137,6 +137,7 @@ abstract final class AppTheme {
     quick: Duration(milliseconds: 120),
     settle: Duration(milliseconds: 220),
     travel: Duration(milliseconds: 360),
+    stagger: Duration(milliseconds: 12),
     standard: Curves.easeOutCubic,
     decelerate: Curves.decelerate,
     emphasised: Curves.easeOutQuart,

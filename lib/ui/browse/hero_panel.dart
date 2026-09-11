@@ -11,6 +11,7 @@ library;
 
 import 'package:flutter/material.dart' hide Title;
 import 'package:manga_reader/data/http/host_http_client.dart';
+import 'package:manga_reader/design/motion/motion.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/image/cover_image.dart';
@@ -19,6 +20,7 @@ class HeroPanel extends StatelessWidget {
   const HeroPanel({
     required this.client,
     required this.title,
+    this.heroTag,
     this.onOpen,
     this.imageOverride,
     super.key,
@@ -26,6 +28,11 @@ class HeroPanel extends StatelessWidget {
 
   final HostHttpClient client;
   final Title title;
+
+  /// Scoped by placement like every other cover: this same title is very
+  /// likely also the first tile of the shelf below.
+  final String? heroTag;
+
   final VoidCallback? onOpen;
 
   /// Test seam, as on CoverImage.
@@ -58,17 +65,20 @@ class HeroPanel extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          CoverImage(
-            client: client,
-            source: title.id.source,
-            url: title.coverRef,
-            title: title.name,
-            width: width,
-            height: height,
-            // Covers put the subject high; a centred crop decapitates it.
-            alignment: Alignment.topCenter,
-            rounded: false,
-            imageOverride: imageOverride,
+          SharedElement(
+            tag: heroTag,
+            child: CoverImage(
+              client: client,
+              source: title.id.source,
+              url: title.coverRef,
+              title: title.name,
+              width: width,
+              height: height,
+              // Covers put the subject high; a centred crop decapitates it.
+              alignment: Alignment.topCenter,
+              rounded: false,
+              imageOverride: imageOverride,
+            ),
           ),
           DecoratedBox(
             decoration: BoxDecoration(
@@ -121,14 +131,17 @@ class HeroPanel extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          CoverImage(
-            client: client,
-            source: title.id.source,
-            url: title.coverRef,
-            title: title.name,
-            width: coverWidth,
-            height: coverWidth / t.density.tileAspect,
-            imageOverride: imageOverride,
+          SharedElement(
+            tag: heroTag,
+            child: CoverImage(
+              client: client,
+              source: title.id.source,
+              url: title.coverRef,
+              title: title.name,
+              width: coverWidth,
+              height: coverWidth / t.density.tileAspect,
+              imageOverride: imageOverride,
+            ),
           ),
           SizedBox(width: t.spacing.roomy),
           Expanded(

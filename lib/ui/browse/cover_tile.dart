@@ -10,16 +10,19 @@ library;
 // app means by a title. Hiding it here is the convention across lib/ui.
 import 'package:flutter/material.dart' hide Title;
 import 'package:manga_reader/data/http/host_http_client.dart';
+import 'package:manga_reader/design/motion/motion.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/image/cover_image.dart';
 
-class CoverTile extends StatelessWidget {
+class CoverTile extends StatefulWidget {
   const CoverTile({
     required this.client,
     required this.title,
     this.onOpen,
     this.focused = false,
+    this.heroTag,
+    this.onHighlight,
     this.imageOverride,
     super.key,
   });
@@ -28,71 +31,23 @@ class CoverTile extends StatelessWidget {
   final Title title;
   final VoidCallback? onOpen;
 
-  /// Drawn statically here. Making focus respond — and giving hover the
-  /// same response — belongs to the motion system in User Story 2, so that
-  /// reduced motion can reach it in one place (FR-014, FR-015).
+  /// Forced on, for tests and for a caller that drives focus itself. The
+  /// tile also tracks its own focus and hover.
   final bool focused;
+
+  /// Scoped by placement, because the same title can be on screen twice.
+  /// Null means this tile does not participate in the transition.
+  final String? heroTag;
+
+  /// Fires when the tile becomes, or stops being, the thing the reader is
+  /// pointing at. The ambient palette follows this.
+  final void Function(Title title, bool highlighted)? onHighlight;
 
   /// Passed straight through to [CoverImage]; a test seam, nothing more.
   final ImageProvider<Object>? imageOverride;
 
   @override
-  Widget build(BuildContext context) {
-    final Tokens t = context.tokens;
-    final double width = t.density.tileWidth;
-
-    return Semantics(
-      label: title.name,
-      button: onOpen != null,
-      child: SizedBox(
-        width: width,
-        child: InkWell(
-          onTap: onOpen,
-          borderRadius: BorderRadius.circular(t.radius.soft),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(t.radius.soft),
-                  border: focused
-                      ? Border.all(
-                          color: t.colour.focus,
-                          width: t.density.focusRingWidth,
-                        )
-                      : null,
-                  boxShadow: t.elevation.resting(),
-                ),
-                child: CoverImage(
-                  client: client,
-                  source: title.id.source,
-                  url: title.coverRef,
-                  title: title.name,
-                  width: width,
-                  height: t.density.tileHeight,
-                  imageOverride: imageOverride,
-                ),
-              ),
-              SizedBox(height: t.spacing.snug),
-              // Two lines, always. A title of one word and a title of three
-              // hundred characters must occupy the same height or the shelf
-              // below shifts as covers resolve.
-              SizedBox(
-                height: labelHeight(context),
-                child: Text(
-                  title.name,
-                  style: t.type.titleSmall.copyWith(color: t.colour.onGround),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  State<CoverTile> createState() => _CoverTileState();
 
   /// Two lines of the label style, at whatever text scale the reader has
   /// chosen — so the reservation grows with the type rather than clipping
@@ -112,6 +67,103 @@ class CoverTile extends StatelessWidget {
   /// type — which is how this was found: by seven pixels, in a test.
   static double heightFor(BuildContext context) {
     final Tokens t = context.tokens;
-    return t.density.tileHeight + t.spacing.snug + labelHeight(context);
+    return t.density.tileHeight + t.spacing.snug + CoverTile.labelHeight(context);
+  }
+}
+
+class _CoverTileState extends State<CoverTile> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  /// One state, three causes. Giving focus the same response as hover is
+  /// FR-014, and it is the difference between a keyboard being supported
+  /// and a keyboard being tolerated: if hover were the only signal, a
+  /// reader who never touches a mouse would never learn that a tile is a
+  /// thing you can open.
+  bool get _highlighted => widget.focused || _hovered || _focused;
+
+  void _set(void Function() change) {
+    final bool before = _highlighted;
+    setState(change);
+    if (_highlighted != before) {
+      widget.onHighlight?.call(widget.title, _highlighted);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Tokens t = context.tokens;
+    final double width = t.density.tileWidth;
+    final Title title = widget.title;
+
+    return Semantics(
+      label: title.name,
+      button: widget.onOpen != null,
+      child: SizedBox(
+        width: width,
+        child: FocusableActionDetector(
+          onShowFocusHighlight: (bool value) => _set(() => _focused = value),
+          onShowHoverHighlight: (bool value) => _set(() => _hovered = value),
+          mouseCursor: widget.onOpen == null
+              ? MouseCursor.defer
+              : SystemMouseCursors.click,
+          child: InkWell(
+            onTap: widget.onOpen,
+            borderRadius: BorderRadius.circular(t.radius.soft),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Respond(
+                  active: _highlighted,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(t.radius.soft),
+                      // The ring is not motion, so it survives both
+                      // reduced motion and the neutral treatment. When
+                      // travel is off, this is the whole of the response.
+                      border: _highlighted
+                          ? Border.all(
+                              color: t.colour.focus,
+                              width: t.density.focusRingWidth,
+                            )
+                          : null,
+                      boxShadow: _highlighted
+                          ? t.elevation.raised()
+                          : t.elevation.resting(),
+                    ),
+                    child: SharedElement(
+                      tag: widget.heroTag,
+                      child: CoverImage(
+                        client: widget.client,
+                        source: title.id.source,
+                        url: title.coverRef,
+                        title: title.name,
+                        width: width,
+                        height: t.density.tileHeight,
+                        imageOverride: widget.imageOverride,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: t.spacing.snug),
+                // Two lines, always. A title of one word and a title of
+                // three hundred characters must occupy the same height or
+                // the shelf below shifts as covers resolve.
+                SizedBox(
+                  height: CoverTile.labelHeight(context),
+                  child: Text(
+                    title.name,
+                    style: t.type.titleSmall.copyWith(color: t.colour.onGround),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -33,27 +33,40 @@ class MangaReaderApp extends ConsumerStatefulWidget {
 class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
   late final GoRouter _router = buildRouter(
     browse: (BuildContext context) => BrowseScreen(
-      onOpenTitle: (Title title) => context.push(
+      onOpenTitle: (Title title, String placement) => context.push(
         Routes.titlePath(
           sourceId: title.id.source.value,
           titleId: title.id.value,
+          from: placement,
         ),
       ),
       onOpenSearch: () => context.push(Routes.search),
     ),
     search: (BuildContext context) => SearchScreen(
-      onOpenTitle: (Title title) => context.push(
+      onOpenTitle: (Title title, String placement) => context.push(
         Routes.titlePath(
           sourceId: title.id.source.value,
           titleId: title.id.value,
+          from: placement,
         ),
       ),
     ),
     // T062–T068 replace this one. It is wired now so the route is
     // exercised rather than declared and never taken.
     settings: (BuildContext context) => const _NotBuiltYet(what: 'Settings'),
-    title: (BuildContext context, String sourceId, String titleId) =>
-        DetailScreen(titleId: TitleId(SourceId(sourceId), titleId)),
+    title: (
+      BuildContext context,
+      String sourceId,
+      String titleId,
+      String? from,
+    ) =>
+        DetailScreen(
+          titleId: TitleId(SourceId(sourceId), titleId),
+          // The cover flies only when the route says where it came from.
+          heroTag: from == null
+              ? null
+              : coverHeroTag(from, sourceId, titleId),
+        ),
   );
 
   @override

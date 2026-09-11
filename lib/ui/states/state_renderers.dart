@@ -12,6 +12,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:manga_reader/design/motion/motion.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/messages/source_messages.dart';
 
@@ -136,17 +137,63 @@ class ContentPlaceholder extends StatelessWidget {
     final Tokens t = context.tokens;
     return Semantics(
       label: 'Loading',
-      child: Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          color: t.colour.surfaceSunken,
-          borderRadius:
-              BorderRadius.circular(rounded ? t.radius.soft : t.radius.sharp),
+      // Role progress: the pulse says this is still happening. It is the
+      // only thing on a loading screen that moves, and it stops the moment
+      // the reader has asked for no motion — a still placeholder of the
+      // right size is a perfectly good loading state, which is exactly why
+      // the pulse is allowed to be optional.
+      child: Breathe(
+        child: Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: t.colour.surfaceSunken,
+            borderRadius:
+                BorderRadius.circular(rounded ? t.radius.soft : t.radius.sharp),
+          ),
         ),
       ),
     );
   }
+}
+
+/// Content taking the place a placeholder was holding.
+///
+/// The space is already the right size — that is [ContentPlaceholder]'s
+/// job — so this is not covering up a jump. It says the region filled
+/// rather than blinking from grey to populated in one frame, which is the
+/// difference between a screen that loaded and a screen that flickered
+/// (FR-012).
+///
+/// [position] staggers entries so a list reads as filling rather than as
+/// one block appearing.
+///
+/// The cap is not a round number chosen for tidiness. What the reader
+/// waits is the last entry's delay *plus* its duration, and that sum has
+/// to stay inside the micro-interaction ceiling: at a 12 ms step and a
+/// 220 ms arrival, six is what fits. The first version staggered eight at
+/// 24 ms, which put the last tile at 412 ms — over the budget, and past
+/// the point where a ripple stops reading as one. `motion_interrupt_test`
+/// is what caught it and is what will catch the next nudge.
+class ContentArrival extends StatelessWidget {
+  const ContentArrival({
+    required this.child,
+    this.position = 0,
+    super.key,
+  });
+
+  final Widget child;
+  final int position;
+
+  static const int maxStaggered = 6;
+
+  @override
+  Widget build(BuildContext context) => Arrive(
+        role: MotionRole.progress,
+        delay:
+            context.tokens.motion.stagger * position.clamp(0, maxStaggered),
+        child: child,
+      );
 }
 
 /// Content that is older than its freshness, shown with its age stated.

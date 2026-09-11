@@ -92,7 +92,8 @@ Widget host(
     child: MaterialApp(
       theme: AppTheme.build(brightness: Brightness.dark),
       home: BrowseScreen(
-        onOpenTitle: onOpen,
+        onOpenTitle:
+            onOpen == null ? null : (Title t, String placement) => onOpen(t),
         // Covers are not what these tests are about; a synchronous image
         // keeps the shelf renderable without driving the fetch pipeline.
         imageOverride: MemoryImage(onePixelPng),

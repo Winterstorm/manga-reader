@@ -14,6 +14,7 @@ class MotionTokens extends ThemeExtension<MotionTokens> {
     required this.quick,
     required this.settle,
     required this.travel,
+    required this.stagger,
     required this.standard,
     required this.decelerate,
     required this.emphasised,
@@ -30,6 +31,12 @@ class MotionTokens extends ThemeExtension<MotionTokens> {
 
   /// Screen-to-screen. The ceiling for these is 500 ms.
   final Duration travel;
+
+  /// The gap between one list entry arriving and the next. Short enough
+  /// that a shelf reads as filling rather than as dealing cards: the last
+  /// entry of a staggered run must still be inside the micro-interaction
+  /// ceiling, which is what caps how many entries may be staggered.
+  final Duration stagger;
 
   final Curve standard;
   final Curve decelerate;
@@ -49,6 +56,7 @@ class MotionTokens extends ThemeExtension<MotionTokens> {
     Duration? quick,
     Duration? settle,
     Duration? travel,
+    Duration? stagger,
     Curve? standard,
     Curve? decelerate,
     Curve? emphasised,
@@ -59,6 +67,7 @@ class MotionTokens extends ThemeExtension<MotionTokens> {
         quick: quick ?? this.quick,
         settle: settle ?? this.settle,
         travel: travel ?? this.travel,
+        stagger: stagger ?? this.stagger,
         standard: standard ?? this.standard,
         decelerate: decelerate ?? this.decelerate,
         emphasised: emphasised ?? this.emphasised,
