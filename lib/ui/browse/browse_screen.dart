@@ -17,10 +17,12 @@ import 'package:manga_reader/domain/model/source_result.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/ambient/ambient_scope.dart';
 import 'package:manga_reader/ui/ambient/providers.dart';
+import 'package:manga_reader/ui/browse/cover_tile.dart';
 import 'package:manga_reader/ui/browse/hero_panel.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/browse/shelf.dart';
 import 'package:manga_reader/ui/shell/routes.dart';
+import 'package:manga_reader/ui/states/failure_region.dart';
 import 'package:manga_reader/ui/states/state_renderers.dart';
 
 class BrowseScreen extends ConsumerWidget {
@@ -109,10 +111,11 @@ class BrowseScreen extends ConsumerWidget {
       ),
       data: (SourceResult<PagedResult<Title>> result) => switch (result) {
         Failed<PagedResult<Title>>(:final SourceFailure failure) =>
-          StateMessageView(
-            message: SourceMessages.forFailure(failure),
+          FailureRegion(
+            failure: failure,
             sourceName: _sourceName(ref),
-            onAction: (_) => ref.invalidate(popularProvider),
+            onAction: (RecoveryAction action) =>
+                ref.invalidate(popularProvider),
           ),
         Ok<PagedResult<Title>>(:final PagedResult<Title> value) =>
           value.items.isEmpty
@@ -135,6 +138,30 @@ class BrowseScreen extends ConsumerWidget {
                   ),
                 ),
       },
+    );
+  }
+
+  /// A region that stands in for a shelf keeps the shelf's heading, so
+  /// the reader can tell *which* shelf failed. A bare message in a
+  /// column of shelves belongs to no shelf in particular.
+  Widget _heading(BuildContext context, String heading, Widget child) {
+    final Tokens t = context.tokens;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: t.spacing.gutter),
+          child: Text(
+            heading,
+            style: t.type.titleLarge.copyWith(color: t.colour.onGround),
+          ),
+        ),
+        SizedBox(height: t.spacing.snug),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: t.spacing.gutter),
+          child: child,
+        ),
+      ],
     );
   }
 
@@ -171,20 +198,32 @@ class BrowseScreen extends ConsumerWidget {
         ),
       ),
       data: (SourceResult<PagedResult<Title>> result) => switch (result) {
-        // In place: the other shelf keeps whatever it already had.
-        Failed<PagedResult<Title>>(:final SourceFailure failure) =>
-          StateMessageView(
-            message: SourceMessages.forFailure(failure),
-            sourceName: _sourceName(ref),
-            onAction: (_) => ref.invalidate(popularProvider),
+        // In place, at the row's own height: the shelf below keeps what
+        // it already had and does not jump (FR-023, FR-013).
+        Failed<PagedResult<Title>>(:final SourceFailure failure) => _heading(
+            context,
+            heading,
+            FailureRegion(
+              failure: failure,
+              sourceName: _sourceName(ref),
+              height: CoverTile.heightFor(context),
+              onAction: (RecoveryAction action) => ref.invalidate(
+                placement == _popularPlacement
+                    ? popularProvider
+                    : latestProvider,
+              ),
+            ),
           ),
         Ok<PagedResult<Title>>(:final PagedResult<Title> value) =>
           value.items.isEmpty
-              ? StateMessageView(
-                  message: SourceMessages.forEmpty(
-                    EmptySituation.noResultsForQuery,
+              ? _heading(
+                  context,
+                  heading,
+                  EmptyRegion(
+                    situation: EmptySituation.noResultsForQuery,
+                    sourceName: _sourceName(ref),
+                    height: CoverTile.heightFor(context),
                   ),
-                  sourceName: _sourceName(ref),
                 )
               : Shelf(
                   heading: heading,

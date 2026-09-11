@@ -178,17 +178,17 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 
 ### Tests for User Story 4
 
-- [ ] T056 [P] [US4] [TEST] [EMPTY] Write catalogue coverage tests in `test/widget/catalogue_coverage_test.dart` that enumerate every situation in feature 001's catalogue and assert each is reachable in the running app with its message and at least one action (SC-008)
-- [ ] T057 [P] [US4] [TEST] [EMPTY] Write staleness tests in `test/widget/staleness_test.dart` asserting cached content is shown with its age stated and never hidden behind a warning (FR-024)
-- [ ] T058 [P] [US4] [TEST] Write partial-failure tests in `test/widget/partial_failure_test.dart` asserting a failed later page does not discard the pages already on screen (FR-023)
+- [X] T056 [P] [US4] [TEST] [EMPTY] Write catalogue coverage tests in `test/widget/catalogue_coverage_test.dart` that enumerate every situation in feature 001's catalogue and assert each is reachable in the running app with its message and at least one action (SC-008)
+- [X] T057 [P] [US4] [TEST] [EMPTY] Write staleness tests in `test/widget/staleness_test.dart` asserting cached content is shown with its age stated and never hidden behind a warning (FR-024)
+- [X] T058 [P] [US4] [TEST] Write partial-failure tests in `test/widget/partial_failure_test.dart` asserting a failed later page does not discard the pages already on screen (FR-023)
 
 ### Implementation for User Story 4
 
-- [ ] T058a [P] [US4] [TEST] Write live-change tests in `test/widget/live_change_test.dart`: the system theme changing and reduced motion being switched on while an animation is mid-flight, both of which must settle rather than strand (spec Edge Cases)
-- [ ] T058b [P] [US4] [TEST] Write sparse-shelf tests in `test/widget/sparse_shelf_test.dart` for a shelf holding exactly one item and a shelf still loading when the user reaches it
-- [ ] T059 [US4] [EMPTY] Wire every catalogue situation into the browse, search, detail and chapter surfaces in `lib/ui/`, with no screen inventing wording of its own
-- [ ] T060 [US4] [EMPTY] Implement the all-sources-hidden state in `lib/ui/states/hidden_sources.dart`, naming the setting responsible, and the unavailable-source state in `lib/ui/states/unavailable_source.dart` for a package a restore could not obtain
-- [ ] T061 [US4] Implement in-place failure in `lib/ui/states/failure_region.dart` so an error replaces only the region that failed, never the screen
+- [X] T058a [P] [US4] [TEST] Write live-change tests in `test/widget/live_change_test.dart`: the system theme changing and reduced motion being switched on while an animation is mid-flight, both of which must settle rather than strand (spec Edge Cases)
+- [X] T058b [P] [US4] [TEST] Write sparse-shelf tests in `test/widget/sparse_shelf_test.dart` for a shelf holding exactly one item and a shelf still loading when the user reaches it
+- [X] T059 [US4] [EMPTY] Wire every catalogue situation into the browse, search, detail and chapter surfaces in `lib/ui/`, with no screen inventing wording of its own
+- [X] T060 [US4] [EMPTY] Implement the all-sources-hidden state in `lib/ui/states/hidden_sources.dart`, naming the setting responsible, and the unavailable-source state in `lib/ui/states/unavailable_source.dart` for a package a restore could not obtain
+- [X] T061 [US4] Implement in-place failure in `lib/ui/states/failure_region.dart` so an error replaces only the region that failed, never the screen
 
 **Checkpoint**: every message feature 001 wrote is finally visible to a person.
 

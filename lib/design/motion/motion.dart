@@ -333,7 +333,12 @@ class Breathe extends StatefulWidget {
   State<Breathe> createState() => _BreatheState();
 }
 
-class _BreatheState extends State<Breathe> with SingleTickerProviderStateMixin {
+/// [TickerProviderStateMixin] and not the single-ticker one, which was
+/// the first version and was wrong: the single variant permits exactly
+/// one ticker for the lifetime of the state, so a reader who turned
+/// reduced motion on and then off again got no pulse back — the
+/// controller had been disposed and a replacement could never be made.
+class _BreatheState extends State<Breathe> with TickerProviderStateMixin {
   AnimationController? _controller;
 
   @override
