@@ -90,18 +90,18 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 
 ### Tests for User Story 1
 
-- [ ] T020 [P] [US1] [TEST] [CONTRACT] Instantiate the contract suite against `MangaDexSource` with recorded fixtures in `test/contract/mangadex_contract_test.dart`
+- [X] T020 [P] [US1] [TEST] [CONTRACT] Instantiate the contract suite against `MangaDexSource` with recorded fixtures in `test/contract/mangadex_contract_test.dart`
 - [ ] T021 [P] [US1] [TEST] Write the integration test in `integration_test/first_launch_test.dart` covering cold start with empty storage through to page references, asserting no settings screen is required (SC-001)
-- [ ] T022 [P] [US1] [TEST] Write pagination and empty-result tests in `test/unit/mangadex_paging_test.dart`, including a listing whose third page fails while earlier pages stay available
-- [ ] T023 [P] [US1] [TEST] [EMPTY] Write tests in `test/unit/source_message_test.dart` asserting every `SourceFailure` case maps to a message with a concrete recovery action and no status code, exception name or stack trace (SC-004)
+- [X] T022 [P] [US1] [TEST] Write pagination and empty-result tests in `test/unit/mangadex_paging_test.dart`, including a listing whose third page fails while earlier pages stay available
+- [X] T023 [P] [US1] [TEST] [EMPTY] Write tests in `test/unit/source_message_test.dart` asserting every `SourceFailure` case maps to a message with a concrete recovery action and no status code, exception name or stack trace (SC-004)
 
 ### Implementation for User Story 1
 
-- [ ] T024 [US1] Implement `MangaDexSource` in `lib/data/source/builtin/mangadex/`, honouring the provider's published rate limits (FR-028 to FR-030)
-- [ ] T025 [US1] Implement the source registry in `lib/data/source/registry/source_registry.dart`, registering the built-in source as active from first launch with no network needed to become available
-- [ ] T026 [US1] [EMPTY] Implement the message catalogue in `lib/domain/messages/source_messages.dart`, one entry per row of the spec's empty-state table, as data rather than widgets
-- [ ] T027 [US1] Wire the composition root in `lib/app/di.dart` so the app resolves `SourceRepository` without naming any implementation
-- [ ] T028 [US1] [PERF] Add the source-layer overhead benchmark in `test/performance/source_overhead_test.dart` measuring against the 10%-of-1500 ms budget over recorded responses (SC-005)
+- [X] T024 [US1] Implement `MangaDexSource` in `lib/data/source/builtin/mangadex/`, honouring the provider's published rate limits (FR-028 to FR-030)
+- [X] T025 [US1] Implement the source registry in `lib/data/source/registry/source_registry.dart`, registering the built-in source as active from first launch with no network needed to become available
+- [X] T026 [US1] [EMPTY] Implement the message catalogue in `lib/domain/messages/source_messages.dart`, one entry per row of the spec's empty-state table, as data rather than widgets
+- [X] T027 [US1] Wire the composition root in `lib/app/di.dart` so the app resolves `SourceRepository` without naming any implementation
+- [X] T028 [US1] [PERF] Add the source-layer overhead benchmark in `test/performance/source_overhead_test.dart` measuring against the 10%-of-1500 ms budget over recorded responses (SC-005)
 
 **Checkpoint**: the app is useful to a reader with zero configuration. This is the MVP and it contains no JavaScript.
 

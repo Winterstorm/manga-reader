@@ -25,7 +25,7 @@ typed failures it needs, so nothing downstream is blocked by that deferral.
 **Testing**: `flutter_test` for unit and widget tests, `integration_test` for the four constitutional flows, recorded HTTP responses as fixtures, a synthetic reference extension and a suite of deliberately hostile extensions  
 **Target Platform**: Android and iOS primary; macOS, Windows and Linux declared targets  
 **Project Type**: cross-platform Flutter application; this feature is its source and extension layer  
-**Performance Goals**: engine overhead p95 < 50 ms for the fixed reference listing payload (`test/fixtures/recorded/listing_reference.json`, 20 items, ~50 KB) and < 150 ms for a 1000-entry chapter list; cold engine init p95 < 200 ms off the first frame; source layer consuming no more than 10% of the constitution's 1500 ms first-page budget  
+**Performance Goals**: engine overhead p95 < 50 ms for the fixed reference listing payload (`test/fixtures/recorded/listing_reference.json`, 20 items, ~77 KB) and < 150 ms for a 1000-entry chapter list; cold engine init p95 < 200 ms off the first frame; source layer consuming no more than 10% of the constitution's 1500 ms first-page budget  
 **Constraints**: 32 MB engine heap ceiling per extension, 100 MB total with three sources loaded, 200 MB response cache ceiling with LRU eviction; metadata lane 2 in flight and 1/s per source, page image lane 6 in flight; no source call on the UI thread  
 **Scale/Scope**: 61 functional requirements across 8 groups, 14 success criteria, 5 user stories, 13 key entities. Expected steady state of 3–10 enabled sources, chapter lists up to several thousand entries
 

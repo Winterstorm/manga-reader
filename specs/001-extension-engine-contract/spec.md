@@ -204,9 +204,11 @@ low-end Android device before the first release.
 - **Latency**: engine overhead — the time spent loading, executing and validating
   an extension call, excluding network time — p95 under 50 ms for the reference
   listing payload, and under 150 ms for a chapter list of 1000 entries. The
-  reference listing payload is fixed, not descriptive: 20 items, approximately
-  50 KB, stored as `test/fixtures/recorded/listing_reference.json`, so the
-  number means the same thing in every run.
+  reference listing payload is fixed, not descriptive: 20 items in the
+  built-in source's own wire format, approximately 77 KB, stored as
+  `test/fixtures/recorded/listing_reference.json`, so the number means the
+  same thing in every run. The 50 KB first estimated when this was clarified
+  was wrong: twenty real entries are larger than that.
   Cold engine initialization for the first call after app start: p95 under
   200 ms, and it MUST NOT block the app's first interactive frame. End to end,
   the source layer MUST leave the constitution's budget of p95 < 1500 ms to first
