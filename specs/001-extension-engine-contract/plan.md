@@ -104,6 +104,20 @@ Gate: the same contract test suite that Phase 1's built-in source passes also
 passes, unmodified, against the reference extension. Covers FR-008 to FR-012c,
 FR-009a to FR-009c, FR-011a to FR-011c, FR-025 to FR-027.
 
+This phase also produces the first **real** extension, for WeebCentral. The
+reason is not catalogue coverage, it is that `host.parse.html` currently has
+no consumer at all — the built-in source is JSON end to end — and an API with
+no users is an API that is wrong in ways nobody has noticed yet. WeebCentral
+is HTML, needs per-source headers, and may challenge, so it exercises three
+parts of the sandbox boundary that MangaDex never touches.
+
+It stays an extension rather than becoming a second built-in source, and that
+is the whole point: a scraper embedded in the binary turns every markup change
+into an app release shipped through sideload and F-Droid, while the same
+scraper as an extension is fixed by an update the user receives from inside
+the app. That property is why the extension system exists, and the built-in
+source is the last place to give it away.
+
 ### Phase 4 — Sessions and sign-in *(User Story 5)* — **deferred**
 
 Verification challenges and authenticated sources. Deferred until the design

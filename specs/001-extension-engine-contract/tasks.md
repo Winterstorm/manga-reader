@@ -162,7 +162,10 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 - [ ] T049b [US2] Implement the removal impact report in `lib/data/source/registry/removal_impact.dart`, returning the affected sources for the later UI feature to present (FR-012b)
 - [ ] T050 [US2] [EMPTY] Implement the adult-content default in `lib/data/source/registry/content_visibility.dart`: adult sources hidden behind one setting, never asked during onboarding, no repeated warnings once on (FR-009a to FR-009c, SC-014)
 
-**Checkpoint**: an extension we did not write serves content, and nothing above the contract can tell.
+- [ ] T050a [US2] [TEST] Capture WeebCentral HTML fixtures into `test/fixtures/recorded/weebcentral_*.html` — a popular listing, a search result page, a title page and a chapter page — and write its parsing tests in `test/unit/weebcentral_parsing_test.dart` against them. **Blocked on capture**: the host is unreachable from the environment feature 001 was built in, and a scraper written from remembered markup is worse than no scraper
+- [ ] T050b [US2] Implement the WeebCentral source as a real extension package in `test/fixtures/extensions/weebcentral/`, the first non-synthetic consumer of the host API. It exists to exercise what MangaDex cannot: `host.parse.html`, per-source request headers (FR-006), and — if the site challenges — the typed `humanVerificationRequired` failure while its resolution flow is still deferred. It **MUST NOT** replace the synthetic reference extension in the contract suite (FR-029); a real site in a contract test is a network test in disguise
+
+**Checkpoint**: an extension we did not write serves content, and nothing above the contract can tell. The host API's HTML path has a real consumer, which is the only way to find out whether that path was designed correctly.
 
 ---
 
