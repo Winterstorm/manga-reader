@@ -214,13 +214,13 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T064 [TEST] Write backup round-trip tests in `test/unit/backup_test.dart`: package references, enabled sources and preferences included; sessions, credentials and cache excluded; restore completing when a package is unobtainable (FR-034 to FR-037, SC-011)
-- [ ] T065 Implement this layer's backup contribution in `lib/data/persistence/backup_contribution.dart`, versioned and documented, readable forward by later app versions
-- [ ] T066 [TEST] Write the offline resilience test in `integration_test/offline_test.dart` asserting cached content is shown with its staleness and never a blank screen (SC-012)
-- [ ] T067 [P] [TEST] Write the concurrency stress test in `test/performance/concurrency_test.dart` asserting zero rate limit violations under load, including while preloading (SC-013)
-- [ ] T068 [P] Write the extension author documentation in `docs/writing-a-source.md` from `contracts/host-api.md` and `quickstart.md`, sufficient to build a source without reading app code (SC-006)
+- [X] T064 [TEST] Write backup round-trip tests in `test/unit/backup_test.dart`: package references, enabled sources and preferences included; sessions, credentials and cache excluded; restore completing when a package is unobtainable (FR-034 to FR-037, SC-011)
+- [X] T065 Implement this layer's backup contribution in `lib/data/persistence/backup_contribution.dart`, versioned and documented, readable forward by later app versions
+- [X] T066 [TEST] Write the offline resilience test in `integration_test/offline_test.dart` asserting cached content is shown with its staleness and never a blank screen (SC-012)
+- [X] T067 [P] [TEST] Write the concurrency stress test in `test/performance/concurrency_test.dart` asserting zero rate limit violations under load, including while preloading (SC-013)
+- [X] T068 [P] Write the extension author documentation in `docs/writing-a-source.md` from `contracts/host-api.md` and `quickstart.md`, sufficient to build a source without reading app code (SC-006)
 - [ ] T069 [PERF] Validate cold start and frame budgets on a real low-end Android device and update the constitution's `TODO(PERF_BUDGETS)` with measured numbers via a MINOR bump
-- [ ] T070 Run the `quickstart.md` walkthrough end to end on a clean checkout and correct whatever it gets wrong
+- [X] T070 Run the `quickstart.md` walkthrough end to end on a clean checkout and correct whatever it gets wrong
 
 ---
 

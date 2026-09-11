@@ -14,6 +14,8 @@ flutter create --org <reverse-dns-you-control> --project-name <dart_package_name
 Both are changeable before distribution. The application identifier only becomes
 expensive to change once a binary has reached a real device (research R7).
 
+**Done**: generated as `io.github.panchofb` / `manga_reader`.
+
 ## Environment requirement: the JDK
 
 Android Studio bundles JDK 25, and Gradle 8.14's embedded Kotlin compiler
@@ -27,13 +29,31 @@ flutter config --jdk-dir="/path/to/jdk-21"
 Reversible with `flutter config --jdk-dir=`. The durable fix is upgrading the
 Gradle wrapper and the Android Gradle Plugin, which is not yet a task.
 
+## Building the engine, once
+
+The sandbox tests load a real QuickJS build. Flutter builds plugin native
+code for devices, not for the Dart VM that runs unit tests, so build it for
+this host first:
+
+```bash
+./tool/build_native.sh
+```
+
+Without it, every test that starts a runtime fails immediately with a
+message telling you to run this. CI does the same step before testing, for
+the same reason.
+
 ## Running the tests
 
 ```bash
-flutter test                       # unit, widget and contract suites
+flutter test                       # everything: 200 tests
 flutter test test/contract         # the suite every source implementor must pass
-flutter test integration_test      # the four constitutional flows
+flutter test test/performance      # budget benchmarks over recorded responses
+flutter test integration_test -d <device>   # on real hardware
 ```
+
+`integration_test/` lives at the repository root because Flutter requires it
+there; it is not under `test/`.
 
 No test touches the network. Every HTTP response comes from
 `test/fixtures/recorded/`. A test that reaches a real source is a bug, not a
@@ -103,6 +123,17 @@ flutter test test/performance      # engine overhead, over recorded responses
 ```
 
 Engine overhead runs against fixtures so the numbers exclude network variance
-and stay reproducible in CI. Cold start and frame budgets need a real low-end
-Android device; the constitution records those numbers as reasoned targets, not
-measured ones, and they must be validated before the first release.
+and stay reproducible in CI. Measured so far, on this machine and an
+emulator:
+
+| Budget | Target | Measured |
+|---|---|---|
+| Runtime cold start | 200 ms | 12 ms |
+| Engine round-trip, 77 KB listing | 50 ms p95 | 1.27 ms |
+| Source layer decode and map | 150 ms p95 | 0.76 ms |
+| Data layer cold start, on device | 2000 ms | 553 ms |
+
+Read those as ratios, not as facts about a phone. Every one was taken on
+Apple silicon or an emulator on it. A real low-end Android device is slower
+again, and T069 is where the honest numbers come from — until it runs, the
+constitution's budgets remain reasoned targets rather than measured ones.
