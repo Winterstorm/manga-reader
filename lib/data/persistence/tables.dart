@@ -1,0 +1,143 @@
+/// Schema version 1, from `data-model.md`.
+///
+/// Only persisted entities live here. Transient ones — Title, Chapter,
+/// PageReference — are deliberately absent: they are what a source returns,
+/// not what the app stores, and giving them tables would quietly turn the
+/// cache into a second library.
+///
+/// Secrets are absent too, and not by oversight. Sessions and credentials
+/// live in the platform secure store (FR-019, FR-035); a column for them here
+/// would put them in the backup the moment somebody exported the database.
+library;
+
+import 'package:drift/drift.dart';
+
+@DataClassName('InstalledPackage')
+class InstalledPackages extends Table {
+  TextColumn get packageId => text()();
+  TextColumn get name => text()();
+  TextColumn get version => text()();
+  TextColumn get requiredHostApi => text()();
+  TextColumn get originRepository => text().nullable()();
+  DateTimeColumn get installedAt =>
+      dateTime().withDefault(currentDateAndTime)();
+
+  /// `loaded`, `unloaded` or `refused`.
+  TextColumn get state => text().withDefault(const Constant('loaded'))();
+
+  /// Populated only for `refused`, so a refusal can be explained later
+  /// without re-deriving why (FR-026).
+  TextColumn get refusalReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{packageId};
+}
+
+@DataClassName('SourceDescriptor')
+class SourceDescriptors extends Table {
+  /// Immutable once published (FR-011a), and unique across every loaded
+  /// package (FR-011) — enforced here so no code path can get it wrong.
+  TextColumn get sourceId => text()();
+
+  /// Null for the built-in source, which belongs to no package.
+  TextColumn get packageId => text().nullable()();
+  TextColumn get name => text()();
+
+  /// Exactly one language per source.
+  TextColumn get language => text()();
+  TextColumn get iconRef => text().nullable()();
+  BoolColumn get isAdult => boolean().withDefault(const Constant(false))();
+  BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
+
+  /// Declared search filters, as JSON (FR-003).
+  TextColumn get supportedFilters =>
+      text().withDefault(const Constant('[]'))();
+
+  /// False when the package is gone but saved data still points here.
+  /// Such a row is never deleted (FR-011c).
+  BoolColumn get isAvailable => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{sourceId};
+}
+
+@DataClassName('RetiredSourceMapping')
+class RetiredSourceMappings extends Table {
+  TextColumn get retiredSourceId => text()();
+  TextColumn get replacementSourceId => text()();
+  TextColumn get packageId => text()();
+
+  /// Null until applied. Non-null is what makes "exactly once" (FR-011b)
+  /// checkable rather than aspirational.
+  DateTimeColumn get appliedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{retiredSourceId};
+}
+
+@DataClassName('SourcePreference')
+class SourcePreferences extends Table {
+  TextColumn get sourceId => text()();
+  TextColumn get key => text()();
+
+  /// JSON-encoded, because the set of preference types is the source's to
+  /// declare (FR-016).
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{sourceId, key};
+}
+
+@DataClassName('RateLimitPolicy')
+class RateLimitPolicies extends Table {
+  TextColumn get sourceId => text()();
+
+  /// `metadata` or `pageImage` (FR-013a).
+  TextColumn get requestKind => text()();
+  IntColumn get maxInFlight => integer()();
+  RealColumn get maxPerSecond => real()();
+
+  /// `default`, `declared` or `clamped`. A clamp is recorded, never silent
+  /// (FR-013b).
+  TextColumn get origin => text().withDefault(const Constant('default'))();
+
+  @override
+  Set<Column<Object>> get primaryKey =>
+      <Column<Object>>{sourceId, requestKind};
+}
+
+@DataClassName('CachedResponse')
+class CachedResponses extends Table {
+  TextColumn get sourceId => text()();
+  TextColumn get requestKey => text()();
+
+  /// `listing`, `search`, `details`, `chapters` or `cover`. Drives expiry
+  /// (FR-038).
+  TextColumn get kind => text()();
+  TextColumn get payload => text()();
+
+  /// Shown to the user as staleness rather than hidden (FR-040).
+  DateTimeColumn get retrievedAt => dateTime()();
+
+  /// Null for covers, which do not expire.
+  DateTimeColumn get expiresAt => dateTime().nullable()();
+
+  /// Signing out discards exactly these (FR-043).
+  BoolColumn get retrievedUnderSession =>
+      boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey =>
+      <Column<Object>>{sourceId, requestKey};
+}
+
+@DataClassName('DeniedCapabilityEvent')
+class DeniedCapabilityEvents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get packageId => text()();
+
+  /// What was attempted, in terms the user can read (FR-024). Also records
+  /// rate-limit clamps (FR-013b).
+  TextColumn get attempt => text()();
+  DateTimeColumn get at => dateTime().withDefault(currentDateAndTime)();
+}

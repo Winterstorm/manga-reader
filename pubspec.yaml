@@ -27,6 +27,7 @@ dependencies:
   # secure store. Declared now because the contract reserves its shape.
   flutter_secure_storage: ^9.2.2
   meta: ^1.17.0
+  clock: ^1.1.2
 
 dev_dependencies:
   flutter_test:
