@@ -1,12 +1,28 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.0.1 → 1.1.0
-Bump rationale: MINOR. The default source named in Technical Constraints is
-replaced, and the criterion it was chosen by is materially weakened. This is
-not a rename: MangaPlus does not satisfy "documented public API with explicit
-usage limits", so the constraint now states a different trade and says openly
-what was given up. No principle was added, removed or redefined.
+Version change: 1.1.0 → 1.2.0
+Bump rationale: MINOR. The default source is replaced again, and the trade it
+represents changes again. No principle was added, removed or redefined.
+
+Amendment 1.2.0 (2026-09-10) — default source, second attempt
+  Motivating information: 1.1.0 chose MangaPlus for survivability and paid
+  for it with everything else — no public documentation, Protocol Buffers,
+  one publisher's catalogue, and only part of each series readable. Weighed
+  against the actual product, which exists to replace a reader whose whole
+  value is catalogue breadth, that price was too high. ComicK offers a JSON
+  interface, aggregates many scanlation groups, and reportedly sits behind no
+  bot-protection challenge, which also keeps the deferred Phase 4 out of the
+  first-launch path.
+  What was traded away: first-party legitimacy. MangaPlus could not be taken
+  down; ComicK can, exactly as MangaDex was. This amendment accepts
+  takedown exposure in exchange for the app being worth opening.
+  Recorded as an accepted risk, not an oversight: ComicK's reachability has
+  not been verified from any network available while writing this. The
+  hypothesis that the previous source was blocked by a resolver rather than
+  removed from the internet was raised twice and left untested, and if it is
+  correct then this amendment and the previous one were both premature.
+  Whoever reads this next should test it before amending a third time.
 
 Amendment 1.1.0 (2026-09-10) — default source
   Motivating information: MangaDex stopped being reachable from two
@@ -273,26 +289,31 @@ the extension; an identifiable User-Agent; respect for `Retry-After` and for
 each API's published limits; response caching to avoid repeating requests.
 Aggressive or unbounded parallel scraping MUST NOT be implemented.
 
-**Default source**: MangaPlus, Shueisha's official service, chosen for being
-first-party and therefore not subject to the takedown risk that removed the
-previous choice. The project MUST accept, and MUST NOT quietly forget, what
-this costs: no public API documentation, no published rate limits, a wire
-format that is neither HTML nor JSON, and a catalogue restricted to one
-publisher with only part of each series free to read.
+**Default source**: ComicK, chosen for a JSON interface, a catalogue
+aggregated across many scanlation groups, and no bot-protection challenge in
+front of it — which keeps the deferred verification flow out of the path
+every user walks on first launch.
 
-Because the default source is now narrow, the burden it carries is narrower
-too. It MUST satisfy Principle III — something works on first launch without
-configuration — and nothing more. Breadth is the extension ecosystem's job,
-which is what Principle I exists to make possible.
+What this costs, stated rather than buried: ComicK publishes no rate limits
+and no API documentation, so the host MUST impose conservative limits of its
+own rather than reading them from the service, and MUST treat the interface
+as liable to change without notice. It is also not first-party, so it carries
+the same takedown exposure that removed the project's original choice. That
+exposure is accepted deliberately: a default source that survives but nobody
+wants to open fails Principle III just as completely as one that is gone.
 
-The built-in source MAY decode a wire format the host API does not offer to
+Selecting a default source MUST weigh three things together — reachability,
+takedown exposure, and whether the catalogue makes the app worth opening.
+Optimising any one of them alone has now produced a wrong answer twice.
+
+The default source's obligation is bounded: satisfy Principle III, and
+nothing more. Breadth beyond it is the extension ecosystem's job, which is
+what Principle I exists to make possible.
+
+A built-in source MAY decode a wire format the host API does not offer to
 extensions. A decoder is not a capability: it opens no I/O, reaches no data
 and moves no part of the sandbox boundary. This MUST NOT be read as licence
 to widen the host API surface (FR-014) without an amendment.
-
-Selecting a default source MUST weigh reachability and takedown exposure, not
-only interface quality. The previous choice was technically the best
-available and became worthless when it stopped answering.
 
 ## Development Workflow and Quality Gates
 
@@ -348,4 +369,4 @@ seven gates in the previous section.
 operational context and the concrete conventions; it derives from this document
 and MUST NOT contradict it.
 
-**Version**: 1.1.0 | **Ratified**: 2026-09-10 | **Last Amended**: 2026-09-10
+**Version**: 1.2.0 | **Ratified**: 2026-09-10 | **Last Amended**: 2026-09-10
