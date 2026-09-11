@@ -37,6 +37,21 @@ class _FakeSubject extends SourceContractSubject {
     };
     return true;
   }
+
+  @override
+  Future<bool> arrangeDegenerate(DegenerateCase degenerate) async {
+    _source.degenerate = switch (degenerate) {
+      DegenerateCase.emptyChapter => FakeDegenerate.emptyChapter,
+      DegenerateCase.duplicateChapterNumbers =>
+        FakeDegenerate.duplicateChapterNumbers,
+      DegenerateCase.nonSequentialChapterNumbers =>
+        FakeDegenerate.nonSequentialChapterNumbers,
+      DegenerateCase.absentChapterNumbers => FakeDegenerate.absentChapterNumbers,
+      DegenerateCase.unparseableDate => FakeDegenerate.unparseableDate,
+      DegenerateCase.hugeChapterList => FakeDegenerate.hugeChapterList,
+    };
+    return true;
+  }
 }
 
 void main() {

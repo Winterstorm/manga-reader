@@ -23,6 +23,30 @@ import 'package:manga_reader/domain/repository/source_repository.dart';
 /// than quietly passing.
 enum SimulatedFault { offline, unreachable, throttled, garbage }
 
+/// Shapes of real-world source data that break naive parsers. Every one of
+/// these is in the specification's edge cases; none of them was tested until
+/// T011a. A subject that cannot arrange one says so, and the case is reported
+/// unverified rather than silently passing.
+enum DegenerateCase {
+  /// A chapter that lists no pages at all.
+  emptyChapter,
+
+  /// Two chapters claiming the same number.
+  duplicateChapterNumbers,
+
+  /// Chapter numbers that skip, or run backwards.
+  nonSequentialChapterNumbers,
+
+  /// Chapters with no number at all — common for one-shots and extras.
+  absentChapterNumbers,
+
+  /// A publication date in a format nobody agreed to.
+  unparseableDate,
+
+  /// Several thousand chapters in one title.
+  hugeChapterList,
+}
+
 /// What a suite run needs to know about the implementor under test. Every
 /// implementor supplies one of these; none supplies its own assertions.
 abstract class SourceContractSubject {
@@ -42,6 +66,10 @@ abstract class SourceContractSubject {
   /// Arranges for the next call to fail in this way. Returns false when the
   /// subject cannot arrange it.
   Future<bool> simulate(SimulatedFault fault);
+
+  /// Arranges degenerate but legitimate source data. Returns false when the
+  /// subject cannot produce it.
+  Future<bool> arrangeDegenerate(DegenerateCase degenerate) async => false;
 
   Future<void> dispose() async {}
 }
@@ -171,6 +199,8 @@ void runSourceRepositoryContract(SourceContractSubject Function() makeSubject) {
     });
   });
 
+  _degenerateDataCases(() => subject, () => source);
+
   group('failures are typed, not textual', () {
     test('no connectivity', () async {
       await _expectFault(subject, source, SimulatedFault.offline,
@@ -197,6 +227,93 @@ void runSourceRepositoryContract(SourceContractSubject Function() makeSubject) {
     test('an unusable response never becomes domain data', () async {
       await _expectFault(subject, source, SimulatedFault.garbage,
           isA<UnusableResponse>());
+    });
+  });
+}
+
+void _degenerateDataCases(
+  SourceContractSubject Function() subjectOf,
+  SourceRepository Function() sourceOf,
+) {
+  group('degenerate source data has a defined outcome, never a crash', () {
+    test('a chapter with no pages returns an empty list, not a failure',
+        () async {
+      if (!await subjectOf().arrangeDegenerate(DegenerateCase.emptyChapter)) {
+        markTestSkipped('subject cannot arrange an empty chapter');
+        return;
+      }
+      final SourceResult<List<PageReference>> result =
+          await sourceOf().pages(subjectOf().knownChapterId);
+      expect(result, isA<Ok<List<PageReference>>>());
+      expect(_expectOk(result), isEmpty);
+    });
+
+    test('duplicate chapter numbers are preserved, not deduplicated',
+        () async {
+      // The source is wrong, but inventing a correction here would hide the
+      // problem from the user and from the extension author. Report what the
+      // source said.
+      if (!await subjectOf()
+          .arrangeDegenerate(DegenerateCase.duplicateChapterNumbers)) {
+        markTestSkipped('subject cannot arrange duplicate chapter numbers');
+        return;
+      }
+      final List<Chapter> chapters =
+          _expectOk(await sourceOf().chapters(subjectOf().knownTitleId));
+      final List<double> numbers = chapters
+          .map((Chapter c) => c.number)
+          .whereType<double>()
+          .toList();
+      expect(numbers.length, greaterThan(numbers.toSet().length),
+          reason: 'the duplicate was swallowed somewhere');
+    });
+
+    test('non-sequential chapter numbers are returned as given', () async {
+      if (!await subjectOf()
+          .arrangeDegenerate(DegenerateCase.nonSequentialChapterNumbers)) {
+        markTestSkipped('subject cannot arrange non-sequential numbers');
+        return;
+      }
+      final List<Chapter> chapters =
+          _expectOk(await sourceOf().chapters(subjectOf().knownTitleId));
+      expect(chapters, isNotEmpty);
+    });
+
+    test('chapters with no number are valid', () async {
+      if (!await subjectOf()
+          .arrangeDegenerate(DegenerateCase.absentChapterNumbers)) {
+        markTestSkipped('subject cannot arrange absent chapter numbers');
+        return;
+      }
+      final List<Chapter> chapters =
+          _expectOk(await sourceOf().chapters(subjectOf().knownTitleId));
+      expect(chapters.any((Chapter c) => c.number == null), isTrue);
+    });
+
+    test('an unparseable date becomes null, never a failure and never a lie',
+        () async {
+      if (!await subjectOf().arrangeDegenerate(DegenerateCase.unparseableDate)) {
+        markTestSkipped('subject cannot arrange an unparseable date');
+        return;
+      }
+      final List<Chapter> chapters =
+          _expectOk(await sourceOf().chapters(subjectOf().knownTitleId));
+      expect(chapters.any((Chapter c) => c.publishedAt == null), isTrue,
+          reason: 'an unreadable date must be absent, not invented');
+    });
+
+    test('a chapter list of several thousand entries is handled', () async {
+      if (!await subjectOf().arrangeDegenerate(DegenerateCase.hugeChapterList)) {
+        markTestSkipped('subject cannot arrange a huge chapter list');
+        return;
+      }
+      final Stopwatch sw = Stopwatch()..start();
+      final List<Chapter> chapters =
+          _expectOk(await sourceOf().chapters(subjectOf().knownTitleId));
+      sw.stop();
+      expect(chapters.length, greaterThanOrEqualTo(2000));
+      expect(sw.elapsedMilliseconds, lessThan(150),
+          reason: 'the 1000-entry chapter list budget, with slack for 2000');
     });
   });
 }

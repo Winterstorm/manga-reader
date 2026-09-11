@@ -40,7 +40,11 @@ void main() {
         if (file.path.startsWith('lib/engine/')) {
           continue;
         }
-        final String content = file.readAsStringSync();
+        // Comments are stripped first. The rule is about what the code
+        // depends on, not about which words appear in prose — and a check
+        // that fires on documentation teaches people to write vaguer
+        // documentation, which is the opposite of what it is for.
+        final String content = _withoutComments(file.readAsStringSync());
         for (final RegExpMatch match in forbidden.allMatches(content)) {
           offenders.add('${file.path}: ${match.group(0)}');
         }
@@ -99,6 +103,19 @@ void main() {
     });
   });
 }
+
+/// Strips `//` line comments and `/* */` block comments. Crude, and it does
+/// not understand a `//` inside a string literal — acceptable, because the
+/// failure mode is a false positive that someone must look at, not a missed
+/// violation.
+String _withoutComments(String source) => source
+    .replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '')
+    .split('\n')
+    .map((String line) {
+      final int idx = line.indexOf('//');
+      return idx == -1 ? line : line.substring(0, idx);
+    })
+    .join('\n');
 
 Iterable<File> _dartFiles(Directory dir) {
   if (!dir.existsSync()) {

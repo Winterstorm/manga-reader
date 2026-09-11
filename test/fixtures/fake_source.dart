@@ -21,6 +21,16 @@ import 'package:manga_reader/domain/repository/source_repository.dart';
 /// importing it, so production-shaped code never depends on test scaffolding.
 enum FakeFault { offline, unreachable, throttled, garbage }
 
+/// Degenerate but legitimate data shapes the fake can serve on demand.
+enum FakeDegenerate {
+  emptyChapter,
+  duplicateChapterNumbers,
+  nonSequentialChapterNumbers,
+  absentChapterNumbers,
+  unparseableDate,
+  hugeChapterList,
+}
+
 class FakeSource implements SourceRepository {
   FakeSource({
     SourceId? id,
@@ -63,6 +73,10 @@ class FakeSource implements SourceRepository {
 
   /// Consumed by the next call, then cleared. One arrangement, one failure.
   FakeFault? pendingFault;
+
+  /// Sticky, unlike [pendingFault]: a degenerate catalogue is a state the
+  /// source is in, not a one-shot event.
+  FakeDegenerate? degenerate;
 
   @override
   List<FilterDefinition> get supportedFilters => const <FilterDefinition>[
@@ -132,7 +146,7 @@ class FakeSource implements SourceRepository {
     if (failure != null) {
       return Failed<List<Chapter>>(failure);
     }
-    return Ok<List<Chapter>>(_chapters[id] ?? const <Chapter>[]);
+    return Ok<List<Chapter>>(_degenerateChapters(id) ?? _chapters[id] ?? const <Chapter>[]);
   }
 
   @override
@@ -144,6 +158,11 @@ class FakeSource implements SourceRepository {
     if (failure != null) {
       return Failed<List<PageReference>>(failure);
     }
+    if (degenerate == FakeDegenerate.emptyChapter) {
+      // A real occurrence: a chapter announced in the list whose pages the
+      // source has not published yet.
+      return const Ok<List<PageReference>>(<PageReference>[]);
+    }
     return Ok<List<PageReference>>(
       List<PageReference>.generate(
         5,
@@ -154,6 +173,46 @@ class FakeSource implements SourceRepository {
         ),
       ),
     );
+  }
+
+  List<Chapter>? _degenerateChapters(TitleId id) {
+    final FakeDegenerate? kind = degenerate;
+    if (kind == null) {
+      return null;
+    }
+    Chapter make(int i, {double? number, DateTime? at}) => Chapter(
+          id: ChapterId(id, 'ch-$i'),
+          number: number,
+          name: 'Chapter $i',
+          publishedAt: at,
+          language: 'en',
+        );
+    return switch (kind) {
+      FakeDegenerate.emptyChapter => null,
+      FakeDegenerate.duplicateChapterNumbers => <Chapter>[
+          make(0, number: 1, at: DateTime.utc(2026, 1, 1)),
+          make(1, number: 1, at: DateTime.utc(2026, 1, 2)),
+          make(2, number: 2, at: DateTime.utc(2026, 1, 3)),
+        ],
+      FakeDegenerate.nonSequentialChapterNumbers => <Chapter>[
+          make(0, number: 12, at: DateTime.utc(2026, 1, 1)),
+          make(1, number: 3, at: DateTime.utc(2026, 1, 2)),
+          make(2, number: 105.5, at: DateTime.utc(2026, 1, 3)),
+        ],
+      FakeDegenerate.absentChapterNumbers => <Chapter>[
+          make(0, at: DateTime.utc(2026, 1, 1)),
+          make(1, number: 1, at: DateTime.utc(2026, 1, 2)),
+        ],
+      // An unreadable date arrives as null: the parser refused to invent one.
+      FakeDegenerate.unparseableDate => <Chapter>[
+          make(0, number: 1),
+          make(1, number: 2, at: DateTime.utc(2026, 1, 2)),
+        ],
+      FakeDegenerate.hugeChapterList => List<Chapter>.generate(
+          3000,
+          (int i) => make(i, number: i + 1.0, at: DateTime.utc(2026, 1, 1)),
+        ),
+    };
   }
 
   Future<SourceResult<PagedResult<Title>>> _paged(
