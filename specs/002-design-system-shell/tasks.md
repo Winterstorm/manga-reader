@@ -136,7 +136,7 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 - [X] T043 [US2] Implement the shared-element transition from cover to detail in `lib/ui/browse/cover_tile.dart` and `lib/ui/detail/detail_screen.dart` using `Hero`, role `origin` (FR-011)
 - [X] T044 [US2] Implement content-arrival motion in `lib/ui/states/`, role `progress`, so a shelf announces that it is filling rather than replacing a blank area in one frame (FR-012)
 - [X] T045 [US2] [A11Y] Implement hover, pointer and focus affordances in `lib/ui/browse/cover_tile.dart`, role `continuity`, giving focus the same response as hover so hover is never the only signal that something is interactive (FR-014)
-- [ ] T046 [US2] Make the ambient palette travel with focus rather than snap, using the interpolation `ThemeExtension` already provides (research R1)
+- [X] T046 [US2] Make the ambient palette travel with focus rather than snap, using the interpolation `ThemeExtension` already provides (research R1)
 
 **Checkpoint**: the app moves, every movement has a reason, and turning motion off leaves it usable.
 

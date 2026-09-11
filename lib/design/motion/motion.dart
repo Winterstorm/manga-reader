@@ -287,6 +287,38 @@ class SharedElement extends StatelessWidget {
   }
 }
 
+/// A theme change that travels instead of snapping.
+///
+/// This is the whole mechanism behind the ambient palette following focus
+/// (FR-005). No interpolation code is written here: every token family is
+/// a `ThemeExtension` and therefore already knows how to lerp, which is
+/// the reason they were built as extensions rather than as a plain
+/// inherited widget. Choosing that shape early is what makes this widget
+/// four lines instead of a colour-blending pass over seven token sets.
+class MotionTheme extends StatelessWidget {
+  const MotionTheme({
+    required this.data,
+    required this.child,
+    this.role = MotionRole.continuity,
+    super.key,
+  });
+
+  final ThemeData data;
+  final Widget child;
+  final MotionRole role;
+
+  @override
+  Widget build(BuildContext context) {
+    final MotionSpec spec = MotionSpec.of(context, role);
+    return AnimatedTheme(
+      data: data,
+      duration: spec.duration,
+      curve: spec.curve,
+      child: child,
+    );
+  }
+}
+
 /// Something is happening and has not finished: a placeholder breathing
 /// while its content loads.
 ///

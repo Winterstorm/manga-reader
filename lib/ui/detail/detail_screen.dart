@@ -17,6 +17,8 @@ import 'package:manga_reader/domain/model/identifiers.dart';
 import 'package:manga_reader/domain/model/source_failure.dart';
 import 'package:manga_reader/domain/model/source_result.dart';
 import 'package:manga_reader/domain/model/title.dart';
+import 'package:manga_reader/ui/ambient/ambient_scope.dart';
+import 'package:manga_reader/ui/ambient/providers.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/detail/chapter_list.dart';
 import 'package:manga_reader/ui/detail/providers.dart';
@@ -45,21 +47,25 @@ class DetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Tokens t = context.tokens;
-    final AsyncValue<SourceResult<Title>> detail =
-        ref.watch(titleDetailProvider(titleId));
-    final AsyncValue<SourceResult<List<Chapter>>> chapters =
-        ref.watch(chaptersProvider(titleId));
+    final AsyncValue<SourceResult<Title>> detail = ref.watch(
+      titleDetailProvider(titleId),
+    );
+    final AsyncValue<SourceResult<List<Chapter>>> chapters = ref.watch(
+      chaptersProvider(titleId),
+    );
 
-    return Scaffold(
-      backgroundColor: t.colour.ground,
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: <Widget>[
-            SliverToBoxAdapter(child: _header(context, ref, detail)),
-            SliverToBoxAdapter(child: SizedBox(height: t.spacing.base)),
-            _chapters(context, ref, chapters),
-            SliverToBoxAdapter(child: SizedBox(height: t.spacing.loose)),
-          ],
+    return AmbientScope(
+      child: Scaffold(
+        backgroundColor: t.colour.ground,
+        body: SafeArea(
+          child: CustomScrollView(
+            slivers: <Widget>[
+              SliverToBoxAdapter(child: _header(context, ref, detail)),
+              SliverToBoxAdapter(child: SizedBox(height: t.spacing.base)),
+              _chapters(context, ref, chapters),
+              SliverToBoxAdapter(child: SizedBox(height: t.spacing.loose)),
+            ],
+          ),
         ),
       ),
     );
@@ -86,16 +92,20 @@ class DetailScreen extends ConsumerWidget {
       ),
       data: (SourceResult<Title> result) => switch (result) {
         Failed<Title>(:final SourceFailure failure) => StateMessageView(
-            message: SourceMessages.forFailure(failure),
-            sourceName: titleId.source.value,
-            onAction: (_) => ref.invalidate(titleDetailProvider(titleId)),
-          ),
-        Ok<Title>(:final Title value) => _TitleHeader(
+          message: SourceMessages.forFailure(failure),
+          sourceName: titleId.source.value,
+          onAction: (_) => ref.invalidate(titleDetailProvider(titleId)),
+        ),
+        Ok<Title>(:final Title value) => _lit(
+          ref,
+          value,
+          _TitleHeader(
             title: value,
             heroTag: heroTag,
             client: ref.watch(appComponentsProvider).httpClient,
             imageOverride: imageOverride,
           ),
+        ),
       },
     );
   }
@@ -140,17 +150,33 @@ class DetailScreen extends ConsumerWidget {
               onAction: (_) => ref.invalidate(chaptersProvider(titleId)),
             ),
           ),
-        Ok<List<Chapter>>(:final List<Chapter> value) => value.isEmpty
-            ? SliverToBoxAdapter(
-                child: StateMessageView(
-                  message: SourceMessages.forEmpty(
-                      EmptySituation.noResultsForQuery),
-                  sourceName: titleId.source.value,
-                ),
-              )
-            : ChapterList(chapters: value, onOpen: onOpenChapter),
+        Ok<List<Chapter>>(:final List<Chapter> value) =>
+          value.isEmpty
+              ? SliverToBoxAdapter(
+                  child: StateMessageView(
+                    message: SourceMessages.forEmpty(
+                      EmptySituation.noResultsForQuery,
+                    ),
+                    sourceName: titleId.source.value,
+                  ),
+                )
+              : ChapterList(chapters: value, onOpen: onOpenChapter),
       },
     );
+  }
+
+  /// This screen has exactly one thing worth taking light from, and it
+  /// is the reason ambient theming is most visible here — and the reason
+  /// the gate matters most here too, because a cover that cannot produce
+  /// a legible tint must leave this screen plain rather than pretty and
+  /// unreadable.
+  Widget _lit(WidgetRef ref, Title title, Widget child) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref
+          .read(ambientSourceProvider.notifier)
+          .highlight(title, highlighted: true);
+    });
+    return child;
   }
 
   static const int _placeholderRows = 6;
@@ -200,22 +226,25 @@ class _TitleHeader extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       title.name,
-                      style:
-                          t.type.titleLarge.copyWith(color: t.colour.onGround),
+                      style: t.type.titleLarge.copyWith(
+                        color: t.colour.onGround,
+                      ),
                     ),
                     if (title.authors.isNotEmpty) ...<Widget>[
                       SizedBox(height: t.spacing.tight),
                       Text(
                         title.authors.join(', '),
-                        style: t.type.label
-                            .copyWith(color: t.colour.onSurfaceMuted),
+                        style: t.type.label.copyWith(
+                          color: t.colour.onSurfaceMuted,
+                        ),
                       ),
                     ],
                     SizedBox(height: t.spacing.snug),
                     Text(
                       _statusLabel(title),
-                      style: t.type.label
-                          .copyWith(color: t.colour.onSurfaceMuted),
+                      style: t.type.label.copyWith(
+                        color: t.colour.onSurfaceMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -235,10 +264,10 @@ class _TitleHeader extends StatelessWidget {
   }
 
   static String _statusLabel(Title title) => switch (title.status) {
-        PublicationStatus.ongoing => 'Ongoing',
-        PublicationStatus.completed => 'Completed',
-        PublicationStatus.hiatus => 'On hiatus',
-        PublicationStatus.cancelled => 'Cancelled',
-        PublicationStatus.unknown => 'Status unknown',
-      };
+    PublicationStatus.ongoing => 'Ongoing',
+    PublicationStatus.completed => 'Completed',
+    PublicationStatus.hiatus => 'On hiatus',
+    PublicationStatus.cancelled => 'Cancelled',
+    PublicationStatus.unknown => 'Status unknown',
+  };
 }

@@ -144,6 +144,11 @@ abstract final class AppTheme {
     amplitude: 1,
   );
 
+  /// The palette before any ambient derivation: what a refused tint falls
+  /// back to, and what a derivation is a tint *of*.
+  static ColourTokens neutralColours(Brightness brightness) =>
+      brightness == Brightness.dark ? _darkColours : _lightColours;
+
   static ThemeData build({
     required Brightness brightness,
     Treatments treatments = Treatments.ambient,

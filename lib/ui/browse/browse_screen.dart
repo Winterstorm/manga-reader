@@ -14,6 +14,8 @@ import 'package:manga_reader/domain/model/paged_result.dart';
 import 'package:manga_reader/domain/model/source_failure.dart';
 import 'package:manga_reader/domain/model/source_result.dart';
 import 'package:manga_reader/domain/model/title.dart';
+import 'package:manga_reader/ui/ambient/ambient_scope.dart';
+import 'package:manga_reader/ui/ambient/providers.dart';
 import 'package:manga_reader/ui/browse/hero_panel.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/browse/shelf.dart';
@@ -39,40 +41,44 @@ class BrowseScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Tokens t = context.tokens;
-    final AsyncValue<SourceResult<PagedResult<Title>>> popular =
-        ref.watch(popularProvider);
-    final AsyncValue<SourceResult<PagedResult<Title>>> latest =
-        ref.watch(latestProvider);
+    final AsyncValue<SourceResult<PagedResult<Title>>> popular = ref.watch(
+      popularProvider,
+    );
+    final AsyncValue<SourceResult<PagedResult<Title>>> latest = ref.watch(
+      latestProvider,
+    );
 
-    return Scaffold(
-      backgroundColor: t.colour.ground,
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: <Widget>[
-            SliverToBoxAdapter(child: _SearchBar(onTap: onOpenSearch)),
-            SliverToBoxAdapter(child: _heroFor(context, ref, popular)),
-            SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
-            SliverToBoxAdapter(
-              child: _shelf(
-                context,
-                ref,
-                'Popular this week',
-                popular,
-                placement: _popularPlacement,
+    return AmbientScope(
+      child: Scaffold(
+        backgroundColor: t.colour.ground,
+        body: SafeArea(
+          child: CustomScrollView(
+            slivers: <Widget>[
+              SliverToBoxAdapter(child: _SearchBar(onTap: onOpenSearch)),
+              SliverToBoxAdapter(child: _heroFor(context, ref, popular)),
+              SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
+              SliverToBoxAdapter(
+                child: _shelf(
+                  context,
+                  ref,
+                  'Popular this week',
+                  popular,
+                  placement: _popularPlacement,
+                ),
               ),
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
-            SliverToBoxAdapter(
-              child: _shelf(
-                context,
-                ref,
-                'Recently updated',
-                latest,
-                placement: _latestPlacement,
+              SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
+              SliverToBoxAdapter(
+                child: _shelf(
+                  context,
+                  ref,
+                  'Recently updated',
+                  latest,
+                  placement: _latestPlacement,
+                ),
               ),
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: t.spacing.loose)),
-          ],
+              SliverToBoxAdapter(child: SizedBox(height: t.spacing.loose)),
+            ],
+          ),
         ),
       ),
     );
@@ -110,21 +116,35 @@ class BrowseScreen extends ConsumerWidget {
         Ok<PagedResult<Title>>(:final PagedResult<Title> value) =>
           value.items.isEmpty
               ? const SizedBox.shrink()
-              : HeroPanel(
-                  client: ref.watch(appComponentsProvider).httpClient,
-                  title: value.items.first,
-                  heroTag: coverHeroTag(
-                    _heroPlacement,
-                    value.items.first.id.source.value,
-                    value.items.first.id.value,
+              : _featuring(
+                  ref,
+                  value.items.first,
+                  HeroPanel(
+                    client: ref.watch(appComponentsProvider).httpClient,
+                    title: value.items.first,
+                    heroTag: coverHeroTag(
+                      _heroPlacement,
+                      value.items.first.id.source.value,
+                      value.items.first.id.value,
+                    ),
+                    imageOverride: imageOverride,
+                    onOpen: onOpenTitle == null
+                        ? null
+                        : () => onOpenTitle!(value.items.first, _heroPlacement),
                   ),
-                  imageOverride: imageOverride,
-                  onOpen: onOpenTitle == null
-                      ? null
-                      : () => onOpenTitle!(value.items.first, _heroPlacement),
                 ),
       },
     );
+  }
+
+  /// The featured title lights the room until the reader points at
+  /// something else. Set after the frame, because setting provider state
+  /// during a build is how a rebuild loop starts.
+  Widget _featuring(WidgetRef ref, Title title, Widget child) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(ambientSourceProvider.notifier).feature(title);
+    });
+    return child;
   }
 
   Widget _shelf(
@@ -161,7 +181,8 @@ class BrowseScreen extends ConsumerWidget {
           value.items.isEmpty
               ? StateMessageView(
                   message: SourceMessages.forEmpty(
-                      EmptySituation.noResultsForQuery),
+                    EmptySituation.noResultsForQuery,
+                  ),
                   sourceName: _sourceName(ref),
                 )
               : Shelf(
@@ -172,6 +193,10 @@ class BrowseScreen extends ConsumerWidget {
                   onOpen: onOpenTitle == null
                       ? null
                       : (Title title) => onOpenTitle!(title, placement),
+                  // What the reader points at is what lights the room.
+                  onHighlight: (Title title, bool highlighted) => ref
+                      .read(ambientSourceProvider.notifier)
+                      .highlight(title, highlighted: highlighted),
                   imageOverride: imageOverride,
                 ),
       },
@@ -222,8 +247,9 @@ class _SearchBar extends StatelessWidget {
                     SizedBox(width: t.spacing.snug),
                     Text(
                       'Search',
-                      style: t.type.body
-                          .copyWith(color: t.colour.onSurfaceMuted),
+                      style: t.type.body.copyWith(
+                        color: t.colour.onSurfaceMuted,
+                      ),
                     ),
                   ],
                 ),
