@@ -98,6 +98,9 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 ### Implementation for User Story 1
 
 - [X] T024 [US1] Implement `MangaDexSource` in `lib/data/source/builtin/mangadex/`, honouring the provider's published rate limits (FR-028 to FR-030)
+- [ ] T024a [US1] [TEST] Capture MangaPlus responses and its protobuf definitions into `test/fixtures/recorded/mangaplus_*` and write the decoding tests. **Blocked on capture**: the service is unreachable from the environment this was built in, and a protobuf client written from remembered field numbers would be worse than a JSON parser written from documentation — documentation can at least be read
+- [ ] T024b [US1] Implement `MangaPlusSource` in `lib/data/source/builtin/mangaplus/`, decoding protobuf inside the binary. Permitted by constitution v1.1.0, and it MUST NOT be exposed through the host API (FR-014)
+- [ ] T024c [US1] Make MangaPlus the registry's built-in source and demote `MangaDexSource` to a contract test subject — kept because it is the second implementor that gives SC-002 something to compare against, and because it becomes an ordinary extension if MangaDex returns. **Until T024b lands, MangaDexSource stays wired as the built-in source: an interim placeholder that currently cannot answer, so FR-028 is not satisfied in code.** Recorded rather than hidden
 - [X] T025 [US1] Implement the source registry in `lib/data/source/registry/source_registry.dart`, registering the built-in source as active from first launch with no network needed to become available
 - [X] T026 [US1] [EMPTY] Implement the message catalogue in `lib/domain/messages/source_messages.dart`, one entry per row of the spec's empty-state table, as data rather than widgets
 - [X] T027 [US1] Wire the composition root in `lib/app/di.dart` so the app resolves `SourceRepository` without naming any implementation
