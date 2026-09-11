@@ -94,8 +94,8 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 
 - [X] T026 [P] [US1] [TEST] Write browse surface widget tests in `test/widget/browse_test.dart` covering all four states and asserting a cover tile keeps its exact size whether or not its image arrives (FR-022, edge case: cover fails to load)
 - [X] T027 [P] [US1] [TEST] Write cover tile tests in `test/widget/cover_tile_test.dart` for the awkward shapes: a wildly different aspect ratio, a one-word name, a three-hundred-character name, and no cover at all
-- [ ] T028 [P] [US1] [TEST] Write detail view tests in `test/widget/detail_test.dart` asserting description, status, authors, tags and chapter count are present without scrolling at phone size, and that an empty description does not collapse the layout
-- [ ] T029 [P] [US1] [TEST] Write chapter list tests in `test/widget/chapter_list_test.dart` with three thousand entries, asserting the list builds lazily rather than materialising every row
+- [X] T028 [P] [US1] [TEST] Write detail view tests in `test/widget/detail_test.dart` asserting description, status, authors, tags and chapter count are present without scrolling at phone size, and that an empty description does not collapse the layout
+- [X] T029 [P] [US1] [TEST] Write chapter list tests in `test/widget/chapter_list_test.dart` with three thousand entries, asserting the list builds lazily rather than materialising every row
 
 - [ ] T029a [P] [US1] [TEST] [EMPTY] Write search surface tests in `test/widget/search_test.dart`: results render in the same tile vocabulary as the shelves, a query matching nothing shows the catalogue's "nothing matched" message and not a failure, and only the active source's declared filters are offered (FR-006b, FR-006c, FR-006d)
 - [ ] T029b [P] [US1] [TEST] Write search cancellation tests in `test/widget/search_cancel_test.dart` asserting that changing source or clearing the query cancels the in-flight search through feature 001's cancellation rather than racing it (FR-006e)
@@ -106,8 +106,8 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 - [X] T031 [US1] Implement the shelf in `lib/ui/browse/shelf.dart` as a horizontally scrolling row with a heading, the unit the browse surface is composed from (FR-006)
 - [X] T032 [US1] Implement the hero in `lib/ui/browse/hero.dart` for the featured title, and make it the ambient source when nothing is focused (FR-005)
 - [X] T033 [US1] Assemble the browse surface in `lib/ui/browse/browse_screen.dart` from hero and shelves, with the state renderers wired to feature 001's repository through Riverpod providers in `lib/ui/browse/providers.dart`
-- [ ] T034 [US1] Implement the title detail view in `lib/ui/detail/detail_screen.dart` with its providers in `lib/ui/detail/providers.dart`, ambient-tinted from its own cover
-- [ ] T035 [US1] Implement the chapter list in `lib/ui/detail/chapter_list.dart`, fed by the same `lib/ui/detail/providers.dart`, lazily built, handling absent chapter numbers and unreadable dates as feature 001's contract already permits
+- [X] T034 [US1] Implement the title detail view in `lib/ui/detail/detail_screen.dart` with its providers in `lib/ui/detail/providers.dart`, ambient-tinted from its own cover
+- [X] T035 [US1] Implement the chapter list in `lib/ui/detail/chapter_list.dart`, fed by the same `lib/ui/detail/providers.dart`, lazily built, handling absent chapter numbers and unreadable dates as feature 001's contract already permits
 - [ ] T035a [US1] Implement the search surface in `lib/ui/search/search_screen.dart` with its source picker, reachable from browse without leaving it, reusing the cover tile rather than inventing a second result layout (FR-006a, FR-006b)
 - [ ] T035b [US1] Render the active source's declared filters in `lib/ui/search/filters.dart` from what feature 001 exposes, offering only those the source declares (FR-006c)
 - [ ] T036 [US1] [PERF] Add the browse-to-detail latency check in `test/performance/navigation_latency_test.dart` against the 300 ms budget, measured with data already in hand
