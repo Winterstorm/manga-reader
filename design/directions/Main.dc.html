@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Manrope:wght@400;500;700&display=swap">
+  <style>
+    body { margin: 0; }
+    a { color: oklch(0.78 0.15 300); text-decoration: none; }
+    a:hover { color: oklch(0.86 0.15 300); }
+  </style>
+</helmet>
+
+<!-- The whole surface is tinted by what is in focus. Here the focused tile is
+     teal-violet, so the room takes that light. -->
+<div style="width: 1440px; height: 900px; background: {{ground}}; color: oklch(0.97 0.01 285); font-family: Manrope, sans-serif; overflow: hidden; position: relative;">
+
+  <div style="position: absolute; inset: 0; background-image: {{washA}}, {{washB}};"></div>
+
+  <div style="position: relative; display: flex; flex-direction: column; height: 900px;">
+
+    <!-- top bar, floating glass -->
+    <div style="display: flex; align-items: center; gap: 30px; margin: 18px 40px 0 40px; padding: 14px 22px; border-radius: 18px; background: {{glass}}; border: 1px solid oklch(0.62 0.06 290 / 0.28); backdrop-filter: blur(24px); box-shadow: 0 10px 34px oklch(0.10 0.04 290 / 0.45);">
+      <div style="font-family: Sora, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em;">Reader</div>
+      <div style="display: flex; gap: 8px; font-size: 13px; font-weight: 500;">
+        <span style="background: oklch(0.75 0.14 300 / 0.22); border: 1px solid oklch(0.78 0.14 300 / 0.5); border-radius: 999px; padding: 6px 15px;">Browse</span>
+        <span style="color: oklch(0.80 0.03 290); padding: 6px 15px;">Sources</span>
+        <span style="color: oklch(0.80 0.03 290); padding: 6px 15px;">Settings</span>
+      </div>
+      <div style="flex-grow: 1;"></div>
+      <div style="display: flex; align-items: center; gap: 10px; background: oklch(0.20 0.04 290 / 0.55); border: 1px solid oklch(0.60 0.05 290 / 0.3); border-radius: 999px; padding: 9px 16px; width: 290px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="oklch(0.78 0.05 290)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <span style="font-size: 13px; color: oklch(0.72 0.04 290);">Search every source</span>
+      </div>
+    </div>
+
+    <div style="padding: 22px 40px 0 40px; display: flex; flex-direction: column; gap: 20px;">
+
+      <!-- hero on a tinted glass slab -->
+      <div style="display: flex; gap: 30px; height: 282px; padding: 22px; border-radius: 24px; background: {{glass}}; border: 1px solid oklch(0.62 0.06 290 / 0.22); backdrop-filter: blur(18px); box-shadow: 0 22px 60px oklch(0.09 0.04 290 / 0.55);">
+        <div style="width: 172px; height: 238px; flex-shrink: 0; border-radius: 14px; background: linear-gradient(155deg, oklch(0.60 0.19 300), oklch(0.42 0.16 250) 55%, oklch(0.26 0.09 230)); box-shadow: 0 18px 44px oklch(0.55 0.17 295 / 0.45); position: relative; overflow: hidden;">
+          <div style="position: absolute; inset: 0; background: radial-gradient(circle at 30% 78%, oklch(0.90 0.16 200 / 0.7), transparent 48%);"></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; max-width: 600px;">
+          <div style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: oklch(0.86 0.11 300); font-weight: 700;">Featured</div>
+          <div style="font-family: Sora, sans-serif; font-size: 44px; font-weight: 700; line-height: 1.06; letter-spacing: -0.025em;">The Silent Harbor</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 12px; background: oklch(0.42 0.07 290 / 0.6); border-radius: 999px; padding: 5px 12px; color: oklch(0.92 0.02 290);">Ongoing</span>
+            <span style="font-size: 12px; background: oklch(0.42 0.07 290 / 0.6); border-radius: 999px; padding: 5px 12px; color: oklch(0.92 0.02 290);">Drama</span>
+            <span style="font-size: 12px; background: oklch(0.42 0.07 290 / 0.6); border-radius: 999px; padding: 5px 12px; color: oklch(0.92 0.02 290);">214 chapters</span>
+          </div>
+          <div style="font-size: 15px; line-height: 1.6; color: oklch(0.88 0.02 290); text-wrap: pretty;">A lighthouse keeper's daughter inherits a ledger of every ship that never came back, and finds her own name written in it three years before she was born.</div>
+          <div style="display: flex; gap: 12px; margin-top: 6px;">
+            <div style="background: {{accent}}; color: oklch(0.16 0.04 290); font-size: 14px; font-weight: 700; padding: 13px 26px; border-radius: 999px; box-shadow: 0 10px 26px oklch(0.72 0.16 285 / 0.4);">Continue chapter 47</div>
+            <div style="border: 1px solid oklch(0.68 0.05 290 / 0.45); color: oklch(0.95 0.02 290); font-size: 14px; font-weight: 600; padding: 13px 24px; border-radius: 999px;">Details</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- shelf one -->
+      <div style="display: flex; flex-direction: column; gap: 11px;">
+        <div style="font-family: Sora, sans-serif; font-size: 15px; font-weight: 600; color: oklch(0.95 0.02 290);">Continue reading</div>
+        <div style="display: flex; gap: 16px;">
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.52 0.13 200), oklch(0.26 0.07 240)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Crimson Lantern</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.56 0.15 45), oklch(0.28 0.08 25)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Drifting Ash</div></div>
+          <!-- focused tile: it is what is tinting the room -->
+          <div style="width: 116px; flex-shrink: 0; position: relative;">
+            <div style="position: absolute; inset: -10px -10px 16px -10px; border-radius: 18px; background: oklch(0.80 0.15 195 / 0.18); border: 2px solid oklch(0.86 0.15 195);"></div>
+            <div style="position: relative; width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.62 0.14 175), oklch(0.30 0.08 195)); transform: translateY(-6px) scale(1.04); box-shadow: 0 20px 46px oklch(0.70 0.14 190 / 0.5);"></div>
+            <div style="position: relative; font-size: 12px; margin-top: 2px; color: oklch(0.99 0.01 290); font-weight: 700;">Hollow Tide</div>
+          </div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.48 0.12 310), oklch(0.25 0.07 290)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Northern Bell</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.54 0.14 90), oklch(0.27 0.07 65)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Quiet Ember</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.46 0.11 245), oklch(0.24 0.06 265)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Ancient Blade</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.58 0.13 350), oklch(0.28 0.07 335)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Lotus Garden</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.50 0.10 135), oklch(0.25 0.06 150)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Wolf &amp; Vessel</div></div>
+          <div style="width: 116px; flex-shrink: 0; opacity: 0.45;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.44 0.09 25), oklch(0.23 0.05 35));"></div></div>
+        </div>
+      </div>
+
+      <!-- shelf two -->
+      <div style="display: flex; flex-direction: column; gap: 11px;">
+        <div style="font-family: Sora, sans-serif; font-size: 15px; font-weight: 600; color: oklch(0.95 0.02 290);">Popular this week</div>
+        <div style="display: flex; gap: 16px;">
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.60 0.16 70), oklch(0.29 0.08 45)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Echo of Tides</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.42 0.12 270), oklch(0.22 0.06 280)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Silent Ronin</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.57 0.15 20), oklch(0.28 0.08 10)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Crimson Vessel</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.51 0.10 190), oklch(0.26 0.05 205)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Harbor Lights</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.55 0.13 325), oklch(0.27 0.07 315)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Ember &amp; Ash</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.49 0.12 110), oklch(0.25 0.06 120)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Drifting North</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.53 0.11 230), oklch(0.26 0.06 240)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Quiet Blade</div></div>
+          <div style="width: 116px; flex-shrink: 0;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.47 0.09 55), oklch(0.24 0.05 60)); box-shadow: 0 8px 22px oklch(0.10 0.04 290 / 0.5);"></div><div style="font-size: 12px; margin-top: 8px; color: oklch(0.88 0.02 290);">Bell of Ash</div></div>
+          <div style="width: 116px; flex-shrink: 0; opacity: 0.45;"><div style="width: 116px; height: 168px; border-radius: 12px; background: linear-gradient(160deg, oklch(0.52 0.12 285), oklch(0.26 0.06 295));"></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</x-dc>
+<script data-dc-script data-props='{"tint":{"editor":"color","default":"#8b6cf0","options":["#8b6cf0","#2fb6a8","#e0693f","#5b8def"],"section":"Direction"},"ambient":{"editor":"range","default":100,"min":0,"max":100,"step":10,"unit":"%","section":"Direction"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tint = this.props.tint ?? '#8b6cf0';
+    // Ambient at 0 collapses the direction to a neutral ground: the same
+    // screen, no tint, no wash. That is FR-003b made visible — the treatment
+    // is a value, not a structure.
+    const amount = (this.props.ambient ?? 100) / 100;
+    const mix = (pct) => `color-mix(in oklab, ${tint} ${Math.round(pct * amount)}%, oklch(0.17 0 0))`;
+    return {
+      ground: mix(26),
+      washA: `radial-gradient(120% 90% at 22% 6%, color-mix(in oklab, ${tint} ${Math.round(70 * amount)}%, transparent), transparent 58%)`,
+      washB: `radial-gradient(90% 70% at 88% 82%, color-mix(in oklab, ${tint} ${Math.round(48 * amount)}%, transparent), transparent 60%)`,
+      glass: mix(34),
+      accent: tint,
+    };
+  }
+}
+</script>
+</body>
+</html>

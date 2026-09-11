@@ -70,3 +70,6 @@ spike/**/build-*/
 
 # Native probe libraries produced by the T007 spike build, not source.
 android/app/src/main/jniLibs/
+
+# Seeded design canvases are build output of design/directions/*.dc.html
+design/**/*-directions.html

@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -41,6 +41,12 @@
 
 ## Notes
 
+- Iteration 3: FR-003a resolved — the direction is ambient theming, chosen by
+  comparing three drafted directions rather than by prose. The owner attached a
+  condition, that the direction stay changeable, which became FR-003b, FR-003c
+  and SC-003a rather than a note: treatments are independently addressable, an
+  all-neutral configuration must still yield a coherent screen, and golden
+  images verify both configurations. All checklist items now pass.
 - Iteration 2: FR-007a resolved — touch and desktop are built here, the
   living-room profile is designed for and deferred, which required rescoping
   User Story 3, FR-017, FR-019, SC-001 and SC-010. One marker remains,

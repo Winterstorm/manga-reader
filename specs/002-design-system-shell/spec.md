@@ -10,7 +10,7 @@
 ### Session 2026-09-11
 
 - Q: Which input profiles does this feature build, and which does it only design for? → A: Touch and desktop pointer/keyboard are built here. The living-room gamepad profile is designed for — focus model, directional navigation, density tokens — and built in a later feature, so that it is a layer rather than a rebuild.
-- Q: What visual direction should the palette and typography take? → A: **Open.** To be decided by comparing three drafted directions side by side rather than in prose. Recorded here so the decision is visibly pending rather than quietly assumed.
+- Q: What visual direction should the palette and typography take? → A: Ambient theming — the interface takes its light from whatever is in focus, with layered surfaces and depth. Chosen from three drafted directions compared side by side. With the condition that the direction must remain changeable later, which makes it a requirement rather than a preference (FR-003a, FR-003b).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -208,9 +208,11 @@ what it looks like.
 - **FR-001**: There MUST be exactly one design system, and every screen MUST consume it. Colour, typography, spacing, elevation, corner radius, motion curve and motion duration MUST each be expressed as named tokens.
 - **FR-002**: UI code MUST NOT contain literal colour, size, duration or curve values. This MUST be enforced by an automated check, not by review.
 - **FR-003**: The system MUST define light and dark themes, MUST follow the platform's setting by default, and MUST allow the user to override it.
-- **FR-003a**: [NEEDS CLARIFICATION: what visual direction should the palette and typography take? The product's stated goal is to be far better looking than the reader it replaces, and that is a matter of taste that cannot be inferred from requirements.]
+- **FR-003a**: The visual direction is ambient theming: surfaces take their tint from the dominant colour of what is in focus, over layered translucent panels with depth. This direction MUST be expressible as token values plus named treatments, and MUST NOT be expressed in the structure of any screen — so that changing direction later is a data change and not a rewrite.
+- **FR-003b**: Each treatment that carries the direction — ambient tinting, surface translucency and blur, texture overlay, corner radius scale, shadow model, motion amplitude — MUST be an independently addressable parameter with a neutral value. Turning every treatment to neutral MUST yield a coherent, legible screen rather than a broken one, because that is what makes the direction reversible rather than merely configurable.
+- **FR-003c**: Ambient tinting MUST be derived from the focused or featured content and MUST pass the same contrast verification as any other palette (FR-004). A source image that cannot yield a compliant tint MUST fall back to the neutral palette rather than reduce legibility — the direction yields to the principle, never the other way round.
 - **FR-004**: Every token pairing that can place text or an icon on a surface MUST meet WCAG AA contrast, and this MUST be verified automatically rather than inspected.
-- **FR-005**: A detail view's palette MAY be derived from its cover's dominant colour, and when it is, the derived palette MUST pass the same contrast verification. A cover that cannot yield a compliant palette MUST fall back to the default one rather than degrade legibility.
+- **FR-005**: Ambient derivation applies wherever content is featured or focused, not only in a detail view: the browse hero and the focused tile tint their surroundings by the same rule and the same verification as FR-003c.
 
 **Composition and density**
 
@@ -269,7 +271,8 @@ what it looks like.
 
 - **SC-001**: Every flow in the app can be completed with touch alone and with a keyboard alone — 100% of flows, verified by walking each one twice. Separately, zero screens read a pointer position to decide focus, verified by an automated check, which is what keeps the third profile a later addition rather than a later rewrite.
 - **SC-002**: Zero literal colour, size, duration or curve values exist in UI code, enforced by a check that fails the build.
-- **SC-003**: Every text-on-surface pairing in both themes meets WCAG AA, including every ambient palette derived from a cover — zero failures, verified automatically rather than by eye.
+- **SC-003**: Every text-on-surface pairing in both themes meets WCAG AA, including every ambient palette derived from a cover — zero failures, verified automatically rather than by eye, over a corpus of covers chosen to include the awkward cases: near-white, near-black, and highly saturated.
+- **SC-003a**: The same screens render coherently under at least two complete direction configurations — the chosen one and an all-neutral one — verified by golden images of every screen under both. This is what "changeable later" means in practice, and it is checked rather than promised.
 - **SC-004**: Scrolling a shelf and a several-thousand-entry chapter list holds the device's frame budget for p99 of frames on the target low-end device.
 - **SC-005**: Every animation in the app is traceable to a communicative role; an inventory of animations and their roles exists, and an animation without one does not ship.
 - **SC-006**: With reduced motion enabled, 100% of flows remain completable and no element becomes invisible or unreachable.
@@ -281,6 +284,8 @@ what it looks like.
 
 ## Assumptions
 
+- The direction was chosen from three drafted alternatives rather than from a description, and the two rejected ones are kept as a record rather than deleted, so a later change of direction starts from something seen rather than from scratch.
+- Ambient theming being the most structurally invasive of the three directions is the reason it is safe to pick: an abstraction that carries it carries the simpler ones by turning treatments off. Choosing a simpler direction first and adding ambient later would have been the rebuild.
 - The app is dark by default, following the platform setting where one is expressed. Manga is read as images on a surface, and a bright interface around a dark page is a worse frame for it.
 - Content comes from feature 001 through its existing contract; this feature adds no data source, no network call and no persistence of its own beyond the settings the five controls write.
 - The reader itself — the page-turning surface — is deliberately not here. It is the screen where Principle IV is decided, and mixing it with the founding of a design system would make two demanding things into one impossible one.

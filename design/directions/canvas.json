@@ -1,0 +1,24 @@
+{
+  "pages": [
+    { "id": "page-1", "name": "Direction" },
+    { "id": "page-2", "name": "Considered" }
+  ],
+  "artboards": [
+    { "file": "Main.dc.html",       "title": "Ambient · browse", "page": "page-1", "x": 0,    "y": 0, "w": 1440, "h": 900 },
+    { "file": "DirectionA.dc.html", "title": "A · Dark editorial",   "page": "page-2", "x": 0,    "y": 0, "w": 1440, "h": 900 },
+    { "file": "DirectionC.dc.html", "title": "C · Warm and tactile", "page": "page-2", "x": 1560, "y": 0, "w": 1440, "h": 900 }
+  ],
+  "annotations": [
+    { "id": "chosen", "x": 0, "y": -250, "w": 620, "page": "page-1",
+      "text": "Chosen direction: ambient theming.\n\nThe two chips above the frame are the point, not a demo. Tint drives every ambient surface from one value; Ambient at 0% collapses the whole direction to a neutral ground — same screen, no tint, no wash.\n\nThat is the reversibility requirement made visible: the direction is a set of values, never a structure. If it is ever changed, this is the seam it changes at." },
+    { "id": "contrast-gate", "x": 700, "y": -250, "w": 480, "page": "page-1",
+      "text": "The cost of this direction, stated plainly.\n\nTinting from artwork means contrast has to be verified against every cover, not trusted — near-white, near-black and heavily saturated ones especially. A cover that cannot produce a legible tint falls back to neutral. The direction yields to the principle, never the other way round." },
+    { "id": "record", "x": 0, "y": -210, "w": 620, "page": "page-2",
+      "text": "Not chosen, kept as a record.\n\nIf the direction is ever revisited, it starts from something seen rather than from scratch. Both remain reachable from the same token set by turning treatments off — A is roughly ambient at 0% with a serif display; C adds texture and a physical shadow model." },
+    { "id": "note-a", "x": 0, "y": 960, "w": 420, "page": "page-2",
+      "text": "A · Dark editorial\n\nWhy: the covers are the only colour on screen, so the artwork carries the page. Sharpest text of the three.\n\nTradeoff: sober to the point of austere. If the accent is wrong it reads as a developer tool." },
+    { "id": "note-c", "x": 1560, "y": 960, "w": 420, "page": "page-2",
+      "text": "C · Warm and tactile\n\nWhy: paper grain, a serif with character, buttons with a physical edge. Reads as an object rather than a database.\n\nTradeoff: the most opinionated, and the texture competes with the artwork it frames. Ages faster than the other two." }
+  ],
+  "launch": { "view": "canvas", "page": "page-1" }
+}
