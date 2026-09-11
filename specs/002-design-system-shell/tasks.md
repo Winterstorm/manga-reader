@@ -45,10 +45,10 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 
 **Purpose**: Bring in the two dependencies and put up the fences before any code leans on them.
 
-- [ ] T001 Add `go_router` ^18.0.1 and `flutter_riverpod` ^3.4.3 to `pubspec.yaml`, pinned to the versions verified in research R8 and R9
-- [ ] T002 [P] Create the directory skeleton of `lib/design/{tokens,theme,ambient,motion}`, `lib/ui/{shell,browse,detail,settings,states,image}`, and `test/{widget,golden}` per `plan.md`
-- [ ] T003 [TEST] Extend `test/unit/architecture_test.dart` with the new fences: `lib/domain` and `lib/data` MUST NOT import `flutter_riverpod`, `go_router`, or any Flutter widget library; `lib/design` MUST NOT import anything from `lib/domain`, `lib/data`, `lib/engine` or `lib/ui`. Verify each fence against a deliberate violation before trusting it, as the existing rules were
-- [ ] T004 [P] Add the golden-test font loader in `test/golden/load_fonts.dart` so goldens rasterise real type rather than the fallback, and document in `quickstart.md` that goldens are generated on Linux only (research R10)
+- [X] T001 Add `go_router` ^17.5.0 and `flutter_riverpod` ^3.3.2 to `pubspec.yaml` — the newest this SDK accepts, since the current releases of both require Dart 3.12 and this project is on 3.11.5 (research R8)
+- [X] T002 [P] Create the directory skeleton of `lib/design/{tokens,theme,ambient,motion}`, `lib/ui/{shell,browse,detail,settings,states,image}`, and `test/{widget,golden}` per `plan.md`
+- [X] T003 [TEST] Extend `test/unit/architecture_test.dart` with the new fences: `lib/domain` and `lib/data` MUST NOT import `flutter_riverpod`, `go_router`, or any Flutter widget library; `lib/design` MUST NOT import anything from `lib/domain`, `lib/data`, `lib/engine` or `lib/ui`. Verify each fence against a deliberate violation before trusting it, as the existing rules were
+- [X] T004 [P] Add the golden-test font loader in `test/golden/load_fonts.dart` so goldens rasterise real type rather than the fallback, and document in `quickstart.md` that goldens are generated on Linux only (research R10)
 
 ---
 

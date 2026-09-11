@@ -102,6 +102,56 @@ void main() {
       );
     });
   });
+
+  group('framework containment', () {
+    test('the domain and the data layer stay free of Riverpod and widgets',
+        () {
+      // A framework-free domain is worth exactly as much as the check that
+      // keeps it that way. It is lost the first time a provider appears in
+      // it, and by then every call site depends on the provider's lifecycle.
+      final RegExp forbidden = RegExp(
+        r'package:flutter_riverpod/|package:riverpod/|package:go_router/'
+        r'|package:flutter/material\.dart|package:flutter/cupertino\.dart',
+      );
+      final List<String> offenders = <String>[];
+      for (final String layer in <String>['lib/domain', 'lib/data']) {
+        for (final File file in _dartFiles(Directory(layer))) {
+          final String content = _withoutComments(file.readAsStringSync());
+          for (final RegExpMatch m in forbidden.allMatches(content)) {
+            offenders.add('${file.path}: ${m.group(0)}');
+          }
+        }
+      }
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'Routing and state management belong to lib/ui and lib/app. '
+            'The domain must stay testable with no framework present.',
+      );
+    });
+
+    test('the design system depends on nothing else in the project', () {
+      // This is what makes the reversibility test possible at all: the token
+      // system can be instantiated with any treatment configuration and
+      // rendered without a screen, a source or a database.
+      final RegExp inward = RegExp(
+        r'package:manga_reader/(domain|data|engine|ui)/',
+      );
+      final List<String> offenders = <String>[];
+      for (final File file in _dartFiles(Directory('lib/design'))) {
+        final String content = _withoutComments(file.readAsStringSync());
+        for (final RegExpMatch m in inward.allMatches(content)) {
+          offenders.add('${file.path}: ${m.group(0)}');
+        }
+      }
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'lib/design may know about Flutter and nothing else. A token '
+            'that knows what a Title is has stopped being a token.',
+      );
+    });
+  });
 }
 
 /// Strips `//` line comments and `/* */` block comments. Crude, and it does

@@ -30,6 +30,8 @@ dependencies:
   clock: ^1.1.2
   quickjs_ffi:
     path: packages/quickjs_ffi
+  go_router: ^17.5.0
+  flutter_riverpod: ^3.3.2
 
 dev_dependencies:
   flutter_test:

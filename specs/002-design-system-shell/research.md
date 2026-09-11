@@ -114,12 +114,21 @@ with headers (still its own client and still outside the lanes).
 
 ## R8. Routing
 
-**Decision**: `go_router` 18.
+**Decision**: `go_router` 17.5, the newest this SDK can take.
 
-**Rationale**: published by flutter.dev, updated eight days ago, and
+**Rationale**: published by flutter.dev, actively released, and
 feature-complete rather than abandoned — a distinction worth making after
 this project's recent experience with archived dependencies. Deep links
 matter later for opening a title from a notification or a shared link.
+
+**Correction, recorded rather than quietly fixed**: the first draft of this
+research named 18.0.1, because health was checked on pub.dev and SDK
+compatibility was not. Version 18 requires Dart 3.12 and this project is on
+3.11.5, so pub resolves 17.5.0. The lesson is the narrow one: a package being
+current says nothing about whether this toolchain can take it. Moving to
+Flutter's next stable would unlock 18, and that is a decision on its own
+rather than a side effect of starting a user-interface feature — feature 001's
+200 tests are the thing it would put at risk.
 
 **Risk accepted**: eighteen major versions with breaking changes. Routing is
 touched by every screen, so a migration is not free. Mitigated by keeping
@@ -128,7 +137,8 @@ never objects.
 
 ## R9. State management
 
-**Decision**: Riverpod 3 in the app layer only.
+**Decision**: Riverpod 3.3 in the app layer only — again the newest this SDK
+takes; 3.4 carries the same Dart 3.12 floor as go_router 18.
 
 **Rationale**: feature 001's domain returns futures of `SourceResult`, and
 screens need loading, data and failure states with cancellation when the user

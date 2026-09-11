@@ -20,7 +20,7 @@ route every cover around the rate limiter the constitution requires.
 ## Technical Context
 
 **Language/Version**: Dart 3.11.5 / Flutter 3.41.7 (stable)  
-**Primary Dependencies**: `go_router` 18 for routing; `flutter_riverpod` 3 in the app layer only; everything else from the SDK — `ThemeExtension` for tokens, `ColorScheme.fromImageProvider` for tint extraction, `Hero` for shared-element transitions, `FocusTraversalPolicy` and `Shortcuts`/`Actions` for directional focus, `MediaQuery.disableAnimationsOf` for reduced motion  
+**Primary Dependencies**: `go_router` 17.5 for routing and `flutter_riverpod` 3.3 in the app layer only — the newest versions Dart 3.11.5 accepts, since both projects' current releases require 3.12 (research R8); everything else from the SDK — `ThemeExtension` for tokens, `ColorScheme.fromImageProvider` for tint extraction, `Hero` for shared-element transitions, `FocusTraversalPolicy` and `Shortcuts`/`Actions` for directional focus, `MediaQuery.disableAnimationsOf` for reduced motion  
 **Storage**: none of its own. The five controls write through feature 001's existing stores  
 **Testing**: `flutter_test` for widget and golden tests, `integration_test` with `watchPerformance` for frame budgets on a device, source-scanning tests for the token and layering rules  
 **Target Platform**: Android and iOS touch profile, and desktop pointer/keyboard profile. The living-room profile is designed for and deliberately not built (FR-007a)  
