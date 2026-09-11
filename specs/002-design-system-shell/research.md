@@ -160,8 +160,10 @@ platform as the source of truth is the difference between a useful regression
 gate and a test everyone learns to ignore.
 
 **Consequence to state plainly**: CI does not exist yet, because the
-repository has no remote. Until it does, goldens can be generated and
-compared locally, and the cross-platform guarantee is unverified.
+repository has no remote. Until it does, goldens are generated and compared
+locally and the cross-platform guarantee is unverified — so the golden task
+is marked blocked in `tasks.md` rather than left looking executable, the same
+way feature 001's engine spike is.
 
 ## R11. Frame budget measurement
 

@@ -86,7 +86,15 @@ Routing, the app skeleton, the browse surface with its hero and shelves, the
 project image provider from R7, and every empty, loading and error state
 drawn from feature 001's catalogue. Still and static: no motion yet.
 
-Covers User Stories 1 and 4, FR-006, FR-022 to FR-025, SC-008.
+Covers User Stories 1 and 4, FR-006, FR-006a to FR-006e, FR-022 to FR-025,
+SC-008.
+
+The search surface belongs here and was missing from the first draft of this
+plan: the feature description named five surfaces and the requirements
+carried four. Search runs against one source at a time — feature 001's
+contract is per-source, and searching every enabled source at once needs
+result grouping, per-source failure and progressive arrival, which is a
+different feature rather than a larger version of this one.
 
 ### Phase 3 — Motion
 
@@ -129,6 +137,27 @@ size, the contrast corpus including the awkward covers, and the frame-budget
 runs on a physical device.
 
 Covers SC-003, SC-004, SC-006, SC-007, SC-011.
+
+### Phase numbering
+
+`tasks.md` numbers its phases differently because it adds a Setup phase and a
+Polish phase with no design-level counterpart. The mapping is below. This
+table exists because feature 001 shipped without it, the analysis pass caught
+it, and writing it there did not stop me repeating the omission here — so it
+belongs in what a plan contains rather than in what someone remembers.
+
+| plan.md | tasks.md |
+|---|---|
+| — | Phase 1 Setup |
+| Phase 0 Tokens | Phase 2 Foundational, T005–T015 |
+| Phase 1 Ambient | Phase 2 Foundational, T016–T019 |
+| Phase 2 Shell and browse | Phase 2 Foundational T020–T025, then Phase 3 US1 |
+| Phase 3 Motion | Phase 4 US2 |
+| Phase 4 Detail | Phase 3 US1, T034 and T035 |
+| Phase 5 Desktop and focus | Phase 5 US3 |
+| Phase 6 The five controls | Phase 7 US5 |
+| Phase 7 Measurement | Phase 8 Polish |
+| — | Phase 6 US4, which this plan folds into its Phase 2 |
 
 ## Project Structure
 

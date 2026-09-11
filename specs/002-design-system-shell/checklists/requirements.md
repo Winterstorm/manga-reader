@@ -41,6 +41,20 @@
 
 ## Notes
 
+- Iteration 4: `/speckit-analyze` pass. Ten findings, one critical: the
+  search surface, named in the feature description and walked by two user
+  stories' independent tests, had never become a requirement — it fell out
+  between the Input line and the FR list, and two tasks already assumed it
+  existed. Now FR-006a to FR-006e with tests and implementation in User
+  Story 1, scoped to one source at a time because feature 001's contract is
+  per-source and searching every source at once is a different feature.
+  Also closed: the light/dark override had no control (FR-003d, T064a), the
+  first-run journey of SC-009 had no test (T073a), the 44-pixel floor of
+  FR-021 had no check (T050a), five edge cases had no owner (T058a, T058b),
+  and the golden task is now marked blocked rather than left looking
+  executable. The plan gained the phase mapping table it should have had —
+  the same omission this project already found and fixed once in feature
+  001, which is recorded in the plan itself rather than quietly corrected.
 - Iteration 3: FR-003a resolved — the direction is ambient theming, chosen by
   comparing three drafted directions rather than by prose. The owner attached a
   condition, that the direction stay changeable, which became FR-003b, FR-003c

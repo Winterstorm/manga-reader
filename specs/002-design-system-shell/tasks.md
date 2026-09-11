@@ -97,14 +97,19 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 - [ ] T028 [P] [US1] [TEST] Write detail view tests in `test/widget/detail_test.dart` asserting description, status, authors, tags and chapter count are present without scrolling at phone size, and that an empty description does not collapse the layout
 - [ ] T029 [P] [US1] [TEST] Write chapter list tests in `test/widget/chapter_list_test.dart` with three thousand entries, asserting the list builds lazily rather than materialising every row
 
+- [ ] T029a [P] [US1] [TEST] [EMPTY] Write search surface tests in `test/widget/search_test.dart`: results render in the same tile vocabulary as the shelves, a query matching nothing shows the catalogue's "nothing matched" message and not a failure, and only the active source's declared filters are offered (FR-006b, FR-006c, FR-006d)
+- [ ] T029b [P] [US1] [TEST] Write search cancellation tests in `test/widget/search_cancel_test.dart` asserting that changing source or clearing the query cancels the in-flight search through feature 001's cancellation rather than racing it (FR-006e)
+
 ### Implementation for User Story 1
 
 - [ ] T030 [US1] Implement the cover tile in `lib/ui/browse/cover_tile.dart`, reserving its final size before the image arrives so nothing shifts when it does
 - [ ] T031 [US1] Implement the shelf in `lib/ui/browse/shelf.dart` as a horizontally scrolling row with a heading, the unit the browse surface is composed from (FR-006)
 - [ ] T032 [US1] Implement the hero in `lib/ui/browse/hero.dart` for the featured title, and make it the ambient source when nothing is focused (FR-005)
 - [ ] T033 [US1] Assemble the browse surface in `lib/ui/browse/browse_screen.dart` from hero and shelves, with the state renderers wired to feature 001's repository through Riverpod providers in `lib/ui/browse/providers.dart`
-- [ ] T034 [US1] Implement the title detail view in `lib/ui/detail/detail_screen.dart`, ambient-tinted from its own cover
-- [ ] T035 [US1] Implement the chapter list in `lib/ui/detail/chapter_list.dart`, lazily built, handling absent chapter numbers and unreadable dates as feature 001's contract already permits
+- [ ] T034 [US1] Implement the title detail view in `lib/ui/detail/detail_screen.dart` with its providers in `lib/ui/detail/providers.dart`, ambient-tinted from its own cover
+- [ ] T035 [US1] Implement the chapter list in `lib/ui/detail/chapter_list.dart`, fed by the same `lib/ui/detail/providers.dart`, lazily built, handling absent chapter numbers and unreadable dates as feature 001's contract already permits
+- [ ] T035a [US1] Implement the search surface in `lib/ui/search/search_screen.dart` with its source picker, reachable from browse without leaving it, reusing the cover tile rather than inventing a second result layout (FR-006a, FR-006b)
+- [ ] T035b [US1] Render the active source's declared filters in `lib/ui/search/filters.dart` from what feature 001 exposes, offering only those the source declares (FR-006c)
 - [ ] T036 [US1] [PERF] Add the browse-to-detail latency check in `test/performance/navigation_latency_test.dart` against the 300 ms budget, measured with data already in hand
 
 **Checkpoint**: the app can be opened, browsed and read from. This is the MVP, and it is still motionless.
@@ -152,6 +157,7 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 
 ### Implementation for User Story 3
 
+- [ ] T050a [P] [US3] [TEST] [A11Y] Write the touch target test in `test/widget/touch_targets_test.dart`, walking every interactive widget at the touch profile and failing any smaller than 44 logical pixels (FR-021)
 - [ ] T051 [US3] Implement `DensityProfile` resolution in `lib/ui/shell/density.dart` from window size and primary pointer, never from the operating system alone — a tablet with a keyboard is a pointer profile
 - [ ] T052 [US3] [A11Y] Implement directional focus traversal in `lib/ui/shell/focus.dart` with `Shortcuts` and `Actions` over `DirectionalFocusIntent`, so arrow keys today and a directional pad later produce the same intent (FR-019, research R12)
 - [ ] T053 [US3] [A11Y] Implement the focus indicator in `lib/design/tokens/` and apply it across interactive widgets, differing in shape as well as colour
@@ -178,6 +184,8 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 
 ### Implementation for User Story 4
 
+- [ ] T058a [P] [US4] [TEST] Write live-change tests in `test/widget/live_change_test.dart`: the system theme changing and reduced motion being switched on while an animation is mid-flight, both of which must settle rather than strand (spec Edge Cases)
+- [ ] T058b [P] [US4] [TEST] Write sparse-shelf tests in `test/widget/sparse_shelf_test.dart` for a shelf holding exactly one item and a shelf still loading when the user reaches it
 - [ ] T059 [US4] [EMPTY] Wire every catalogue situation into the browse, search, detail and chapter surfaces in `lib/ui/`, with no screen inventing wording of its own
 - [ ] T060 [US4] [EMPTY] Implement the all-sources-hidden state in `lib/ui/states/hidden_sources.dart`, naming the setting responsible, and the unavailable-source state in `lib/ui/states/unavailable_source.dart` for a package a restore could not obtain
 - [ ] T061 [US4] Implement in-place failure in `lib/ui/states/failure_region.dart` so an error replaces only the region that failed, never the screen
@@ -200,6 +208,7 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 ### Implementation for User Story 5
 
 - [ ] T064 [P] [US5] Implement the adult-content switch in `lib/ui/settings/content_settings.dart` over feature 001's `ContentVisibility`, asked once and never again (FR-026)
+- [ ] T064a [P] [US5] Implement the light/dark override control in `lib/ui/settings/appearance_settings.dart`, following the platform setting until the user chooses otherwise (FR-003, FR-003d). This is not one of feature 001's five: it is this feature's own setting, and it was found missing by the same analysis that found those five
 - [ ] T065 [P] [US5] Implement per-source enable and disable in `lib/ui/settings/sources_screen.dart` over the registry, including sources that arrived together in one package (FR-027)
 - [ ] T066 [P] [US5] Implement source-declared settings rendering in `lib/ui/settings/source_settings.dart` from the declarations feature 001 exposes, with the app knowing nothing of any extension's internals (FR-028)
 - [ ] T067 [P] [US5] Implement cache usage and clearing in `lib/ui/settings/cache_settings.dart` over `CacheAdmin`, per source and in total (FR-029)
@@ -211,11 +220,12 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T069 [TEST] Add golden images for every screen in both themes at default and largest text scale in `test/golden/`, generated on Linux as the single source of truth (SC-011, research R10)
+- [ ] T069 [TEST] Add golden images for every screen in both themes at default and largest text scale in `test/golden/`, generated on Linux as the single source of truth (SC-011, research R10). **Partially blocked**: there is no remote and therefore no CI, so goldens can be generated and compared locally but the cross-platform guarantee is unverified until one exists. Local goldens are still worth having; the Linux truth is what waits
 - [ ] T070 [TEST] Add the reversibility goldens in `test/golden/neutral/`: every screen under the chosen direction and under the all-neutral configuration, both coherent. This is the other half of SC-003a, and the reason "we can change the direction later" is a test rather than a promise
 - [ ] T071 [TEST] Extend the contrast corpus in `test/unit/ambient_test.dart` with real covers once a source is reachable, replacing the synthetic awkward cases rather than adding to them
 - [ ] T072 [PERF] Add the frame budget harness in `integration_test/frame_budget_test.dart` using `watchPerformance` over scripted scroll and navigation, and run it on a physical low-end Android device (SC-004, research R11)
 - [ ] T073 [PERF] Add the cold-start measurement to `integration_test/frame_budget_test.dart` against the 1000 ms first-shelf budget (SC-007)
+- [ ] T073a [TEST] Write the first-run journey test in `integration_test/first_run_journey_test.dart`: from a fresh install to a title's chapter list in under 60 seconds, without opening a settings screen and without the words "extension" or "repository" appearing on any screen traversed (SC-009)
 - [ ] T074 [P] Document the token system and how to add a screen in `docs/design-system.md`, from `contracts/design-tokens.md` and `quickstart.md`
 - [ ] T075 Run the `quickstart.md` walkthrough end to end on a clean checkout and correct whatever it gets wrong, as feature 001's equivalent task did
 - [ ] T076 Review the inventory `test/unit/motion_inventory_test.dart` produces and remove from `lib/ui/` any animation whose role is defensible only on paper — the judgement FR-010 asks a person to make, which no test can
@@ -252,7 +262,7 @@ touch.
 
 ### Parallel Opportunities
 
-- Setup: T002 and T004 in parallel
+- Setup: T002 and T004 in parallel; User Story 1 tests T026–T029b in parallel; User Story 4 tests T056–T058b in parallel
 - Foundational: T007 to T011 in parallel — the token families touch different files
 - User Story 1: T026 to T029 in parallel
 - User Story 2: T037 to T040 in parallel
@@ -305,6 +315,8 @@ applied to a layout nobody likes yet is work done twice.
 
 ## Notes
 
+- "Surface" is the canonical term for a screen or a region of one; "screen" appears where it reads better and means the same thing
+- Task IDs added after the analysis pass carry a letter suffix (T029a, T035a, T050a, T058a, T064a, T073a) so existing references stay valid
 - `[P]` tasks touch different files and depend on nothing incomplete
 - Every test task must fail for the right reason before its implementation starts
 - T070 is the task that makes the owner's condition real: the direction stays

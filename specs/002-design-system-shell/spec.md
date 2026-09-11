@@ -27,8 +27,8 @@ person to prefer this app over the one they already use. That reason is built he
 or nowhere.
 
 **Independent Test**: with the app pointed at recorded content, complete browse →
-scan a shelf → open a title → read its chapter list, on one platform, and judge it
-against the motion and legibility requirements below.
+scan a shelf → search → open a title → read its chapter list, on one platform, and
+judge it against the motion and legibility requirements below.
 
 **Acceptance Scenarios**:
 
@@ -37,6 +37,7 @@ against the motion and legibility requirements below.
 3. **Given** a cover, **When** the user opens it, **Then** the transition carries that cover into the detail view, so the person can see where they came from without being told.
 4. **Given** a title's detail view, **When** it is displayed, **Then** its description, status, authors, tags and chapter count are legible at a glance without scrolling on a phone.
 5. **Given** a chapter list of several thousand entries, **When** the user scrolls it, **Then** it scrolls as smoothly as a list of ten.
+6. **Given** the browse surface, **When** the user searches for a title, **Then** results appear in the same tile vocabulary as the shelves, and a query matching nothing says so rather than looking broken.
 
 ---
 
@@ -158,6 +159,9 @@ the three input methods.
 - A cover's dominant colour is nearly the same as the text that must sit on it.
 - The user holds a direction on the gamepad, moving focus faster than content loads.
 - Every source is disabled, or every source is hidden by the content setting.
+- The system theme changes, or reduced motion is switched on, while an animation is mid-flight.
+- A shelf holds exactly one item, or is still loading when the user reaches it.
+- A search is still running when the user changes the source or clears the query.
 
 ## Empty States, Errors and Fallbacks *(mandatory — Principle III)*
 
@@ -211,8 +215,17 @@ what it looks like.
 - **FR-003a**: The visual direction is ambient theming: surfaces take their tint from the dominant colour of what is in focus, over layered translucent panels with depth. This direction MUST be expressible as token values plus named treatments, and MUST NOT be expressed in the structure of any screen — so that changing direction later is a data change and not a rewrite.
 - **FR-003b**: Each treatment that carries the direction — ambient tinting, surface translucency and blur, texture overlay, corner radius scale, shadow model, motion amplitude — MUST be an independently addressable parameter with a neutral value. Turning every treatment to neutral MUST yield a coherent, legible screen rather than a broken one, because that is what makes the direction reversible rather than merely configurable.
 - **FR-003c**: Ambient tinting MUST be derived from the focused or featured content and MUST pass the same contrast verification as any other palette (FR-004). A source image that cannot yield a compliant tint MUST fall back to the neutral palette rather than reduce legibility — the direction yields to the principle, never the other way round.
+- **FR-003d**: The light/dark override FR-003 requires MUST have a reachable control in this feature. A setting that exists in the theme but nowhere in the interface is the same defect feature 001's analysis found five times, and repeating it knowingly would be worse than finding it late.
 - **FR-004**: Every token pairing that can place text or an icon on a surface MUST meet WCAG AA contrast, and this MUST be verified automatically rather than inspected.
 - **FR-005**: Ambient derivation applies wherever content is featured or focused, not only in a detail view: the browse hero and the focused tile tint their surroundings by the same rule and the same verification as FR-003c.
+
+**Search**
+
+- **FR-006a**: A search affordance MUST be reachable from the browse surface without navigating away from it, and MUST show which source it will search.
+- **FR-006b**: Results MUST be presented in the same tile vocabulary as browse, so a person recognises them as the same kind of thing rather than learning a second layout.
+- **FR-006c**: The filters a source declares (feature 001, FR-003) MUST be offered, and only those. A filter the active source does not support MUST NOT appear.
+- **FR-006d**: A query returning nothing MUST be distinguished from a query that failed, by what the screen says and by what it offers — the two are different situations in feature 001's catalogue and must not collapse into one.
+- **FR-006e**: Changing the source or a filter while a search is in flight MUST cancel the in-flight search rather than race it, using the cancellation feature 001's contract already provides.
 
 **Composition and density**
 
@@ -235,10 +248,10 @@ what it looks like.
 **Input parity and accessibility**
 
 - **FR-017**: Every flow MUST be completable with touch alone and with a keyboard alone. Gamepad completability is not required of this feature, but nothing here may make it unreachable later.
-- **FR-018**: The focused element MUST be unmistakable at every viewing distance, and focus MUST NOT be conveyed by colour alone.
+- **FR-018**: The focused element MUST be unmistakable at every viewing distance, and focus MUST NOT be conveyed by colour alone. This overlaps FR-014 on purpose: one states that focus matches hover, the other that neither may rely on colour, and both are worth restating because they are the first things to erode when a screen looks crowded.
 - **FR-019**: Focus MUST be driven by a direction rather than by a pointer position, so that arrow keys today and a directional pad later are the same mechanism with different adapters. Focus MUST NOT be trapped anywhere without an explicit way out.
 - **FR-020**: Every image and every control MUST expose a screen-reader label; an icon-only control without one MUST NOT ship.
-- **FR-021**: Touch targets MUST be at least 44 logical pixels on mobile.
+- **FR-021**: Touch targets MUST be at least 44 logical pixels on mobile, verified automatically across every interactive widget rather than measured by hand.
 
 **States**
 
@@ -278,7 +291,7 @@ what it looks like.
 - **SC-006**: With reduced motion enabled, 100% of flows remain completable and no element becomes invisible or unreachable.
 - **SC-007**: From launch to the first shelf being visible, p95 under 1000 ms with content already cached.
 - **SC-008**: Every situation in feature 001's message catalogue is reachable in the running app and shows its message and at least one of its actions — 100% coverage, with a test per situation.
-- **SC-009**: A first-time user reaches a title's chapter list within 60 seconds of first launch without opening a settings screen, and without encountering the words "extension" or "repository".
+- **SC-009**: A first-time user reaches a title's chapter list within 60 seconds of first launch without opening a settings screen, and without encountering the words "extension" or "repository" — verified by a scripted first-run journey, not by opinion.
 - **SC-010**: All five controls from feature 001 are reachable from a fresh install using touch alone and using a keyboard alone.
 - **SC-011**: Every screen renders correctly at the platform's largest system font size, with no clipping, overlap or loss of function — verified by a golden image per screen per theme at that size.
 
@@ -288,6 +301,8 @@ what it looks like.
 - Ambient theming being the most structurally invasive of the three directions is the reason it is safe to pick: an abstraction that carries it carries the simpler ones by turning treatments off. Choosing a simpler direction first and adding ambient later would have been the rebuild.
 - The app is dark by default, following the platform setting where one is expressed. Manga is read as images on a surface, and a bright interface around a dark page is a worse frame for it.
 - Content comes from feature 001 through its existing contract; this feature adds no data source, no network call and no persistence of its own beyond the settings the five controls write.
+- Search runs against one source at a time, with a visible source picker. Searching every enabled source at once is a genuinely different feature — it needs result grouping, per-source failure, and results that arrive progressively — and feature 001's contract is per-source by design. The placeholder text in the drafted mockups reads "Search every source", which overstates what this feature delivers and will be corrected when the surface is built.
+- "Surface" and "screen" mean the same thing throughout these documents; "surface" is the canonical term because some of them are regions rather than whole screens.
 - The reader itself — the page-turning surface — is deliberately not here. It is the screen where Principle IV is decided, and mixing it with the founding of a design system would make two demanding things into one impossible one.
 - The library is not here either. Browse is the home surface for now, and a library surface will be added when saved titles exist to put in it.
 - Golden-image tests are the mechanism for judging that a screen looks right, accepting that they detect change rather than beauty; beauty is judged by a person, and the tests exist so that a person's judgement is not silently undone later.
