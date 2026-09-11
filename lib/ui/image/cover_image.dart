@@ -40,6 +40,9 @@ class HostImage extends ImageProvider<HostImage> {
   /// Decode at the size it will be displayed, never at native resolution.
   /// A shelf of covers decoded full-size is how an image cache eats a
   /// memory budget without anything looking wrong.
+  ///
+  /// Null means native size. It must never be zero or negative: see the
+  /// guard in [_load] and the note on [operator ==].
   final int? decodeWidth;
 
   @override
@@ -65,14 +68,15 @@ class HostImage extends ImageProvider<HostImage> {
       kind: RequestKind.pageImage,
       headers: headers,
     );
+    final int? target = decodeWidth;
     return switch (outcome) {
       HttpBytes(:final Uint8List bytes) => decode(
           await ui.ImmutableBuffer.fromUint8List(bytes),
-          getTargetSize: decodeWidth == null
+          getTargetSize: target == null || target <= 0
               ? null
               : (int w, int h) => ui.TargetImageSize(
-                    width: decodeWidth,
-                    height: (h * decodeWidth! / w).round(),
+                    width: target,
+                    height: (h * target / w).round(),
                   ),
         ),
       // The failure is deliberately opaque here. What a reader sees is the
@@ -83,12 +87,23 @@ class HostImage extends ImageProvider<HostImage> {
     };
   }
 
+  /// [decodeWidth] is part of the identity, and leaving it out was a bug.
+  ///
+  /// This object is an image cache key. Two widgets asking for the same
+  /// cover at different sizes are asking for different decodes, and a key
+  /// that cannot tell them apart hands the second one whatever the first
+  /// one produced: a hero rendered from a shelf thumbnail, or — as
+  /// actually happened — every later request for a cover inheriting a
+  /// decode made during the frame where the viewport still measured zero.
   @override
   bool operator ==(Object other) =>
-      other is HostImage && other.url == url && other.source == source;
+      other is HostImage &&
+      other.url == url &&
+      other.source == source &&
+      other.decodeWidth == decodeWidth;
 
   @override
-  int get hashCode => Object.hash(url, source);
+  int get hashCode => Object.hash(url, source, decodeWidth);
 }
 
 /// A cover, which keeps its size whether or not its image ever arrives.
@@ -106,6 +121,8 @@ class CoverImage extends StatelessWidget {
     required this.width,
     required this.height,
     this.headers = const <String, String>{},
+    this.alignment = Alignment.center,
+    this.rounded = true,
     this.imageOverride,
     super.key,
   });
@@ -117,6 +134,14 @@ class CoverImage extends StatelessWidget {
   final double width;
   final double height;
   final Map<String, String> headers;
+
+  /// Which part of the art survives a crop. Covers put the face near the
+  /// top, so a wide hero crop that centres loses the subject.
+  final Alignment alignment;
+
+  /// Off when the image is full-bleed, where a rounded corner would show
+  /// the ground through it.
+  final bool rounded;
 
   /// A seam for tests, and only for tests.
   ///
@@ -131,8 +156,16 @@ class CoverImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Tokens t = context.tokens;
-    final BorderRadius radius = BorderRadius.circular(t.radius.soft);
+    final BorderRadius radius =
+        rounded ? BorderRadius.circular(t.radius.soft) : BorderRadius.zero;
     final String? address = url;
+
+    // A widget can legitimately be laid out at zero width for one frame —
+    // Android reports a zero viewport before its first surface — and a
+    // decode target computed from it is meaningless. Ask for the native
+    // size instead of baking that frame's measurement into the cache.
+    final int scaled = (width * MediaQuery.devicePixelRatioOf(context)).round();
+    final int? decodeWidth = scaled > 0 ? scaled : null;
 
     return SizedBox(
       width: width,
@@ -148,13 +181,12 @@ class CoverImage extends StatelessWidget {
                       source: source,
                       url: address,
                       headers: headers,
-                      decodeWidth:
-                          (width * MediaQuery.devicePixelRatioOf(context))
-                              .round(),
+                      decodeWidth: decodeWidth,
                     ),
                 width: width,
                 height: height,
                 fit: BoxFit.cover,
+                alignment: alignment,
                 // No cross-fade here: the tile already occupies its space,
                 // and arrival motion belongs to the motion system so that
                 // reduced motion can reach it (FR-012, FR-015).

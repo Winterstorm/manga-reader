@@ -19,6 +19,7 @@ import '../design/theme/app_theme.dart';
 import '../design/theme/treatments.dart';
 import '../design/tokens/density_tokens.dart';
 import '../domain/model/identifiers.dart';
+import '../domain/repository/source_repository.dart';
 import '../data/source/builtin/mangadex/mangadex_source.dart';
 import '../data/source/registry/source_registry.dart';
 
@@ -38,10 +39,15 @@ class AppComponents {
   /// be able to build the real graph without the real network. Left null
   /// it builds the production client, so nothing in the app has to know
   /// the seam is there.
+  /// [builtIn] replaces the embedded source. It exists for the same reason
+  /// [transport] does — the demo entry point needs the real graph without a
+  /// reachable host — and it changes nothing above this file, which is the
+  /// claim FR-033 makes.
   factory AppComponents.build({
     required QueryExecutor executor,
     Treatments treatments = Treatments.ambient,
     Dio? transport,
+    SourceRepository? builtIn,
   }) {
     final AppDatabase database = AppDatabase(executor);
     final ResponseCache cache = ResponseCache(database);
@@ -81,7 +87,8 @@ class AppComponents {
       treatments: treatments,
       cacheAdmin: CacheAdmin(database, cache),
       // Constructed, not fetched. The app is usable the moment this returns.
-      registry: SourceRegistry(builtIn: MangaDexSource(client: client)),
+      registry:
+          SourceRegistry(builtIn: builtIn ?? MangaDexSource(client: client)),
     );
   }
 

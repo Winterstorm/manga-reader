@@ -146,6 +146,70 @@ void main() {
     expect(find.text('Crimson Lantern'), findsOneWidget);
   });
 
+  group('the image cache key', () {
+    // Regression: found by running the app on an Android emulator, where
+    // the hero cover never arrived and the same cover stayed blank
+    // everywhere else it appeared.
+    //
+    // Android reports a zero-sized viewport for the first frame. The hero,
+    // sized from the window, was built once at zero width, so the decode
+    // target computed from it was zero. Two things then conspired: the
+    // decoder was handed a zero target, and the key ignored the decode
+    // width — so that first broken decode was what every later request for
+    // that cover received, for the life of the process.
+    HostImage keyed(int? decodeWidth) => HostImage(
+          client: client,
+          source: source,
+          url: 'https://covers.test/a.png',
+          decodeWidth: decodeWidth,
+        );
+
+    test('two sizes of one cover are two keys', () {
+      // Without this, whichever size loads first is the one everybody
+      // gets: a hero drawn from a shelf thumbnail, and no way back.
+      expect(keyed(116), isNot(equals(keyed(900))));
+      expect(keyed(116).hashCode, isNot(equals(keyed(900).hashCode)));
+    });
+
+    test('the same size is still one key, so the cache still works', () {
+      expect(keyed(116), equals(keyed(116)));
+      expect(keyed(116).hashCode, equals(keyed(116).hashCode));
+    });
+  });
+
+  testWidgets('a cover laid out at zero width asks for the native size',
+      (WidgetTester tester) async {
+    // Through runAsync, like the sizing test above: building a cover
+    // starts a real fetch on the page-image lane, and that lane is paced
+    // by a timer the fake clock never advances.
+    await tester.runAsync(() async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.build(brightness: Brightness.dark),
+        home: Center(
+          child: CoverImage(
+            client: client,
+            source: source,
+            url: 'https://covers.test/a.png',
+            title: 'Crimson Lantern',
+            width: 0,
+            height: 0,
+          ),
+        ),
+      ));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+    });
+    await tester.pump();
+
+    expect(
+      (tester.widget<Image>(find.byType(Image)).image as HostImage)
+          .decodeWidth,
+      isNull,
+      reason: 'A zero target is not a size. Decoding at native size for one '
+          'frame costs some memory; caching a zero-sized decode costs the '
+          'image permanently.',
+    );
+  });
+
   test('no widget in lib/ui reaches for Image.network', () {
     // The rule R7 exists to protect. A grep is enough, and a grep is what
     // will still be here in six months.
