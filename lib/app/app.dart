@@ -10,7 +10,8 @@ import 'package:flutter/material.dart' hide Title;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../design/theme/app_theme.dart';
+import '../data/settings/appearance_store.dart';
+import '../data/source/registry/source_registry.dart';
 import '../ui/shell/density.dart';
 import '../ui/shell/focus.dart';
 import '../domain/model/identifiers.dart';
@@ -18,6 +19,14 @@ import '../domain/model/title.dart';
 import '../ui/browse/browse_screen.dart';
 import '../ui/detail/detail_screen.dart';
 import '../ui/search/search_screen.dart';
+import '../ui/settings/appearance_settings.dart';
+import '../ui/settings/providers.dart';
+import '../ui/settings/cache_settings.dart';
+import '../ui/settings/capability_log.dart';
+import '../ui/settings/content_settings.dart';
+import '../ui/settings/settings_screen.dart';
+import '../ui/settings/source_settings.dart';
+import '../ui/settings/sources_screen.dart';
 import '../ui/shell/routes.dart';
 import 'di.dart';
 
@@ -51,9 +60,30 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
         ),
       ),
     ),
-    // T062–T068 replace this one. It is wired now so the route is
-    // exercised rather than declared and never taken.
-    settings: (BuildContext context) => const _NotBuiltYet(what: 'Settings'),
+    settings: (BuildContext context) => SettingsScreen(
+      onOpenSources: () => context.push(Routes.settingsSources),
+      onOpenContent: () => context.push(Routes.settingsContent),
+      onOpenAppearance: () => context.push(Routes.settingsAppearance),
+      onOpenStorage: () => context.push(Routes.settingsStorage),
+      onOpenBlocked: () => context.push(Routes.settingsBlocked),
+    ),
+    settingsPages: <String, WidgetBuilder>{
+      Routes.settingsContent: (BuildContext context) =>
+          const ContentSettingsScreen(),
+      Routes.settingsAppearance: (BuildContext context) =>
+          const AppearanceSettingsScreen(),
+      Routes.settingsStorage: (BuildContext context) =>
+          const CacheSettingsScreen(),
+      Routes.settingsBlocked: (BuildContext context) =>
+          const CapabilityLogScreen(),
+      Routes.settingsSources: (BuildContext context) => SourcesScreen(
+            onOpenSource: (RegisteredSource source) => context.push(
+              Routes.sourceSettingsPath(source.id.value),
+            ),
+          ),
+    },
+    sourceSettings: (BuildContext context, String sourceId) =>
+        SourceSettingsScreen(sourceId: SourceId(sourceId)),
     title: (
       BuildContext context,
       String sourceId,
@@ -73,6 +103,15 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
   Widget build(BuildContext context) => MaterialApp.router(
         title: 'MangaReader',
         debugShowCheckedModeBanner: false,
+        // Following the platform until the reader says otherwise, and
+        // following it again the moment they set it back (FR-003d).
+        themeMode: ref.watch(appearanceProvider).when(
+              data: _modeFor,
+              // Never guess mid-read: while the stored choice is being
+              // read, the platform's own answer is the right one.
+              loading: () => ThemeMode.system,
+              error: (Object e, StackTrace s) => ThemeMode.system,
+            ),
         // A starting point only. The real profile needs a MediaQuery and
         // the mouse tracker, neither of which exists above MaterialApp,
         // so DensityScope re-themes underneath it.
@@ -84,31 +123,10 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
         ),
         routerConfig: _router,
       );
-}
 
-/// A placeholder that says so. Better than a route that silently does
-/// nothing, and it disappears with the task that builds the real screen.
-class _NotBuiltYet extends StatelessWidget {
-  const _NotBuiltYet({required this.what});
-
-  final String what;
-
-  @override
-  Widget build(BuildContext context) {
-    final Tokens t = context.tokens;
-    return Scaffold(
-      backgroundColor: t.colour.ground,
-      appBar: AppBar(
-        backgroundColor: t.colour.ground,
-        foregroundColor: t.colour.onGround,
-        title: Text(what, style: t.type.titleSmall),
-      ),
-      body: Center(
-        child: Text(
-          '$what is not built yet.',
-          style: t.type.body.copyWith(color: t.colour.onSurfaceMuted),
-        ),
-      ),
-    );
-  }
+  static ThemeMode _modeFor(AppearanceChoice choice) => switch (choice) {
+        AppearanceChoice.followPlatform => ThemeMode.system,
+        AppearanceChoice.alwaysLight => ThemeMode.light,
+        AppearanceChoice.alwaysDark => ThemeMode.dark,
+      };
 }

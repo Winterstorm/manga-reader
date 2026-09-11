@@ -202,17 +202,17 @@ already exists. Tests live in `test/unit`, `test/widget`, `test/golden`,
 
 ### Tests for User Story 5
 
-- [ ] T062 [P] [US5] [TEST] Write settings surface tests in `test/widget/settings_test.dart` covering all five controls, including that clearing the cache states plainly that saved content is unaffected (FR-029)
-- [ ] T063 [P] [US5] [TEST] [A11Y] Write settings accessibility tests in `test/widget/settings_a11y_test.dart` asserting each control is reachable and operable by keyboard alone (SC-010)
+- [X] T062 [P] [US5] [TEST] Write settings surface tests in `test/widget/settings_test.dart` covering all five controls, including that clearing the cache states plainly that saved content is unaffected (FR-029)
+- [X] T063 [P] [US5] [TEST] [A11Y] Write settings accessibility tests in `test/widget/settings_a11y_test.dart` asserting each control is reachable and operable by keyboard alone (SC-010)
 
 ### Implementation for User Story 5
 
-- [ ] T064 [P] [US5] Implement the adult-content switch in `lib/ui/settings/content_settings.dart` over feature 001's `ContentVisibility`, asked once and never again (FR-026)
-- [ ] T064a [P] [US5] Implement the light/dark override control in `lib/ui/settings/appearance_settings.dart`, following the platform setting until the user chooses otherwise (FR-003, FR-003d). This is not one of feature 001's five: it is this feature's own setting, and it was found missing by the same analysis that found those five
-- [ ] T065 [P] [US5] Implement per-source enable and disable in `lib/ui/settings/sources_screen.dart` over the registry, including sources that arrived together in one package (FR-027)
-- [ ] T066 [P] [US5] Implement source-declared settings rendering in `lib/ui/settings/source_settings.dart` from the declarations feature 001 exposes, with the app knowing nothing of any extension's internals (FR-028)
-- [ ] T067 [P] [US5] Implement cache usage and clearing in `lib/ui/settings/cache_settings.dart` over `CacheAdmin`, per source and in total (FR-029)
-- [ ] T068 [P] [US5] Implement the denied-capability log view in `lib/ui/settings/capability_log.dart` showing which source, what was attempted and when (FR-030)
+- [X] T064 [P] [US5] Implement the adult-content switch in `lib/ui/settings/content_settings.dart` over feature 001's `ContentVisibility`, asked once and never again (FR-026)
+- [X] T064a [P] [US5] Implement the light/dark override control in `lib/ui/settings/appearance_settings.dart`, following the platform setting until the user chooses otherwise (FR-003, FR-003d). This is not one of feature 001's five: it is this feature's own setting, and it was found missing by the same analysis that found those five
+- [X] T065 [P] [US5] Implement per-source enable and disable in `lib/ui/settings/sources_screen.dart` over the registry, including sources that arrived together in one package (FR-027)
+- [X] T066 [P] [US5] Implement source-declared settings rendering in `lib/ui/settings/source_settings.dart` from the declarations feature 001 exposes, with the app knowing nothing of any extension's internals (FR-028)
+- [X] T067 [P] [US5] Implement cache usage and clearing in `lib/ui/settings/cache_settings.dart` over `CacheAdmin`, per source and in total (FR-029)
+- [X] T068 [P] [US5] Implement the denied-capability log view in `lib/ui/settings/capability_log.dart` showing which source, what was attempted and when (FR-030)
 
 **Checkpoint**: feature 001's recorded debt is paid.
 

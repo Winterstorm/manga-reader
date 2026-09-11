@@ -14,6 +14,15 @@ abstract final class Routes {
   static const String search = '/search';
   static const String title = '/title/:sourceId/:titleId';
   static const String settings = '/settings';
+  static const String settingsContent = '/settings/content';
+  static const String settingsAppearance = '/settings/appearance';
+  static const String settingsSources = '/settings/sources';
+  static const String settingsStorage = '/settings/storage';
+  static const String settingsBlocked = '/settings/blocked';
+  static const String settingsSource = '/settings/sources/:sourceId';
+
+  static String sourceSettingsPath(String sourceId) =>
+      '/settings/sources/$sourceId';
 
   static String titlePath({
     required String sourceId,
@@ -49,6 +58,8 @@ GoRouter buildRouter({
     String? from,
   ) title,
   required Widget Function(BuildContext) settings,
+  required Map<String, WidgetBuilder> settingsPages,
+  required Widget Function(BuildContext, String sourceId) sourceSettings,
 }) =>
     GoRouter(
       initialLocation: Routes.browse,
@@ -76,6 +87,18 @@ GoRouter buildRouter({
           path: Routes.settings,
           builder: (BuildContext context, GoRouterState state) =>
               settings(context),
+        ),
+        for (final MapEntry<String, WidgetBuilder> page
+            in settingsPages.entries)
+          GoRoute(
+            path: page.key,
+            builder: (BuildContext context, GoRouterState state) =>
+                page.value(context),
+          ),
+        GoRoute(
+          path: Routes.settingsSource,
+          builder: (BuildContext context, GoRouterState state) =>
+              sourceSettings(context, state.pathParameters['sourceId']!),
         ),
       ],
     );

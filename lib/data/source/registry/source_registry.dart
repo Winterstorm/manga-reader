@@ -9,6 +9,7 @@ library;
 
 import '../../../domain/model/identifiers.dart';
 import '../../../domain/repository/source_repository.dart';
+import 'source_settings.dart';
 
 class RegisteredSource {
   const RegisteredSource({
@@ -17,6 +18,7 @@ class RegisteredSource {
     required this.isEnabled,
     required this.isAdult,
     this.packageId,
+    this.declaredSettings = const <SettingDeclaration>[],
   });
 
   final SourceRepository repository;
@@ -27,6 +29,11 @@ class RegisteredSource {
   /// Null for the built-in source, which belongs to no package.
   final String? packageId;
 
+  /// What this source says it can be configured with, as data. The
+  /// settings screen renders exactly this and nothing else, which is
+  /// what keeps an extension's internals off the screen.
+  final List<SettingDeclaration> declaredSettings;
+
   SourceId get id => repository.id;
 
   RegisteredSource copyWith({bool? isEnabled}) => RegisteredSource(
@@ -35,6 +42,7 @@ class RegisteredSource {
         isEnabled: isEnabled ?? this.isEnabled,
         isAdult: isAdult,
         packageId: packageId,
+        declaredSettings: declaredSettings,
       );
 }
 

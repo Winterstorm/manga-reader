@@ -15,6 +15,7 @@ import '../data/cache/response_cache.dart';
 import '../data/http/host_http_client.dart';
 import '../data/http/rate_limiter.dart';
 import '../data/persistence/database.dart';
+import '../data/persistence/source_preference_dao.dart';
 import '../design/theme/app_theme.dart';
 import '../design/theme/treatments.dart';
 import '../design/tokens/density_tokens.dart';
@@ -94,6 +95,11 @@ class AppComponents {
 
   final AppDatabase database;
   final ResponseCache cache;
+
+  /// One store, shared. Two instances would be two caches of the same
+  /// rows, disagreeing the first time either is written to.
+  late final SourcePreferenceStore preferences =
+      SourcePreferenceStore(database);
   final CacheAdmin cacheAdmin;
   final SourceRegistry registry;
 
