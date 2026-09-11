@@ -1,13 +1,37 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.0.0 → 1.0.1
-Bump rationale: PATCH. Editorial only — the whole document was translated from
-Spanish to English to comply with the project-wide English-only rule for all
-artifacts (constitution, specs, templates, code, configs). No principle was
-added, removed, or redefined; no normative meaning changed.
+Version change: 1.0.1 → 1.1.0
+Bump rationale: MINOR. The default source named in Technical Constraints is
+replaced, and the criterion it was chosen by is materially weakened. This is
+not a rename: MangaPlus does not satisfy "documented public API with explicit
+usage limits", so the constraint now states a different trade and says openly
+what was given up. No principle was added, removed or redefined.
+
+Amendment 1.1.0 (2026-09-10) — default source
+  Motivating information: MangaDex stopped being reachable from two
+  independent networks, after a DMCA wave in which roughly 7,000 titles were
+  removed and site management moved to a different operator. A default source
+  that cannot be reached cannot satisfy FR-028 or Principle III, and no code
+  change fixes that.
+  What changed: the default source becomes MangaPlus, Shueisha's official
+  service.
+  What was traded away, stated rather than buried: MangaPlus has no public
+  API documentation and no published rate limits, and it speaks Protocol
+  Buffers rather than JSON. The old criterion selected for *predictability*;
+  the new one selects for *survival*, because an official first-party service
+  does not get taken down. Catalogue breadth is materially worse.
+  Consequence accepted: the built-in source will decode a wire format no
+  extension can, since the host API offers only HTML and JSON (FR-014). This
+  is permitted because a decoder is not a capability — it opens no new I/O,
+  reaches no new data, and leaves the sandbox boundary exactly where it was.
+  Widening the host API to protobuf is explicitly NOT implied.
 
 History:
+
+  1.0.1 (2026-09-10) — PATCH. Editorial only: the whole document was
+  translated from Spanish to English to comply with the project-wide
+  English-only rule for all artifacts. No normative meaning changed.
   1.0.0 (2026-09-10) — MAJOR initial ratification. Nine founding principles and
   three normative sections defined.
     [PRINCIPLE_1] → I. Portable extensions with a strict sandbox
@@ -249,8 +273,26 @@ the extension; an identifiable User-Agent; respect for `Retry-After` and for
 each API's published limits; response caching to avoid repeating requests.
 Aggressive or unbounded parallel scraping MUST NOT be implemented.
 
-**Default source**: MangaDex, for having a documented public API and explicit
-usage limits (Principle III).
+**Default source**: MangaPlus, Shueisha's official service, chosen for being
+first-party and therefore not subject to the takedown risk that removed the
+previous choice. The project MUST accept, and MUST NOT quietly forget, what
+this costs: no public API documentation, no published rate limits, a wire
+format that is neither HTML nor JSON, and a catalogue restricted to one
+publisher with only part of each series free to read.
+
+Because the default source is now narrow, the burden it carries is narrower
+too. It MUST satisfy Principle III — something works on first launch without
+configuration — and nothing more. Breadth is the extension ecosystem's job,
+which is what Principle I exists to make possible.
+
+The built-in source MAY decode a wire format the host API does not offer to
+extensions. A decoder is not a capability: it opens no I/O, reaches no data
+and moves no part of the sandbox boundary. This MUST NOT be read as licence
+to widen the host API surface (FR-014) without an amendment.
+
+Selecting a default source MUST weigh reachability and takedown exposure, not
+only interface quality. The previous choice was technically the best
+available and became worthless when it stopped answering.
 
 ## Development Workflow and Quality Gates
 
@@ -306,4 +348,4 @@ seven gates in the previous section.
 operational context and the concrete conventions; it derives from this document
 and MUST NOT contradict it.
 
-**Version**: 1.0.1 | **Ratified**: 2026-09-10 | **Last Amended**: 2026-09-10
+**Version**: 1.1.0 | **Ratified**: 2026-09-10 | **Last Amended**: 2026-09-10

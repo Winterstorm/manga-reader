@@ -33,7 +33,7 @@ typed failures it needs, so nothing downstream is blocked by that deferral.
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-*Derived from `.specify/memory/constitution.md` v1.0.1. Mark every gate as
+*Derived from `.specify/memory/constitution.md` v1.1.0. Mark every gate as
 PASS / FAIL / N/A with a one-line justification. A FAIL without an entry in
 Complexity Tracking blocks the research phase.*
 
