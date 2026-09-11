@@ -38,6 +38,16 @@ screen under the chosen direction and under the all-neutral one, and both
 must be coherent. If the neutral rendering breaks, the direction has leaked
 into a screen's structure and that is a defect, not a styling choice.
 
+## One naming collision, settled once
+
+Flutter has a `Title` widget — it sets the operating system's window title —
+and this app has a domain `Title`, which is a comic. Any file in `lib/ui`
+that touches the domain one imports Flutter as:
+
+```dart
+import 'package:flutter/material.dart' hide Title;
+```
+
 ## Adding a screen
 
 1. Write its widget test first, covering all four states — loading, content,

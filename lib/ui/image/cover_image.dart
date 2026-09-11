@@ -106,6 +106,7 @@ class CoverImage extends StatelessWidget {
     required this.width,
     required this.height,
     this.headers = const <String, String>{},
+    this.imageOverride,
     super.key,
   });
 
@@ -116,6 +117,16 @@ class CoverImage extends StatelessWidget {
   final double width;
   final double height;
   final Map<String, String> headers;
+
+  /// A seam for tests, and only for tests.
+  ///
+  /// A widget test that renders a shelf of covers would otherwise drive the
+  /// real fetch path through the rate limiter, whose lanes are paced by
+  /// timers the test clock controls — and a test that does not pump far
+  /// enough waits forever for an image it never wanted. Passing a
+  /// synchronous provider makes a shelf of tiles testable without giving
+  /// up the rule that production has exactly one way to fetch.
+  final ImageProvider<Object>? imageOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -131,14 +142,16 @@ class CoverImage extends StatelessWidget {
         child: address == null
             ? _Fallback(title: title)
             : Image(
-                image: HostImage(
-                  client: client,
-                  source: source,
-                  url: address,
-                  headers: headers,
-                  decodeWidth: (width * MediaQuery.devicePixelRatioOf(context))
-                      .round(),
-                ),
+                image: imageOverride ??
+                    HostImage(
+                      client: client,
+                      source: source,
+                      url: address,
+                      headers: headers,
+                      decodeWidth:
+                          (width * MediaQuery.devicePixelRatioOf(context))
+                              .round(),
+                    ),
                 width: width,
                 height: height,
                 fit: BoxFit.cover,

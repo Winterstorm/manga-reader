@@ -34,9 +34,14 @@ class AppComponents {
 
   /// Builds the graph. [executor] is injected so tests and the app share one
   /// construction path rather than diverging quietly.
+  /// [transport] exists for the same reason [executor] does: a test must
+  /// be able to build the real graph without the real network. Left null
+  /// it builds the production client, so nothing in the app has to know
+  /// the seam is there.
   factory AppComponents.build({
     required QueryExecutor executor,
     Treatments treatments = Treatments.ambient,
+    Dio? transport,
   }) {
     final AppDatabase database = AppDatabase(executor);
     final ResponseCache cache = ResponseCache(database);
@@ -58,12 +63,13 @@ class AppComponents {
     );
 
     final HostHttpClient client = HostHttpClient(
-      dio: Dio(
-        BaseOptions(
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 30),
-        ),
-      ),
+      dio: transport ??
+          Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 30),
+            ),
+          ),
       limiter: limiter,
       cache: cache,
     );

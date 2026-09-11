@@ -1,0 +1,206 @@
+/// The home surface: a hero and shelves.
+///
+/// Every state it can be in is rendered from feature 001's catalogue
+/// rather than from words invented here (FR-022). A failure replaces the
+/// region that failed and nothing else, so a broken shelf never takes the
+/// screen with it (FR-023).
+library;
+
+import 'package:flutter/material.dart' hide Title;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:manga_reader/design/theme/app_theme.dart';
+import 'package:manga_reader/domain/messages/source_messages.dart';
+import 'package:manga_reader/domain/model/paged_result.dart';
+import 'package:manga_reader/domain/model/source_failure.dart';
+import 'package:manga_reader/domain/model/source_result.dart';
+import 'package:manga_reader/domain/model/title.dart';
+import 'package:manga_reader/ui/browse/hero_panel.dart';
+import 'package:manga_reader/ui/browse/providers.dart';
+import 'package:manga_reader/ui/browse/shelf.dart';
+import 'package:manga_reader/ui/states/state_renderers.dart';
+
+class BrowseScreen extends ConsumerWidget {
+  const BrowseScreen({
+    this.onOpenTitle,
+    this.onOpenSearch,
+    this.imageOverride,
+    super.key,
+  });
+
+  final void Function(Title title)? onOpenTitle;
+  final VoidCallback? onOpenSearch;
+
+  /// Test seam, handed down to every tile. See CoverImage.imageOverride.
+  final ImageProvider<Object>? imageOverride;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final Tokens t = context.tokens;
+    final AsyncValue<SourceResult<PagedResult<Title>>> popular =
+        ref.watch(popularProvider);
+    final AsyncValue<SourceResult<PagedResult<Title>>> latest =
+        ref.watch(latestProvider);
+
+    return Scaffold(
+      backgroundColor: t.colour.ground,
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: <Widget>[
+            SliverToBoxAdapter(child: _SearchBar(onTap: onOpenSearch)),
+            SliverToBoxAdapter(child: _heroFor(context, ref, popular)),
+            SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
+            SliverToBoxAdapter(
+              child: _shelf(context, ref, 'Popular this week', popular),
+            ),
+            SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
+            SliverToBoxAdapter(
+              child: _shelf(context, ref, 'Recently updated', latest),
+            ),
+            SliverToBoxAdapter(child: SizedBox(height: t.spacing.loose)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _heroFor(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<SourceResult<PagedResult<Title>>> value,
+  ) {
+    final Tokens t = context.tokens;
+    return value.when(
+      loading: () => Padding(
+        padding: EdgeInsets.all(t.spacing.gutter),
+        child: ContentPlaceholder(
+          width: t.density.tileWidth * _heroCoverFactor,
+          height: t.density.tileHeight * _heroCoverFactor,
+        ),
+      ),
+      // An error escaping the provider is a defect rather than a source
+      // problem, so it is shown as the generic unusable-response message
+      // instead of inventing a new one.
+      error: (Object e, StackTrace s) => StateMessageView(
+        message: SourceMessages.forFailure(
+          const UnusableResponse(detail: 'provider failure'),
+        ),
+      ),
+      data: (SourceResult<PagedResult<Title>> result) => switch (result) {
+        Failed<PagedResult<Title>>(:final SourceFailure failure) =>
+          StateMessageView(
+            message: SourceMessages.forFailure(failure),
+            sourceName: _sourceName(ref),
+            onAction: (_) => ref.invalidate(popularProvider),
+          ),
+        Ok<PagedResult<Title>>(:final PagedResult<Title> value) =>
+          value.items.isEmpty
+              ? const SizedBox.shrink()
+              : HeroPanel(
+                  client: ref.watch(appComponentsProvider).httpClient,
+                  title: value.items.first,
+                  imageOverride: imageOverride,
+                  onOpen: onOpenTitle == null
+                      ? null
+                      : () => onOpenTitle!(value.items.first),
+                ),
+      },
+    );
+  }
+
+  Widget _shelf(
+    BuildContext context,
+    WidgetRef ref,
+    String heading,
+    AsyncValue<SourceResult<PagedResult<Title>>> value,
+  ) {
+    final client = ref.watch(appComponentsProvider).httpClient;
+    return value.when(
+      loading: () => Shelf(
+        heading: heading,
+        client: client,
+        titles: const <Title>[],
+        isLoading: true,
+        imageOverride: imageOverride,
+      ),
+      error: (Object e, StackTrace s) => StateMessageView(
+        message: SourceMessages.forFailure(
+          const UnusableResponse(detail: 'provider failure'),
+        ),
+      ),
+      data: (SourceResult<PagedResult<Title>> result) => switch (result) {
+        // In place: the other shelf keeps whatever it already had.
+        Failed<PagedResult<Title>>(:final SourceFailure failure) =>
+          StateMessageView(
+            message: SourceMessages.forFailure(failure),
+            sourceName: _sourceName(ref),
+            onAction: (_) => ref.invalidate(popularProvider),
+          ),
+        Ok<PagedResult<Title>>(:final PagedResult<Title> value) =>
+          value.items.isEmpty
+              ? StateMessageView(
+                  message: SourceMessages.forEmpty(
+                      EmptySituation.noResultsForQuery),
+                  sourceName: _sourceName(ref),
+                )
+              : Shelf(
+                  heading: heading,
+                  client: client,
+                  titles: value.items,
+                  onOpen: onOpenTitle,
+                  imageOverride: imageOverride,
+                ),
+      },
+    );
+  }
+
+  String _sourceName(WidgetRef ref) =>
+      ref.watch(appComponentsProvider).registry.defaultSource.id.value;
+
+  static const double _heroCoverFactor = 1.4;
+}
+
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Tokens t = context.tokens;
+    return Padding(
+      padding: EdgeInsets.all(t.spacing.gutter),
+      child: Semantics(
+        button: true,
+        label: 'Search',
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: t.density.minimumTarget),
+          child: Material(
+            color: t.colour.surface,
+            borderRadius: BorderRadius.circular(t.radius.pill),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(t.radius.pill),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: t.spacing.base,
+                  vertical: t.spacing.snug,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.search, color: t.colour.onSurfaceMuted),
+                    SizedBox(width: t.spacing.snug),
+                    Text(
+                      'Search',
+                      style: t.type.body
+                          .copyWith(color: t.colour.onSurfaceMuted),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
