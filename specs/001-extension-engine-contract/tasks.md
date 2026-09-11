@@ -91,7 +91,7 @@ Paths follow the structure decided in `plan.md`: `lib/domain`, `lib/data`,
 ### Tests for User Story 1
 
 - [X] T020 [P] [US1] [TEST] [CONTRACT] Instantiate the contract suite against `MangaDexSource` with recorded fixtures in `test/contract/mangadex_contract_test.dart`
-- [ ] T021 [P] [US1] [TEST] Write the integration test in `integration_test/first_launch_test.dart` covering cold start with empty storage through to page references, asserting no settings screen is required (SC-001)
+- [X] T021 [P] [US1] [TEST] Write the integration test in `integration_test/first_launch_test.dart` covering cold start with empty storage through to page references, asserting no settings screen is required (SC-001)
 - [X] T022 [P] [US1] [TEST] Write pagination and empty-result tests in `test/unit/mangadex_paging_test.dart`, including a listing whose third page fails while earlier pages stay available
 - [X] T023 [P] [US1] [TEST] [EMPTY] Write tests in `test/unit/source_message_test.dart` asserting every `SourceFailure` case maps to a message with a concrete recovery action and no status code, exception name or stack trace (SC-004)
 
