@@ -13,6 +13,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/source_scan.dart';
+
 /// Literal colours, durations and curves. Raw numbers are handled
 /// separately, because most numbers in a widget tree are legitimate.
 final RegExp _literalColour = RegExp(r'\bColor\(0x|\bColors\.[a-zA-Z]');
@@ -29,62 +31,28 @@ final RegExp _rawMeasurement = RegExp(
   r'[^;\n]*?\b(?!0\b|1\b)(\d{2,}|\d\.\d+)\b',
 );
 
-String _stripCommentsAndStrings(String source) {
-  final String withoutBlock =
-      source.replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '');
-  final StringBuffer out = StringBuffer();
-  for (final String line in withoutBlock.split('\n')) {
-    final int comment = line.indexOf('//');
-    final String code = comment == -1 ? line : line.substring(0, comment);
-    // Strings can legitimately contain anything; they are copy, not design.
-    out.writeln(code
-        .replaceAll(RegExp(r"'[^']*'"), "''")
-        .replaceAll(RegExp(r'"[^"]*"'), '""'));
-  }
-  return out.toString();
-}
-
-List<String> _scan(Directory dir, RegExp pattern) {
-  if (!dir.existsSync()) {
-    return const <String>[];
-  }
-  final List<String> hits = <String>[];
-  for (final FileSystemEntity entity in dir.listSync(recursive: true)) {
-    if (entity is! File ||
-        !entity.path.endsWith('.dart') ||
-        entity.path.endsWith('.g.dart')) {
-      continue;
-    }
-    final String code = _stripCommentsAndStrings(entity.readAsStringSync());
-    for (final RegExpMatch match in pattern.allMatches(code)) {
-      hits.add('${entity.path}: ${match.group(0)!.trim()}');
-    }
-  }
-  return hits;
-}
-
 void main() {
   final Directory ui = Directory('lib/ui');
 
   test('no literal colours in lib/ui', () {
-    expect(_scan(ui, _literalColour), isEmpty,
+    expect(scanCode(ui, _literalColour), isEmpty,
         reason: 'Ask for a colour role from context.tokens.colour. A literal '
             'here is a value the visual direction cannot change.');
   });
 
   test('no literal durations in lib/ui', () {
-    expect(_scan(ui, _literalDuration), isEmpty,
+    expect(scanCode(ui, _literalDuration), isEmpty,
         reason: 'Durations come from context.tokens.motion, which is also '
             'where reduced motion takes effect.');
   });
 
   test('no literal curves in lib/ui', () {
-    expect(_scan(ui, _literalCurve), isEmpty,
+    expect(scanCode(ui, _literalCurve), isEmpty,
         reason: 'Curves come from context.tokens.motion.');
   });
 
   test('no raw measurements in lib/ui', () {
-    expect(_scan(ui, _rawMeasurement), isEmpty,
+    expect(scanCode(ui, _rawMeasurement), isEmpty,
         reason: 'Spacing, sizes and radii are named by intent so that '
             'changing density changes what the name maps to.');
   });
@@ -98,8 +66,8 @@ void main() {
         'import "x";\nfinal c = Color(0xFF112233);\n'
         'const d = Duration(milliseconds: 200);\n',
       );
-      expect(_scan(probe, _literalColour), isNotEmpty);
-      expect(_scan(probe, _literalDuration), isNotEmpty);
+      expect(scanCode(probe, _literalColour), isNotEmpty);
+      expect(scanCode(probe, _literalDuration), isNotEmpty);
     });
 
     test('does not fire on prose, which is the mistake 001 taught us', () {
@@ -115,15 +83,15 @@ void main() {
         "const label = 'Curves.easeOut is a token, not a literal';\n"
         'final x = context.tokens.colour.accent;\n',
       );
-      expect(_scan(probe, _literalColour), isEmpty);
-      expect(_scan(probe, _literalDuration), isEmpty);
-      expect(_scan(probe, _literalCurve), isEmpty);
+      expect(scanCode(probe, _literalColour), isEmpty);
+      expect(scanCode(probe, _literalDuration), isEmpty);
+      expect(scanCode(probe, _literalCurve), isEmpty);
     });
 
     test('leaves the design system itself alone', () {
       // lib/design is where literals are supposed to live. A check that
       // flagged them there would have nowhere to put a colour at all.
-      expect(_scan(Directory('lib/design'), _literalColour), isNotEmpty,
+      expect(scanCode(Directory('lib/design'), _literalColour), isNotEmpty,
           reason: 'the palette is defined in lib/design, as intended');
     });
   });

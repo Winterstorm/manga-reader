@@ -8,6 +8,8 @@
 /// contract tests would stop meaning anything.
 library;
 
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../../domain/model/cancellation.dart';
@@ -37,6 +39,24 @@ final class HttpBody extends HttpOutcome {
 
 final class HttpFailed extends HttpOutcome {
   const HttpFailed(this.failure);
+
+  final SourceFailure failure;
+}
+
+/// Bytes, for images. Kept separate from [HttpOutcome] so that nothing can
+/// accidentally treat an image as a body to parse.
+sealed class HttpBytesOutcome {
+  const HttpBytesOutcome();
+}
+
+final class HttpBytes extends HttpBytesOutcome {
+  const HttpBytes(this.bytes);
+
+  final Uint8List bytes;
+}
+
+final class HttpBytesFailed extends HttpBytesOutcome {
+  const HttpBytesFailed(this.failure);
 
   final SourceFailure failure;
 }
@@ -120,6 +140,69 @@ class HostHttpClient {
         return const HttpFailed(Cancelled());
       }
       return HttpFailed(_mapTransportError(e));
+    }
+  }
+
+  /// The same door, for bytes.
+  ///
+  /// Added when feature 002 discovered that covers had nowhere to go: the
+  /// text path cannot carry an image, and a stock `Image.network` would
+  /// open its own client and route every cover around the lanes this class
+  /// exists to enforce. An app that is a careful citizen in its metadata
+  /// calls while hammering the same host with images is not a careful
+  /// citizen.
+  Future<HttpBytesOutcome> getBytes(
+    SourceId source,
+    Uri url, {
+    RequestKind kind = RequestKind.pageImage,
+    Map<String, String> headers = const <String, String>{},
+    CancellationToken? cancel,
+  }) async {
+    if (cancel?.isCancelled ?? false) {
+      return const HttpBytesFailed(Cancelled());
+    }
+
+    final CancelToken dioCancel = CancelToken();
+    cancel?.onCancel(dioCancel.cancel);
+
+    try {
+      final Response<List<int>> response =
+          await _limiter.run<Response<List<int>>>(
+        source,
+        kind,
+        () => _dio.getUri<List<int>>(
+          url,
+          cancelToken: dioCancel,
+          options: Options(
+            responseType: ResponseType.bytes,
+            headers: <String, String>{'User-Agent': userAgent, ...headers},
+            validateStatus: (int? _) => true,
+          ),
+        ),
+      );
+
+      final int status = response.statusCode ?? 0;
+      if (status >= 200 && status < 300 && response.data != null) {
+        return HttpBytes(Uint8List.fromList(response.data!));
+      }
+      final Duration? stated = _retryAfter(
+        Response<String>(
+          requestOptions: response.requestOptions,
+          headers: response.headers,
+          statusCode: status,
+        ),
+      );
+      if (status == 429 || (status == 503 && stated != null)) {
+        final Duration wait = stated ?? const Duration(seconds: 30);
+        _limiter.pause(source, wait);
+        return HttpBytesFailed(Throttled(retryAfter: wait));
+      }
+      return HttpBytesFailed(SourceUnreachable(cause: 'HTTP $status'));
+    } on DioException catch (e) {
+      if (CancelToken.isCancel(e)) {
+        return const HttpBytesFailed(Cancelled());
+      }
+      return HttpBytesFailed(_mapTransportError(e));
     }
   }
 

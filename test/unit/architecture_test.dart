@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/source_scan.dart';
+
 /// Principle II is a structural claim, and structural claims decay unless
 /// something fails when they stop being true. These tests are that something.
 ///
@@ -36,7 +38,7 @@ void main() {
       );
       final List<String> offenders = <String>[];
 
-      for (final File file in _dartFiles(libDir)) {
+      for (final File file in dartFilesIn(libDir)) {
         if (file.path.startsWith('lib/engine/')) {
           continue;
         }
@@ -44,7 +46,7 @@ void main() {
         // depends on, not about which words appear in prose — and a check
         // that fires on documentation teaches people to write vaguer
         // documentation, which is the opposite of what it is for.
-        final String content = _withoutComments(file.readAsStringSync());
+        final String content = stripCommentsAndStrings(file.readAsStringSync());
         for (final RegExpMatch match in forbidden.allMatches(content)) {
           offenders.add('${file.path}: ${match.group(0)}');
         }
@@ -68,7 +70,7 @@ void main() {
       );
       final List<String> offenders = <String>[];
 
-      for (final File file in _dartFiles(Directory('lib/domain'))) {
+      for (final File file in dartFilesIn(Directory('lib/domain'))) {
         for (final String line in file.readAsLinesSync()) {
           if (crossLayer.hasMatch(line)) {
             offenders.add('${file.path}: ${line.trim()}');
@@ -87,7 +89,7 @@ void main() {
 
     test('lib/domain imports no Flutter widget library', () {
       final List<String> offenders = <String>[];
-      for (final File file in _dartFiles(Directory('lib/domain'))) {
+      for (final File file in dartFilesIn(Directory('lib/domain'))) {
         for (final String line in file.readAsLinesSync()) {
           if (line.contains('package:flutter/material.dart') ||
               line.contains('package:flutter/cupertino.dart')) {
@@ -115,8 +117,8 @@ void main() {
       );
       final List<String> offenders = <String>[];
       for (final String layer in <String>['lib/domain', 'lib/data']) {
-        for (final File file in _dartFiles(Directory(layer))) {
-          final String content = _withoutComments(file.readAsStringSync());
+        for (final File file in dartFilesIn(Directory(layer))) {
+          final String content = stripCommentsAndStrings(file.readAsStringSync());
           for (final RegExpMatch m in forbidden.allMatches(content)) {
             offenders.add('${file.path}: ${m.group(0)}');
           }
@@ -138,8 +140,8 @@ void main() {
         r'package:manga_reader/(domain|data|engine|ui)/',
       );
       final List<String> offenders = <String>[];
-      for (final File file in _dartFiles(Directory('lib/design'))) {
-        final String content = _withoutComments(file.readAsStringSync());
+      for (final File file in dartFilesIn(Directory('lib/design'))) {
+        final String content = stripCommentsAndStrings(file.readAsStringSync());
         for (final RegExpMatch m in inward.allMatches(content)) {
           offenders.add('${file.path}: ${m.group(0)}');
         }
@@ -154,26 +156,4 @@ void main() {
   });
 }
 
-/// Strips `//` line comments and `/* */` block comments. Crude, and it does
-/// not understand a `//` inside a string literal — acceptable, because the
-/// failure mode is a false positive that someone must look at, not a missed
-/// violation.
-String _withoutComments(String source) => source
-    .replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '')
-    .split('\n')
-    .map((String line) {
-      final int idx = line.indexOf('//');
-      return idx == -1 ? line : line.substring(0, idx);
-    })
-    .join('\n');
 
-Iterable<File> _dartFiles(Directory dir) {
-  if (!dir.existsSync()) {
-    return const <File>[];
-  }
-  return dir
-      .listSync(recursive: true)
-      .whereType<File>()
-      .where((File f) => f.path.endsWith('.dart'))
-      .where((File f) => !f.path.endsWith('.g.dart'));
-}
