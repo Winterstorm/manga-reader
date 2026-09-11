@@ -10,7 +10,7 @@ want that functionality with a far better visual and usability experience.
 
 ## Authority
 
-`.specify/memory/constitution.md` (v1.1.0, ratified 2026-09-10) is the source of
+`.specify/memory/constitution.md` (v1.2.0, ratified 2026-09-10) is the source of
 truth. Nine principles; three NON-NEGOTIABLE (I, III, VIII). This file derives
 from it and **cannot contradict it**. On conflict, the constitution wins.
 
@@ -38,9 +38,10 @@ from it and **cannot contradict it**. On conflict, the constitution wins.
    downloads are first-class local data, exportable. No backend of our own.
 5. **Cold start solved**: a default source embedded and active from first
    launch, plus a preconfigured repository. Managing extensions is advanced,
-   never mandatory. The default is **MangaPlus** since constitution v1.1.0 —
-   MangaDex stopped being reachable. The amendment trades interface quality
-   for survival and says so; see Technical Constraints.
+   never mandatory. The default is **ComicK** since constitution v1.2.0. MangaDex stopped
+   answering; MangaPlus was tried in v1.1.0 and abandoned, because buying
+   survivability with the entire catalogue is a bad trade for a reader.
+   Reachability is still unverified — see the amendment.
 6. **Distribution outside the stores**: APK sideloading, our own F-Droid
    repository, signed desktop binaries from CI. Neither Play Store nor App Store
    is assumed.
@@ -58,7 +59,7 @@ offline use on the move).
 Spec-Driven Development with GitHub Spec Kit. Mandatory order:
 
 ```
-/speckit-constitution  → done (v1.1.0, amended: default source)
+/speckit-constitution  → done (v1.2.0, twice amended: default source)
 /speckit-specify       → done (001-extension-engine-contract)
 /speckit-clarify       → done (5 questions resolved)
 /speckit-plan          → done (phased, Phase 4 deferred)
