@@ -159,6 +159,9 @@ class _ChapterRow extends StatelessWidget {
     if (since.inDays < 1) {
       return 'today';
     }
+    if (since.inDays == 1) {
+      return 'yesterday';
+    }
     if (since.inDays < 30) {
       return '${since.inDays} days ago';
     }

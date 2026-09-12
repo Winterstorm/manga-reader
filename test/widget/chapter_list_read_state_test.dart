@@ -7,6 +7,7 @@
 /// no guess.
 library;
 
+import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -68,6 +69,40 @@ void main() {
         ),
       );
 
+  testWidgets('a chapter published yesterday says yesterday',
+      (WidgetTester tester) async {
+    // "1 days ago" is the kind of thing that makes an app feel
+    // unfinished before anyone can say why, and it is one branch.
+    await withClock(Clock.fixed(DateTime.utc(2026, 9, 12, 12)), () async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.build(brightness: Brightness.dark),
+        home: Scaffold(
+          body: CustomScrollView(
+            slivers: <Widget>[
+              ChapterList(chapters: <Chapter>[
+                Chapter(
+                  id: ChapterId(titleId, 'y'),
+                  number: 5,
+                  publishedAt: DateTime.utc(2026, 9, 11, 4),
+                ),
+                Chapter(
+                  id: ChapterId(titleId, 'd'),
+                  number: 4,
+                  publishedAt: DateTime.utc(2026, 9, 8, 4),
+                ),
+              ]),
+            ],
+          ),
+        ),
+      ));
+      await tester.pump();
+
+      expect(find.textContaining('yesterday'), findsOneWidget);
+      expect(find.textContaining('4 days ago'), findsOneWidget);
+      expect(find.textContaining('1 days ago'), findsNothing);
+    });
+  });
+
   testWidgets('a read chapter says so, and an unread one does not',
       (WidgetTester tester) async {
     await tester.pumpWidget(host(finished: <ChapterId>{chapterOne.id}));
@@ -85,6 +120,40 @@ void main() {
       ),
       isEmpty,
     );
+  });
+
+  testWidgets('the row still opens the chapter it names',
+      (WidgetTester tester) async {
+    // The toggle is a control inside a control: the row opens the
+    // chapter, and the switch on its right does not. Nesting them is
+    // how a list stops responding to the tap it exists for.
+    final List<Chapter> opened = <Chapter>[];
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.build(brightness: Brightness.dark),
+      home: Scaffold(
+        body: CustomScrollView(
+          slivers: <Widget>[
+            ChapterList(
+              chapters: three,
+              finished: <ChapterId>{chapterOne.id},
+              onOpen: opened.add,
+              onSetRead: (Chapter chapter, {required bool read}) {},
+            ),
+          ],
+        ),
+      ),
+    ));
+    await tester.pump();
+
+    await tester.tap(find.text('Chapter 12  The Letter'));
+    await tester.pump();
+    expect(opened.single.id, chapterOne.id);
+
+    // And the switch is not the row: tapping it must not open anything.
+    await tester.tap(find.bySemanticsLabel(
+        RegExp(r'^Mark Chapter 11.*as read$')));
+    await tester.pump();
+    expect(opened, hasLength(1));
   });
 
   testWidgets('any chapter can be set back to unread',
