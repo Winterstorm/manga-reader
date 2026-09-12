@@ -28,6 +28,7 @@ import 'package:flutter/material.dart' hide Title;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_reader/data/http/host_http_client.dart';
+import 'package:manga_reader/data/persistence/reading_progress_dao.dart';
 import 'package:manga_reader/data/reader/chapter_sequence.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/messages/source_messages.dart';
@@ -103,6 +104,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final Tokens t = context.tokens;
     final AsyncValue<SourceResult<List<PageReference>>?> pages =
         ref.watch(pagesProvider(widget.chapter));
+    // Watched, not read once. Reading it on the first build that has
+    // pages asks a provider that has not answered yet and gets null —
+    // which opens every chapter at page one. It survived on a device
+    // only because the network is slower than a local query, which is a
+    // race, not a behaviour.
+    final AsyncValue<ReadingPosition?> stored =
+        ref.watch(chapterPositionProvider(widget.chapter));
     final ReadingPreference preference =
         ref.watch(readingPreferenceProvider(_title)).when(
               data: (ReadingPreference p) => p,
@@ -147,7 +155,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     onAction: (RecoveryAction action) =>
                         ref.invalidate(pagesProvider(widget.chapter)),
                   )
-                : _reader(context, value, preference),
+                : _reader(context, value, preference, stored),
         },
       ),
     );
@@ -157,8 +165,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     BuildContext context,
     List<PageReference> pages,
     ReadingPreference preference,
+    AsyncValue<ReadingPosition?> stored,
   ) {
-    _restoreOnce(pages.length, preference);
+    if (!_restoreOnce(pages.length, stored)) {
+      // The chapter's own space, for the one frame it takes to learn
+      // where reading stopped. Drawing the reader first and jumping
+      // afterwards would show page one to someone who is on page two
+      // hundred.
+      return const _Reserved();
+    }
 
     final HostHttpClient client =
         ref.watch(appComponentsProvider).httpClient;
@@ -259,30 +274,45 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   /// Opens where reading stopped, once.
   ///
   /// Once, because re-applying it on every rebuild would drag the reader
-  /// back to the stored page every time anything else changed.
-  void _restoreOnce(int pageCount, ReadingPreference preference) {
+  /// back to the stored page every time anything else changed. Returns
+  /// whether the answer is in: until it is, there is nothing to draw,
+  /// because what would be drawn is the wrong page.
+  bool _restoreOnce(int pageCount, AsyncValue<ReadingPosition?> stored) {
     if (_restored) {
-      return;
+      return true;
     }
-    _restored = true;
     final int? explicit = widget.startPage;
     if (explicit != null) {
+      _restored = true;
       _page = explicit.clamp(0, pageCount - 1);
-      return;
+      return true;
     }
-    final int? page = ref.read(chapterPositionProvider(widget.chapter)).when(
-          data: (ReadingPosition? position) => position?.page,
-          loading: () => null,
-          error: (Object e, StackTrace s) => null,
-        );
+
+    final bool answered = stored.when(
+      data: (ReadingPosition? _) => true,
+      loading: () => false,
+      // A position that cannot be read is not a reason to refuse the
+      // chapter. It opens at the beginning, which is where it would
+      // have opened anyway if nobody had read it.
+      error: (Object e, StackTrace s) => true,
+    );
+    if (!answered) {
+      return false;
+    }
+    _restored = true;
+
+    final int? page = stored.when(
+      data: (ReadingPosition? position) => position?.page,
+      loading: () => null,
+      error: (Object e, StackTrace s) => null,
+    );
     if (page != null) {
+      // Clamped, because a source can re-cut a chapter: a stored page
+      // past the end must open the chapter at its last page rather than
+      // fail to open it.
       _page = page.clamp(0, pageCount - 1);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _pager?.hasClients == true) {
-          _pager!.jumpToPage(_page);
-        }
-      });
     }
+    return true;
   }
 
   void _turn(bool forward, List<PageReference> pages) {
@@ -313,6 +343,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           pageCount: pages.length,
         ));
 
+    // The end of a chapter is the one moment a reader's intent is
+    // unambiguous, so it is the only place read state is set implicitly
+    // (FR-014). Not awaited, for the same reason the page write is not.
+    if (index == pages.length - 1) {
+      unawaited(_recordFinished());
+    }
+
     unawaited(_preloader?.around(
           context: context,
           pages: pages,
@@ -322,6 +359,33 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
               .round(),
         ) ??
         Future<void>.value());
+  }
+
+  /// Records this chapter as read, and every chapter behind it.
+  ///
+  /// The second half is a guess — someone who jumps to the newest
+  /// chapter of a running series has not read the rest — and it is why
+  /// the chapter list has to be able to undo it (FR-014a, FR-014b).
+  ///
+  /// The order comes from the sequence, oldest first, and never from
+  /// chapter numbers: they repeat, they skip and they are absent.
+  Future<void> _recordFinished() async {
+    final ReadingProgressDao progress = ref.read(readingProgressProvider);
+    await progress.markFinished(widget.chapter);
+
+    final ChapterSequence? sequence =
+        ref.read(chapterSequenceProvider(_title)).when(
+              data: (ChapterSequence value) => value,
+              loading: () => null,
+              error: (Object e, StackTrace s) => null,
+            );
+    if (sequence == null || !sequence.contains(widget.chapter)) {
+      return;
+    }
+    await progress.markEverythingBefore(
+      widget.chapter,
+      sequence.readingOrder,
+    );
   }
 
   /// Arrow keys in the title's reading direction, and the pad's

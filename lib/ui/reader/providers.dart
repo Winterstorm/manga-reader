@@ -44,6 +44,16 @@ final resumeProvider = FutureProvider.family<ReadingPosition?, TitleId>(
   (Ref ref, TitleId id) => ref.watch(readingProgressProvider).resume(id),
 );
 
+/// Which of a title's chapters are read.
+///
+/// One query for the whole list rather than one per row: a title with
+/// three thousand chapters is ordinary, and three thousand queries to
+/// draw a list is how opening a title becomes a visible pause.
+final finishedChaptersProvider =
+    FutureProvider.family<Set<ChapterId>, TitleId>(
+  (Ref ref, TitleId id) => ref.watch(readingProgressProvider).finishedIn(id),
+);
+
 /// The chapters of a title, as a sequence with neighbours.
 ///
 /// A snapshot: taken once and reused at every boundary, because asking

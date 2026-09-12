@@ -17,12 +17,33 @@ import 'package:manga_reader/design/focus/pressable.dart';
 import 'package:manga_reader/ui/detail/chapter_label.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/model/chapter.dart';
+import 'package:manga_reader/domain/model/identifiers.dart';
 
 class ChapterList extends StatelessWidget {
-  const ChapterList({required this.chapters, this.onOpen, super.key});
+  const ChapterList({
+    required this.chapters,
+    this.finished = const <ChapterId>{},
+    this.onOpen,
+    this.onSetRead,
+    super.key,
+  });
 
   final List<Chapter> chapters;
+
+  /// Which of them are read. A set rather than a flag per chapter,
+  /// because it comes from one query for the whole title.
+  final Set<ChapterId> finished;
+
   final void Function(Chapter chapter)? onOpen;
+
+  /// Sets a chapter's read state by hand.
+  ///
+  /// Required by FR-014b, and not a nicety: marking every earlier
+  /// chapter read when a later one is finished is a guess, and it is
+  /// wrong for anyone who jumps to the newest chapter of a running
+  /// series — which is most people, most of the time. A guess that
+  /// cannot be undone is worse than no guess.
+  final void Function(Chapter chapter, {required bool read})? onSetRead;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +55,9 @@ class ChapterList extends StatelessWidget {
       itemBuilder: (BuildContext context, int index) => _ChapterRow(
         chapter: chapters[index],
         position: chapters.length - index,
+        read: finished.contains(chapters[index].id),
         onOpen: onOpen,
+        onSetRead: onSetRead,
       ),
     );
   }
@@ -44,12 +67,16 @@ class _ChapterRow extends StatelessWidget {
   const _ChapterRow({
     required this.chapter,
     required this.position,
+    required this.read,
     this.onOpen,
+    this.onSetRead,
   });
 
   final Chapter chapter;
   final int position;
+  final bool read;
   final void Function(Chapter chapter)? onOpen;
+  final void Function(Chapter chapter, {required bool read})? onSetRead;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +101,13 @@ class _ChapterRow extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       _primary(),
-                      style: t.type.body.copyWith(color: t.colour.onSurface),
+                      // Dimmed rather than struck through or hidden: a
+                      // read chapter is still a chapter someone may want
+                      // to reread, and it has to stay legible.
+                      style: t.type.body.copyWith(
+                        color:
+                            read ? t.colour.onSurfaceMuted : t.colour.onSurface,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -89,6 +122,12 @@ class _ChapterRow extends StatelessWidget {
                       ),
                   ],
                 ),
+              ),
+              if (onSetRead != null) _ReadToggle(
+                chapter: chapter,
+                label: _primary(),
+                read: read,
+                onSetRead: onSetRead!,
               ),
             ],
           ),
@@ -127,6 +166,50 @@ class _ChapterRow extends StatelessWidget {
         '${when.day.toString().padLeft(2, '0')}';
   }
 
-  String _label() =>
-      _secondary() == null ? _primary() : '${_primary()}, ${_secondary()}';
+  String _label() {
+    final String base =
+        _secondary() == null ? _primary() : '${_primary()}, ${_secondary()}';
+    // Said aloud, not only shown in a colour: a dimmed row is invisible
+    // to a screen reader and to anyone who cannot tell the two greys
+    // apart.
+    return read ? '$base, read' : base;
+  }
+}
+
+/// The read state, as the control that changes it.
+///
+/// One thing rather than two: an indicator beside a separate button
+/// would be two places to keep in agreement, and the state is small
+/// enough to be its own switch.
+class _ReadToggle extends StatelessWidget {
+  const _ReadToggle({
+    required this.chapter,
+    required this.label,
+    required this.read,
+    required this.onSetRead,
+  });
+
+  final Chapter chapter;
+  final String label;
+  final bool read;
+  final void Function(Chapter chapter, {required bool read}) onSetRead;
+
+  @override
+  Widget build(BuildContext context) {
+    final Tokens t = context.tokens;
+    return Pressable(
+      onPressed: () => onSetRead(chapter, read: !read),
+      // Named for the chapter it belongs to, so a screen reader does not
+      // announce three thousand identical switches.
+      semanticLabel: 'Mark $label as ${read ? 'unread' : 'read'}',
+      radius: t.radius.pill,
+      builder: (BuildContext context, bool highlighted) => Padding(
+        padding: EdgeInsets.all(t.spacing.snug),
+        child: Icon(
+          read ? Icons.check_circle : Icons.circle_outlined,
+          color: read ? t.colour.onSurface : t.colour.onSurfaceMuted,
+        ),
+      ),
+    );
+  }
 }

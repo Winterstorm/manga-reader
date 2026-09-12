@@ -92,8 +92,11 @@ The templates in `.specify/templates/` are already aligned with the constitution
 - [x] **The app runs on Android and on an iPhone**, browsing, searching and
       listing chapters from WeebCentral — a JavaScript extension shipped inside
       the binary, sandboxed and rate limited like any other
-- [ ] **There is no reader.** The app can find a chapter and cannot open one.
-      That is the next feature
+- [x] Feature 003 in progress: a chapter opens and is read, right to left by
+      default, paged or continuous, with zoom, keyboard and three tap zones.
+      Reading position survives a kill, the chapter list says what has been
+      read, and a title offers to continue. Verified on a physical iPhone.
+      US3 onwards (chapter boundaries, per-title settings, failures) is next
 - [x] Spec 002 written and planned — design system and application shell,
       visual direction chosen (ambient theming) and required to stay
       reversible

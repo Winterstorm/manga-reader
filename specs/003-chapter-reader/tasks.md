@@ -94,16 +94,16 @@ IDs are kept so existing references stay valid.
 
 ### Tests for User Story 2
 
-- [ ] T027 [P] [US2] [TEST] Write durability tests in `test/unit/reading_durability_test.dart`: a position is committed before the next page is shown, so a database opened fresh after a simulated kill sees the last page. The test must fail against any debounced implementation
-- [ ] T028 [P] [US2] [TEST] Write resume tests in `test/widget/reader_resume_test.dart`: reopening a chapter lands on its stored page, and resuming a title opens the most recently read chapter
-- [ ] T029 [P] [US2] [TEST] Write read-state tests in `test/widget/chapter_list_read_state_test.dart`: a finished chapter shows as read, finishing chapter 40 marks 1–39 read, and any of them can be set back to unread (FR-014a, FR-014b)
+- [X] T027 [P] [US2] [TEST] Write durability tests in `test/unit/reading_durability_test.dart`: a position is committed before the next page is shown, so a database opened fresh after a simulated kill sees the last page. The test must fail against any debounced implementation
+- [X] T028 [P] [US2] [TEST] Write resume tests in `test/widget/reader_resume_test.dart`: reopening a chapter lands on its stored page, and resuming a title opens the most recently read chapter
+- [X] T029 [P] [US2] [TEST] Write read-state tests in `test/widget/chapter_list_read_state_test.dart`: a finished chapter shows as read, finishing chapter 40 marks 1–39 read, and any of them can be set back to unread (FR-014a, FR-014b)
 
 ### Implementation for User Story 2
 
-- [ ] T030 [US2] Record the position on every page change from `lib/ui/reader/providers.dart`, unbatched and not awaited on the path that shows the next page (research R1)
-- [ ] T031 [US2] Implement `markEverythingBefore` in `lib/data/persistence/reading_progress_dao.dart`, taking the source's chapter order rather than chapter numbers — which repeat, skip and are absent
-- [ ] T032 [US2] Show read state in `lib/ui/detail/chapter_list.dart` and offer marking a chapter unread
-- [ ] T033 [US2] Offer "continue" on the detail screen in `lib/ui/detail/detail_screen.dart`, from the resume query
+- [X] T030 [US2] Record the position on every page change from `lib/ui/reader/providers.dart`, unbatched and not awaited on the path that shows the next page (research R1)
+- [X] T031 [US2] Implement `markEverythingBefore` in `lib/data/persistence/reading_progress_dao.dart`, taking the source's chapter order rather than chapter numbers — which repeat, skip and are absent
+- [X] T032 [US2] Show read state in `lib/ui/detail/chapter_list.dart` and offer marking a chapter unread
+- [X] T033 [US2] Offer "continue" on the detail screen in `lib/ui/detail/detail_screen.dart`, from the resume query
 
 **Checkpoint**: reading survives the app closing, and the chapter list says what has been read.
 

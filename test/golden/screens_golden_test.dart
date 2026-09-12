@@ -48,6 +48,8 @@ import 'package:manga_reader/ui/browse/browse_screen.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/detail/detail_screen.dart';
 import 'package:manga_reader/ui/detail/providers.dart';
+import 'package:manga_reader/domain/model/reading.dart';
+import 'package:manga_reader/ui/reader/providers.dart';
 import 'package:manga_reader/ui/search/providers.dart';
 import 'package:manga_reader/ui/search/search_screen.dart';
 import 'package:manga_reader/ui/settings/settings_screen.dart';
@@ -305,6 +307,17 @@ void main() {
                           'from a harbour that sank forty years ago.'))),
               chaptersProvider(titleId).overrideWith(
                   (Ref ref) async => Ok<List<Chapter>>(chapters())),
+              // Read state and the offer to continue are in the picture,
+              // because they are the parts of this screen a reader looks
+              // at first and the parts a golden is worth having for.
+              finishedChaptersProvider(titleId).overrideWith((Ref ref) async =>
+                  <ChapterId>{ChapterId(titleId, 'c1'), ChapterId(titleId, 'c0')}),
+              resumeProvider(titleId).overrideWith((Ref ref) async =>
+                  ReadingPosition(
+                    chapter: ChapterId(titleId, 'c2'),
+                    page: 4,
+                    updatedAt: DateTime.utc(2026, 9, 10),
+                  )),
             ],
           );
         });

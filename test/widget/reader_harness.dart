@@ -36,6 +36,12 @@ final Chapter chapterOne = Chapter(
   name: 'The Letter',
 );
 
+/// Older chapters of the same title, for the cases about what finishing
+/// one does to the ones behind it. Named for what they are in the
+/// source's listing, which is newest first.
+Chapter olderChapter(int n) =>
+    Chapter(id: ChapterId(titleId, 'c-old-$n'), number: n.toDouble());
+
 /// A one-pixel PNG, which is all a decoder needs to be satisfied.
 final Uint8List onePixelPng = Uint8List.fromList(<int>[
   0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
@@ -60,6 +66,7 @@ Widget readerHost({
   ReadingDirection direction = ReadingDirection.rightToLeft,
   ReadingPosition? position,
   int? startPage,
+  List<Chapter>? sequence,
 }) =>
     ProviderScope(
       overrides: [
@@ -75,8 +82,8 @@ Widget readerHost({
         ),
         chapterPositionProvider(chapterId)
             .overrideWith((Ref ref) async => position),
-        chapterSequenceProvider(titleId).overrideWith(
-            (Ref ref) async => ChapterSequence(<Chapter>[chapterOne])),
+        chapterSequenceProvider(titleId).overrideWith((Ref ref) async =>
+            ChapterSequence(sequence ?? <Chapter>[chapterOne])),
       ],
       child: MaterialApp(
         theme: AppTheme.build(brightness: Brightness.dark),
