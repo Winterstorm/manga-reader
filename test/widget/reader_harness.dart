@@ -67,6 +67,7 @@ Widget readerHost({
   ReadingPosition? position,
   int? startPage,
   List<Chapter>? sequence,
+  bool realProgress = false,
 }) =>
     ProviderScope(
       overrides: [
@@ -80,8 +81,12 @@ Widget readerHost({
             direction: direction,
           ),
         ),
-        chapterPositionProvider(chapterId)
-            .overrideWith((Ref ref) async => position),
+        // Omitted when the point of the test is the real read-back
+        // path: an override here answers the question the test is
+        // asking.
+        if (!realProgress)
+          chapterPositionProvider(chapterId)
+              .overrideWith((Ref ref) async => position),
         chapterSequenceProvider(titleId).overrideWith((Ref ref) async =>
             ChapterSequence(sequence ?? <Chapter>[chapterOne])),
       ],

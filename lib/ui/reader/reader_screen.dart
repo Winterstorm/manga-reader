@@ -81,6 +81,11 @@ class ReaderScreen extends ConsumerStatefulWidget {
 }
 
 class _ReaderScreenState extends ConsumerState<ReaderScreen> {
+  /// Held from `initState`, because it is needed in `dispose` and the
+  /// element is gone by then.
+  late final ProviderContainer _container =
+      ProviderScope.containerOf(context, listen: false);
+
   final ScrollController _scroll = ScrollController();
   PageController? _pager;
   PagePreloader? _preloader;
@@ -90,7 +95,44 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   bool _restored = false;
 
   @override
+  void initState() {
+    super.initState();
+    // Touches the container while there is still an element to find it
+    // from.
+    _container;
+  }
+
+  @override
   void dispose() {
+    // Everything derived from reading progress is stale the moment this
+    // screen goes away, and a family provider that resolved once keeps
+    // answering with what it learned then — for the life of the scope,
+    // which a route pop does not end. On a device that opened every
+    // chapter on the same page and left the chapter list claiming
+    // nothing had been read.
+    //
+    // Done here rather than after each write: while the reader is open
+    // it is the only thing that can see these, and it already knows.
+    // Refetching on every page turn would ask a three-thousand-chapter
+    // title for its whole read set each time a page is turned.
+    //
+    // And after the frame, not inside it: invalidating during disposal
+    // asks the scope to rebuild while the widget tree is locked.
+    final ProviderContainer container = _container;
+    final ChapterId chapter = widget.chapter;
+    final TitleId title = _title;
+    scheduleMicrotask(() {
+      try {
+        container
+          ..invalidate(chapterPositionProvider(chapter))
+          ..invalidate(resumeProvider(title))
+          ..invalidate(finishedChaptersProvider(title));
+      } on StateError {
+        // The whole scope went away with the screen — the app is
+        // closing, and there is nobody left to tell.
+      }
+    });
+
     _preloader?.cancel();
     _scroll.dispose();
     _pager?.dispose();
@@ -288,14 +330,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       return true;
     }
 
-    final bool answered = stored.when(
-      data: (ReadingPosition? _) => true,
-      loading: () => false,
-      // A position that cannot be read is not a reason to refuse the
-      // chapter. It opens at the beginning, which is where it would
-      // have opened anyway if nobody had read it.
-      error: (Object e, StackTrace s) => true,
-    );
+    // `isLoading`, not `when`. A provider that is refreshing holds its
+    // previous value and reports it through `when` as data — so asking
+    // `when` whether the answer is in gets "yes" and the *old* answer.
+    // That is how the reader opened every chapter on the page it had
+    // been told about once, whatever had happened since.
+    //
+    // An error counts as answered: a position that cannot be read is
+    // not a reason to refuse the chapter. It opens at the beginning,
+    // which is where it would have opened if nobody had read it.
+    final bool answered = !stored.isLoading;
     if (!answered) {
       return false;
     }
