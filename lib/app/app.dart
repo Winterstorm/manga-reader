@@ -14,10 +14,12 @@ import '../data/settings/appearance_store.dart';
 import '../data/source/registry/source_registry.dart';
 import '../ui/shell/density.dart';
 import '../ui/shell/focus.dart';
+import '../domain/model/chapter.dart';
 import '../domain/model/identifiers.dart';
 import '../domain/model/title.dart';
 import '../ui/browse/browse_screen.dart';
 import '../ui/detail/detail_screen.dart';
+import '../ui/reader/reader_screen.dart';
 import '../ui/search/search_screen.dart';
 import '../ui/settings/appearance_settings.dart';
 import '../ui/settings/providers.dart';
@@ -61,6 +63,19 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
         ),
       ),
     ),
+    reader: (
+      BuildContext context,
+      String sourceId,
+      String titleId,
+      String chapterId,
+    ) =>
+        ReaderScreen(
+          chapter: ChapterId(
+            TitleId(SourceId(sourceId), titleId),
+            chapterId,
+          ),
+          onClose: () => context.pop(),
+        ),
     settings: (BuildContext context) => SettingsScreen(
       onOpenSources: () => context.push(Routes.settingsSources),
       onOpenContent: () => context.push(Routes.settingsContent),
@@ -93,6 +108,13 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
     ) =>
         DetailScreen(
           titleId: TitleId(SourceId(sourceId), titleId),
+          onOpenChapter: (Chapter chapter) => context.push(
+            Routes.readerPath(
+              sourceId: sourceId,
+              titleId: titleId,
+              chapterId: chapter.id.value,
+            ),
+          ),
           // The cover flies only when the route says where it came from.
           heroTag: from == null
               ? null

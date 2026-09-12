@@ -14,6 +14,7 @@ library;
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:manga_reader/design/focus/pressable.dart';
+import 'package:manga_reader/ui/detail/chapter_label.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/domain/model/chapter.dart';
 
@@ -96,50 +97,18 @@ class _ChapterRow extends StatelessWidget {
     );
   }
 
-  /// What to call a chapter that may have told us nothing about itself.
-  String _primary() {
-    final double? number = chapter.number;
-    final String? name = chapter.name;
-    if (number != null && name != null) {
-      return '${_number(number)}  $name';
-    }
-    if (number != null) {
-      return _number(number);
-    }
-    if (name != null) {
-      return name;
-    }
-    // Neither.
-    //
-    // The first version returned a positional chapter number, and a
-    // golden caught what that means: a list holding a real chapter 1
-    // and an unnumbered one in fourth place rendered two rows both
-    // reading "Chapter 1". Feature 001 refused to invent a chapter
-    // number, and this had quietly reinvented it one layer up — worse,
-    // as a number that can collide with a real one.
-    //
-    // So the row says it has no number, and its position moves to the
-    // second line where it reads as a position rather than as a number.
-    return 'Unnumbered chapter';
-  }
-
-  /// True when the row's own title says nothing that tells two
-  /// chapters apart.
-  bool get _anonymous => chapter.number == null && chapter.name == null;
+  String _primary() => chapterLabel(chapter);
 
   String? _secondary() {
     final List<String> parts = <String>[
       // Marked as a position, not a number: `#4` cannot be mistaken for
       // chapter four the way "Chapter 4" can.
-      if (_anonymous) '#$position in this list',
+      ?chapterPositionLabel(chapter, position: position),
       if (chapter.scanlator != null) chapter.scanlator!,
       if (chapter.publishedAt != null) _date(chapter.publishedAt!),
     ];
     return parts.isEmpty ? null : parts.join('  ·  ');
   }
-
-  static String _number(double n) =>
-      n == n.roundToDouble() ? 'Chapter ${n.toInt()}' : 'Chapter $n';
 
   static String _date(DateTime when) {
     // clock.now(), not DateTime.now(), for the reason the rate limiter

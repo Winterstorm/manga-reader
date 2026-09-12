@@ -14,6 +14,15 @@ abstract final class Routes {
   static const String search = '/search';
   static const String title = '/title/:sourceId/:titleId';
   static const String settings = '/settings';
+  static const String reader =
+      '/title/:sourceId/:titleId/chapter/:chapterId';
+
+  static String readerPath({
+    required String sourceId,
+    required String titleId,
+    required String chapterId,
+  }) =>
+      '/title/$sourceId/$titleId/chapter/$chapterId';
   static const String settingsContent = '/settings/content';
   static const String settingsAppearance = '/settings/appearance';
   static const String settingsSources = '/settings/sources';
@@ -57,6 +66,12 @@ GoRouter buildRouter({
     String titleId,
     String? from,
   ) title,
+  required Widget Function(
+    BuildContext context,
+    String sourceId,
+    String titleId,
+    String chapterId,
+  ) reader,
   required Widget Function(BuildContext) settings,
   required Map<String, WidgetBuilder> settingsPages,
   required Widget Function(BuildContext, String sourceId) sourceSettings,
@@ -81,6 +96,15 @@ GoRouter buildRouter({
             state.pathParameters['sourceId']!,
             state.pathParameters['titleId']!,
             state.uri.queryParameters['from'],
+          ),
+        ),
+        GoRoute(
+          path: Routes.reader,
+          builder: (BuildContext context, GoRouterState state) => reader(
+            context,
+            state.pathParameters['sourceId']!,
+            state.pathParameters['titleId']!,
+            state.pathParameters['chapterId']!,
           ),
         ),
         GoRoute(

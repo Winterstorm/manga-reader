@@ -62,25 +62,25 @@ IDs are kept so existing references stay valid.
 
 ### Tests for User Story 1
 
-- [ ] T015 [P] [US1] [TEST] Write paged-reader tests in `test/widget/reader_paged_test.dart`: pages appear in the source's order, the position indicator says page and total, and a chapter of two hundred pages builds a handful of widgets rather than two hundred
-- [ ] T016 [P] [US1] [TEST] Write reading-direction tests in `test/widget/reader_direction_test.dart` asserting that scroll, tap zones, keyboard and motion all agree — a right-to-left title advances when the reader taps the leading band, and reversing the scroll without reversing the taps fails this test
-- [ ] T017 [P] [US1] [TEST] Write continuous-mode tests in `test/widget/reader_continuous_test.dart`: pages follow without a turn gesture, the position indicator still tracks, and the list is lazy
-- [ ] T018 [P] [US1] [TEST] Write zoom-and-pan tests in `test/widget/reader_zoom_test.dart`: at fit scale a horizontal drag turns the page, zoomed beyond fit the same drag pans and the page does not turn, and returning to fit restores turning (research R4)
-- [ ] T019 [P] [US1] [TEST] Write layout-stability tests in `test/widget/reader_layout_test.dart`: a page's space is reserved before it loads, so a page arriving moves nothing that is already on screen
+- [X] T015 [P] [US1] [TEST] Write paged-reader tests in `test/widget/reader_paged_test.dart`: pages appear in the source's order, the position indicator says page and total, and a chapter of two hundred pages builds a handful of widgets rather than two hundred
+- [X] T016 [P] [US1] [TEST] Write reading-direction tests in `test/widget/reader_direction_test.dart` asserting that scroll, tap zones, keyboard and motion all agree — a right-to-left title advances when the reader taps the leading band, and reversing the scroll without reversing the taps fails this test
+- [X] T017 [P] [US1] [TEST] Write continuous-mode tests in `test/widget/reader_continuous_test.dart`: pages follow without a turn gesture, the position indicator still tracks, and the list is lazy
+- [X] T018 [P] [US1] [TEST] Write zoom-and-pan tests in `test/widget/reader_zoom_test.dart`: at fit scale a horizontal drag turns the page, zoomed beyond fit the same drag pans and the page does not turn, and returning to fit restores turning (research R4)
+- [X] T019 [P] [US1] [TEST] Write layout-stability tests in `test/widget/reader_layout_test.dart`: a page's space is reserved before it loads, so a page arriving moves nothing that is already on screen
 
 ### Implementation for User Story 1
 
-- [ ] T020a [P] [US1] [TEST] [PERF] Write page-image tests in `test/unit/reader_image_test.dart`: a page is requested on the `pageImage` lane carrying the source's declared headers, its decode target is the size it will be displayed at and never its native size, and two pages of different display sizes are two cache keys — the defect feature 002 shipped and fixed in its cover path (SC-013, FR-019, FR-021)
-- [ ] T020b [US1] [PERF] Implement `lib/ui/reader/reader_image.dart` over feature 002's `HostImage`, with the decode width computed from the display size and the device pixel ratio. Not a second image path: a page and a cover differ in size and in nothing else, and a reader that opens its own client routes every page around the rate limiter the constitution requires (FR-019, FR-021)
-- [ ] T020 [US1] Implement `lib/ui/reader/page_view_model.dart` — one page's states: reserved, loading, loaded with known dimensions, failed
-- [ ] T021 [US1] [DESIGN] Implement `lib/ui/reader/paged_reader.dart` with `PageView.builder`, `reverse` driven by the title's direction, and `InteractiveViewer` per page whose zoom state enables or disables the page view's scrolling, **with every page drawn through `ReaderImage`**
-- [ ] T022 [US1] [DESIGN] Implement `lib/ui/reader/continuous_reader.dart` with a lazy vertical list over the same page list, **with every page drawn through `ReaderImage`**
-- [ ] T023 [US1] [DESIGN] Implement `lib/ui/reader/reader_chrome.dart` — position in chapter, chapter name, controls — from tokens, hidden by default
-- [ ] T024 [US1] [DESIGN] Implement the three tap zones in `lib/ui/reader/reader_screen.dart`: 30/40/30 from the spacing scale, mirrored by direction, and the whole surface summoning the chrome in continuous mode (research R10, FR-029b)
-- [ ] T025 [US1] Implement `lib/ui/reader/providers.dart` and `lib/ui/reader/reader_screen.dart`, wiring the source's `pages` call, the sequence and the preference into one surface
-- [ ] T056 [P] [US1] [PERF] [TEST] Add the preload test in `test/unit/preloader_test.dart`: exactly 3 forward and 1 back are requested, they go through the page-image lane, and a chapter change cancels them
-- [ ] T057 [US1] [PERF] Implement `lib/ui/reader/preloader.dart` with a cancellation token per chapter (research R5)
-- [ ] T026 [US1] Add the reader route in `lib/ui/shell/routes.dart` and its screen in `lib/app/app.dart`, and make a chapter row in `lib/ui/detail/chapter_list.dart` open it
+- [X] T020a [P] [US1] [TEST] [PERF] Write page-image tests in `test/unit/reader_image_test.dart`: a page is requested on the `pageImage` lane carrying the source's declared headers, its decode target is the size it will be displayed at and never its native size, and two pages of different display sizes are two cache keys — the defect feature 002 shipped and fixed in its cover path (SC-013, FR-019, FR-021)
+- [X] T020b [US1] [PERF] Implement `lib/ui/reader/reader_image.dart` over feature 002's `HostImage`, with the decode width computed from the display size and the device pixel ratio. Not a second image path: a page and a cover differ in size and in nothing else, and a reader that opens its own client routes every page around the rate limiter the constitution requires (FR-019, FR-021)
+- [X] T020 [US1] Implement `lib/ui/reader/page_view_model.dart` — one page's states: reserved, loading, loaded with known dimensions, failed
+- [X] T021 [US1] [DESIGN] Implement `lib/ui/reader/paged_reader.dart` with `PageView.builder`, `reverse` driven by the title's direction, and `InteractiveViewer` per page whose zoom state enables or disables the page view's scrolling, **with every page drawn through `ReaderImage`**
+- [X] T022 [US1] [DESIGN] Implement `lib/ui/reader/continuous_reader.dart` with a lazy vertical list over the same page list, **with every page drawn through `ReaderImage`**
+- [X] T023 [US1] [DESIGN] Implement `lib/ui/reader/reader_chrome.dart` — position in chapter, chapter name, controls — from tokens, hidden by default
+- [X] T024 [US1] [DESIGN] Implement the three tap zones in `lib/ui/reader/reader_screen.dart`: 30/40/30 from the spacing scale, mirrored by direction, and the whole surface summoning the chrome in continuous mode (research R10, FR-029b)
+- [X] T025 [US1] Implement `lib/ui/reader/providers.dart` and `lib/ui/reader/reader_screen.dart`, wiring the source's `pages` call, the sequence and the preference into one surface
+- [X] T056 [P] [US1] [PERF] [TEST] Add the preload test in `test/unit/preloader_test.dart`: exactly 3 forward and 1 back are requested, they go through the page-image lane, and a chapter change cancels them
+- [X] T057 [US1] [PERF] Implement `lib/ui/reader/preloader.dart` with a cancellation token per chapter (research R5)
+- [X] T026 [US1] Add the reader route in `lib/ui/shell/routes.dart` and its screen in `lib/app/app.dart`, and make a chapter row in `lib/ui/detail/chapter_list.dart` open it
 
 **Checkpoint**: a chapter can be read start to finish. This is the MVP and the first time anyone has read a page in this app.
 

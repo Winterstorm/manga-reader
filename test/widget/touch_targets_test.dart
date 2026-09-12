@@ -188,6 +188,14 @@ void main() {
         // palette, and its size is the density profile's tile size
         // rather than the target floor.
         'lib/ui/browse/cover_tile.dart',
+        // The reader's tap zones are thirds of the screen, not controls.
+        // They have no visual affordance to give a focus ring to, no
+        // size to hold to a floor — they are already vastly above it —
+        // and giving them one would draw a ring around a third of a
+        // page. They are named and announced for a screen reader, and
+        // the same intents are bound to the keyboard, which is what
+        // FR-026 and FR-027 actually ask for.
+        'lib/ui/reader/reader_screen.dart',
       },
     );
     expect(
