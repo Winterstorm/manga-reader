@@ -73,3 +73,6 @@ android/app/src/main/jniLibs/
 
 # Seeded design canvases are build output of design/directions/*.dc.html
 design/**/*-directions.html
+
+# Golden comparison output, not source.
+test/golden/failures/

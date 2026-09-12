@@ -11,6 +11,7 @@
 /// or a stack trace — which is checked, not trusted (FR-025).
 library;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:manga_reader/design/focus/pressable.dart';
 import 'package:manga_reader/design/motion/motion.dart';
@@ -229,7 +230,7 @@ class StalenessNote extends StatelessWidget {
         vertical: t.spacing.tight,
       ),
       child: Text(
-        'Saved ${_ago(DateTime.now().difference(retrievedAt))}, may be out of date',
+        'Saved ${_ago(clock.now().difference(retrievedAt))}, may be out of date',
         style: t.type.label.copyWith(color: t.colour.onSurfaceMuted),
       ),
     );

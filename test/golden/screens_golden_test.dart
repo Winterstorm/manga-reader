@@ -23,6 +23,8 @@ library;
 
 import 'dart:ui' as ui;
 
+import 'package:clock/clock.dart';
+
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -224,6 +226,15 @@ void main() {
         ),
       );
 
+  /// The moment these pictures are taken from.
+  ///
+  /// A screen that renders "10 days ago" from the system clock produces a
+  /// golden that passes on the day it was generated and fails on every
+  /// day after — which is a test failing for a reason that has nothing to
+  /// do with the design, the same category of noise the platform caveat
+  /// in README.md is about. It happened, on the first day after.
+  final Clock fixed = Clock.fixed(DateTime.utc(2026, 9, 11, 12));
+
   Future<void> capture(
     WidgetTester tester,
     Shot shot,
@@ -235,8 +246,10 @@ void main() {
     addTearDown(tester.view.reset);
     app = build(shot.treatments);
 
-    await tester.pumpWidget(frame(shot, child, overrides));
-    await tester.pumpAndSettle();
+    await withClock(fixed, () async {
+      await tester.pumpWidget(frame(shot, child, overrides));
+      await tester.pumpAndSettle();
+    });
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile(shot.path),

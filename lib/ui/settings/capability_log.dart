@@ -13,6 +13,7 @@
 /// is information; a blank screen is a bug.
 library;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_reader/data/persistence/database.dart';
@@ -67,7 +68,7 @@ class CapabilityLogScreen extends ConsumerWidget {
 /// Dates a person reads. A log that says "2026-09-11T08:14:02.331Z" is a
 /// log written for whoever wrote the code.
 String formatWhen(DateTime at, {DateTime? now}) {
-  final Duration ago = (now ?? DateTime.now()).difference(at);
+  final Duration ago = (now ?? clock.now()).difference(at);
   if (ago.inMinutes < 1) {
     return 'just now';
   }

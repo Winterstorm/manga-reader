@@ -13,6 +13,12 @@ comes first, and no test touches the network or a real source.
 
 **Labels**: `[TEST]` `[CONTRACT]` `[MIGRATION]` `[DESIGN]` `[A11Y]` `[EMPTY]` `[PERF]`
 
+**Numbering note**: T056 and T057 carry numbers from the polish range
+because that is where they were first written. The analysis pass moved
+them into User Story 1 — an MVP with no preloading waits for a download on
+every page turn, and the strategy below asks you to look at the MVP. Their
+IDs are kept so existing references stay valid.
+
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: can run in parallel — different files, no dependency on incomplete work
@@ -37,7 +43,7 @@ comes first, and no test touches the network or a real source.
 - [ ] T006 Implement `lib/data/persistence/reading_progress_dao.dart` — `recordPage`, `markFinished`, `markUnfinished`, `positionFor`, `resume`, `finishedIn` — with **no per-title record of any kind**, so the two cannot disagree (research R1, clarification 1)
 - [ ] T007 [P] [TEST] Write reading-preference tests in `test/unit/reading_preference_test.dart`: an unconfigured title reads right to left in paged mode, a configured one persists, one title's setting does not reach another, and an unrecognised stored value reads as the default rather than refusing the title
 - [ ] T008 Implement preference storage in `lib/data/persistence/reading_progress_dao.dart`, with `preferenceFor` never returning null
-- [ ] T009 [P] [TEST] Write the decoded-cache test in `test/unit/decoded_cache_test.dart`: the ceiling is 96 MB, it is what the app declared rather than the framework default, and decoding past it evicts the oldest
+- [ ] T009 [P] [TEST] Write the decoded-cache test in `test/unit/decoded_cache_test.dart`: the ceiling is 96 MB, it is what the app declared rather than the framework default, and decoding past it evicts the oldest — over a corpus of two hundred pages including one double-width spread, because the volume is what exhausts the ceiling and the spread is what makes a page count meaningless
 - [ ] T010 [DESIGN] Implement `lib/design/image/decoded_cache.dart` setting `imageCache.maximumSizeBytes` to 96 MB, and call it once at start-up from `lib/main.dart` — **not** when the reader opens, because a ceiling that applies to one screen is not a ceiling (research R6)
 - [ ] T011 [P] [TEST] Write chapter-sequence tests in `test/unit/chapter_sequence_test.dart`: next and previous resolve by the source's order and never by chapter number, the first and last chapters have no neighbour on one side, and the sequence is a snapshot that does not refetch
 - [ ] T012 Implement `lib/data/reader/chapter_sequence.dart` holding the title's chapter list, the current index, and neighbour lookup (research R8)
@@ -64,12 +70,16 @@ comes first, and no test touches the network or a real source.
 
 ### Implementation for User Story 1
 
+- [ ] T020a [P] [US1] [TEST] [PERF] Write page-image tests in `test/unit/reader_image_test.dart`: a page is requested on the `pageImage` lane carrying the source's declared headers, its decode target is the size it will be displayed at and never its native size, and two pages of different display sizes are two cache keys — the defect feature 002 shipped and fixed in its cover path (SC-013, FR-019, FR-021)
+- [ ] T020b [US1] [PERF] Implement `lib/ui/reader/reader_image.dart` over feature 002's `HostImage`, with the decode width computed from the display size and the device pixel ratio. Not a second image path: a page and a cover differ in size and in nothing else, and a reader that opens its own client routes every page around the rate limiter the constitution requires (FR-019, FR-021)
 - [ ] T020 [US1] Implement `lib/ui/reader/page_view_model.dart` — one page's states: reserved, loading, loaded with known dimensions, failed
-- [ ] T021 [US1] [DESIGN] Implement `lib/ui/reader/paged_reader.dart` with `PageView.builder`, `reverse` driven by the title's direction, and `InteractiveViewer` per page whose zoom state enables or disables the page view's scrolling
-- [ ] T022 [US1] [DESIGN] Implement `lib/ui/reader/continuous_reader.dart` with a lazy vertical list over the same page list
+- [ ] T021 [US1] [DESIGN] Implement `lib/ui/reader/paged_reader.dart` with `PageView.builder`, `reverse` driven by the title's direction, and `InteractiveViewer` per page whose zoom state enables or disables the page view's scrolling, **with every page drawn through `ReaderImage`**
+- [ ] T022 [US1] [DESIGN] Implement `lib/ui/reader/continuous_reader.dart` with a lazy vertical list over the same page list, **with every page drawn through `ReaderImage`**
 - [ ] T023 [US1] [DESIGN] Implement `lib/ui/reader/reader_chrome.dart` — position in chapter, chapter name, controls — from tokens, hidden by default
 - [ ] T024 [US1] [DESIGN] Implement the three tap zones in `lib/ui/reader/reader_screen.dart`: 30/40/30 from the spacing scale, mirrored by direction, and the whole surface summoning the chrome in continuous mode (research R10, FR-029b)
 - [ ] T025 [US1] Implement `lib/ui/reader/providers.dart` and `lib/ui/reader/reader_screen.dart`, wiring the source's `pages` call, the sequence and the preference into one surface
+- [ ] T056 [P] [US1] [PERF] [TEST] Add the preload test in `test/unit/preloader_test.dart`: exactly 3 forward and 1 back are requested, they go through the page-image lane, and a chapter change cancels them
+- [ ] T057 [US1] [PERF] Implement `lib/ui/reader/preloader.dart` with a cancellation token per chapter (research R5)
 - [ ] T026 [US1] Add the reader route in `lib/ui/shell/routes.dart` and its screen in `lib/app/app.dart`, and make a chapter row in `lib/ui/detail/chapter_list.dart` open it
 
 **Checkpoint**: a chapter can be read start to finish. This is the MVP and the first time anyone has read a page in this app.
@@ -135,6 +145,7 @@ comes first, and no test touches the network or a real source.
 ### Implementation for User Story 4
 
 - [ ] T042 [US4] [DESIGN] Implement the mode and direction controls in `lib/ui/reader/reader_chrome.dart`, writing through to the preference store
+- [ ] T043a [P] [US4] [TEST] Write rotation and resize tests in `test/widget/reader_resize_test.dart`: rotating the device or resizing the window keeps the current page in both modes
 - [ ] T043 [US4] Keep the current page across a mode change in `lib/ui/reader/reader_screen.dart` — a page index means the same thing in both surfaces, so the translation is identity and the test is what keeps it so
 
 **Checkpoint**: a manga reads like a manga and a comic like a comic.
@@ -149,8 +160,8 @@ comes first, and no test touches the network or a real source.
 
 ### Tests for User Story 5
 
-- [ ] T044 [P] [US5] [TEST] [EMPTY] Write per-page failure tests in `test/widget/reader_failure_test.dart`: one page failing leaves the rest readable, reports in its own space at the size the page would have occupied, and is retryable alone without refetching the chapter
-- [ ] T045 [P] [US5] [TEST] [EMPTY] Write catalogue coverage for the reader in `test/widget/reader_catalogue_test.dart`, enumerating every failure the contract can produce with an exhaustive switch so a ninth will not compile until it has a reader state
+- [ ] T044 [P] [US5] [TEST] [EMPTY] Write per-page failure tests in `test/widget/reader_failure_test.dart`: one page failing leaves the rest readable, reports in its own space at the size the page would have occupied, and is retryable alone without refetching the chapter; and that a chapter whose source has since been removed reaches the nullable path feature 002 already built rather than throwing
+- [ ] T045 [P] [US5] [TEST] [EMPTY] Write catalogue coverage for the reader in `test/widget/reader_catalogue_test.dart`, enumerating every failure the contract can produce with an exhaustive switch so a ninth will not compile until it has a reader state, and that nothing rendered carries a status code, an exception name or a stack trace (FR-025)
 - [ ] T046 [P] [US5] [TEST] [EMPTY] Write empty-chapter tests in `test/widget/reader_empty_test.dart`: a chapter whose pages come back empty shows the catalogue's new message, not a blank screen
 
 ### Implementation for User Story 5
@@ -172,6 +183,7 @@ comes first, and no test touches the network or a real source.
 
 - [ ] T049 [P] [US6] [TEST] [A11Y] Write keyboard tests in `test/widget/reader_keyboard_test.dart`: the forward key turns the page in the title's direction, the chrome is summonable without a pointer, and a whole chapter is readable with no taps
 - [ ] T050 [P] [US6] [TEST] [A11Y] Write semantics tests in `test/widget/reader_semantics_test.dart`: every page is announced with its position in the chapter, and every control in the chrome carries a name — reusing the nameless-button walk from `test/widget/semantics_test.dart`
+- [ ] T051a [P] [US6] [TEST] [A11Y] Write reduced-motion tests in `test/widget/reader_reduced_motion_test.dart`: with `disableAnimations` on, a chapter is readable start to finish, every page is visible rather than parked at zero opacity, and page turns still change the page. SC-010's other half — feature 002 found that collapsing a duration without reaching the end state leaves the app empty rather than still
 - [ ] T051 [P] [US6] [TEST] [A11Y] Write directional-pad tests asserting arrow keys and a pad produce the same intent, in `test/widget/reader_keyboard_test.dart`
 
 ### Implementation for User Story 6
@@ -187,13 +199,11 @@ comes first, and no test touches the network or a real source.
 
 - [ ] T054 [PERF] Add the first-page latency harness in `integration_test/reader_budget_test.dart` against the 1500 ms p95 budget, scripted so two runs are comparable, printing in debug and asserting only in profile (research R11)
 - [ ] T055 [PERF] Add the page-turn frame measurement to `integration_test/reader_budget_test.dart` using `watchPerformance` over a scripted read, against the device's refresh budget
-- [ ] T056 [P] [PERF] [TEST] Add the preload test in `test/unit/preloader_test.dart`: exactly 3 forward and 1 back are requested, they go through the page-image lane, and a chapter change cancels them
-- [ ] T057 [PERF] Implement `lib/ui/reader/preloader.dart` with a cancellation token per chapter (research R5)
 - [ ] T058 [P] Record budget misses to the existing denied-capability log from `lib/ui/reader/providers.dart` — first page over 1500 ms, and a visibly delayed page turn — rate-limited to once per chapter, with no per-frame counters (research R7)
 - [ ] T059 [P] [TEST] Assert in `test/unit/observability_test.dart` that the reader records at most one budget entry per chapter and writes no per-frame data, so the log stays readable and stays local
 - [ ] T060 [P] Document the reader in `docs/reader.md` from `contracts/` and `quickstart.md`, including the four things most likely to be got wrong
 - [ ] T061 Run the `quickstart.md` walkthrough end to end on a clean checkout and correct whatever it gets wrong, as features 001 and 002 each did
-- [ ] T062 Review the inventory `test/unit/motion_inventory_test.dart` produces for the reader and remove any animation whose role is defensible only on paper — the judgement FR-010 of feature 002 asks a person to make
+- [ ] T062 Review the inventory `test/unit/motion_inventory_test.dart` produces for the reader and remove any animation whose role is defensible only on paper — the judgement feature 002's "no animation without a job" requirement asks a person to make
 - [ ] T063 [PERF] **Stays open**: run `integration_test/reader_budget_test.dart` on a physical low-end Android device with `flutter drive --profile` and record the verdict in `specs/003-chapter-reader/plan.md`. The device does not exist yet; the harness reporting without asserting is the completed state of T054 and T055, and this task is the one that closes when hardware arrives
 
 ---

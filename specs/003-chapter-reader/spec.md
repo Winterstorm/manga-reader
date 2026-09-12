@@ -230,6 +230,18 @@ then with a screen reader running, without touching the screen.
   title that is still ongoing, versus one that is completed?
 - What happens when two pages fail and one succeeds between them?
 
+Two of these are deliberately answered without their own work, and the
+reasoning is recorded so it is a decision rather than an omission:
+
+- **A double-page spread among single pages** is a wide page. It needs no
+  special handling in either mode; what it costs is decoded bytes, and that
+  cost is bounded by the 96 MB ceiling — so it belongs in the ceiling's test
+  corpus rather than in a feature of its own.
+- **A chapter whose source has since been removed** reaches the nullable
+  source path feature 002 already built, which renders the catalogue's
+  "no sources" state rather than throwing. It is asserted where the other
+  failures are, not designed again.
+
 ## Empty States, Errors and Fallbacks *(mandatory — Principle III)*
 
 All wording comes from feature 001's message catalogue. The reader invents
@@ -350,7 +362,9 @@ of them blocks delivery of the feature that caused it.
 
 - **FR-017**: The reader MUST preload at least 3 pages forward and 1
   backward from the current page.
-- **FR-018**: Preloading MUST be cancelled when the reader leaves a chapter.
+- **FR-018**: Preloading MUST be cancelled when the reader leaves a chapter
+  — the named case of FR-010, kept separate because it is the one most
+  easily forgotten.
 - **FR-019**: Pages MUST be decoded at the resolution they are displayed at,
   never at their native resolution.
 - **FR-020**: The decoded image cache MUST NOT exceed **96 MB**, and pages
@@ -375,10 +389,6 @@ of them blocks delivery of the feature that caused it.
   distinguishable in what the reader says and offers.
 - **FR-025**: Nothing shown to a reader MUST contain a status code, an
   exception name or a stack trace.
-- **FR-030**: Feature 001's message catalogue MUST gain the two situations
-  the reader needs and does not have — a chapter with no pages, and the end
-  of the last chapter — rather than the reader writing wording of its own.
-
 **Reaching it without a thumb**
 
 - **FR-026**: Page turns MUST be operable by keyboard and by directional
@@ -400,6 +410,16 @@ of them blocks delivery of the feature that caused it.
 - **FR-031**: All motion in the reader MUST be built through the design
   system's motion factory with a declared role, and MUST respect the
   platform's reduced-motion setting.
+
+**Changing feature 001**
+
+This is the only requirement here that edits a completed feature, so it
+stands on its own rather than sitting between two about accessibility
+where it would be read past.
+
+- **FR-030**: Feature 001's message catalogue MUST gain the two situations
+  the reader needs and does not have — a chapter with no pages, and the end
+  of the last chapter — rather than the reader writing wording of its own.
 
 ### Key Entities
 
@@ -438,9 +458,15 @@ of them blocks delivery of the feature that caused it.
   in the reader and shows its catalogue message with at least one action.
 - **SC-007**: A chapter can be read start to finish with a keyboard alone,
   and again with a screen reader alone.
-- **SC-008**: Reading a chapter of two hundred pages never exceeds 96 MB of
-  decoded images, verified by a test that fills the cache and asserts
-  eviction rather than by inspection.
+- **SC-008**: Reading a chapter of two hundred pages, one of them a
+  double-width spread, never exceeds 96 MB of decoded images — verified by
+  a test that fills the cache and asserts eviction rather than by
+  inspection.
+- **SC-013**: Every page image is requested on the page-image lane with the
+  source's declared headers, and decoded at the size it is displayed at.
+  Verified structurally, because a second image path added later would
+  satisfy every other criterion here while routing the reader around the
+  rate limiting the constitution requires.
 - **SC-009**: A title's reading mode and direction survive closing the app
   and do not affect any other title.
 - **SC-011**: Reading several chapters of one title out of order and then

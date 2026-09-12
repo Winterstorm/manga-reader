@@ -11,6 +11,7 @@
 /// them here would undo that one layer up.
 library;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:manga_reader/design/focus/pressable.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
@@ -141,7 +142,12 @@ class _ChapterRow extends StatelessWidget {
       n == n.roundToDouble() ? 'Chapter ${n.toInt()}' : 'Chapter $n';
 
   static String _date(DateTime when) {
-    final Duration since = DateTime.now().difference(when);
+    // clock.now(), not DateTime.now(), for the reason the rate limiter
+    // gives: code whose output depends on the wall clock can only be
+    // tested by really waiting — or, as happened here, produces a golden
+    // image that passes on the day it was taken and fails on every day
+    // after it.
+    final Duration since = clock.now().difference(when);
     if (since.inDays < 1) {
       return 'today';
     }

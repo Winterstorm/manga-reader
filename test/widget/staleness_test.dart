@@ -7,8 +7,16 @@
 /// cost freshness, not access.
 ///
 /// So the age goes *beside* the content, never in front of it.
+///
+/// Ages are computed from `clock.now()` here, the same clock the widget
+/// reads. They used to come from `DateTime.now()` while the widget read
+/// the wall clock too, which agreed by luck; the moment the widget was
+/// made testable the two clocks diverged and every case in this file
+/// failed. A test that derives its expectation from a different clock
+/// than the code is a test that agrees until it does not.
 library;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
@@ -24,7 +32,7 @@ void main() {
     await tester.pumpWidget(host(Column(
       children: <Widget>[
         StalenessNote(
-          retrievedAt: DateTime.now().subtract(const Duration(hours: 3)),
+          retrievedAt: clock.now().subtract(const Duration(hours: 3)),
         ),
         const Text('The content itself'),
       ],
@@ -43,7 +51,7 @@ void main() {
     await tester.pumpWidget(host(Column(
       children: <Widget>[
         StalenessNote(
-          retrievedAt: DateTime.now().subtract(const Duration(days: 2)),
+          retrievedAt: clock.now().subtract(const Duration(days: 2)),
         ),
         const Text('The content itself'),
       ],
@@ -58,7 +66,7 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(host(Column(
       children: <Widget>[
-        StalenessNote(retrievedAt: DateTime.now()),
+        StalenessNote(retrievedAt: clock.now()),
         const Text('The content itself'),
       ],
     )));
@@ -84,7 +92,7 @@ void main() {
         // timestamp; "5 minutes ago" is an answer to the question the
         // reader actually has, which is whether to bother refreshing.
         await tester.pumpWidget(host(
-          StalenessNote(retrievedAt: DateTime.now().subtract(age.key)),
+          StalenessNote(retrievedAt: clock.now().subtract(age.key)),
         ));
         await tester.pump();
         expect(find.textContaining(age.value), findsOneWidget);

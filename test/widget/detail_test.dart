@@ -8,6 +8,7 @@ library;
 
 import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart' hide Title;
@@ -185,6 +186,31 @@ void main() {
       expect(find.text('Chapter 1'), findsOneWidget,
           reason: 'Two rows claim to be the same chapter.');
       expect(find.text('Unnumbered chapter'), findsOneWidget);
+    });
+
+    testWidgets('a date is read from the injected clock, not the wall clock',
+        (WidgetTester tester) async {
+      // Found by a golden that passed on the day it was generated and
+      // failed on the next one. A widget whose output depends on
+      // DateTime.now() cannot be photographed, and the same reasoning
+      // already put clock.now() in the rate limiter.
+      await tall(tester);
+      await withClock(Clock.fixed(DateTime.utc(2026, 9, 11, 12)), () async {
+        await tester.pumpWidget(host(
+          chapters: Ok<List<Chapter>>(<Chapter>[
+            Chapter(
+              id: ChapterId(titleId, 'x'),
+              number: 1,
+              name: 'One',
+              publishedAt: DateTime.utc(2026, 9, 1),
+            ),
+          ]),
+        ));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+      });
+
+      expect(find.textContaining('10 days ago'), findsOneWidget);
     });
 
     testWidgets('an absent date shows nothing rather than a guess',

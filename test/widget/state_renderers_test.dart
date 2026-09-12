@@ -2,6 +2,7 @@
 /// offers a way forward (FR-022, FR-025, SC-008).
 library;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
@@ -128,7 +129,7 @@ void main() {
     await tester.pumpWidget(host(
       Column(children: <Widget>[
         StalenessNote(
-            retrievedAt: DateTime.now().subtract(const Duration(hours: 3))),
+            retrievedAt: clock.now().subtract(const Duration(hours: 3))),
         const Text('the content itself'),
       ]),
     ));
