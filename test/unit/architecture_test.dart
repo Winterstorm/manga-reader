@@ -105,6 +105,26 @@ void main() {
     });
   });
 
+  group('the reading types stay plain', () {
+    test('lib/domain/model/reading.dart knows about nothing else', () {
+      // They are passed between the reader, the chapter list and the
+      // storage layer, so the moment they learn about any of those the
+      // other two inherit the dependency.
+      final String code = stripCommentsAndStrings(
+        File('lib/domain/model/reading.dart').readAsStringSync(),
+      );
+      for (final RegExp forbidden in <RegExp>[
+        RegExp(r'package:flutter/'),
+        RegExp(r'package:manga_reader/(data|engine|ui|design)/'),
+        RegExp(r'package:drift/'),
+      ]) {
+        expect(forbidden.hasMatch(code), isFalse,
+            reason: 'reading.dart must stay testable with no framework, no '
+                'database and no screen present');
+      }
+    });
+  });
+
   group('framework containment', () {
     test('the domain and the data layer stay free of Riverpod and widgets',
         () {

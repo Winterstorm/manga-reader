@@ -3128,6 +3128,850 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   }
 }
 
+class $ReadingPositionsTable extends ReadingPositions
+    with TableInfo<$ReadingPositionsTable, ReadingPositionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReadingPositionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleIdMeta = const VerificationMeta(
+    'titleId',
+  );
+  @override
+  late final GeneratedColumn<String> titleId = GeneratedColumn<String>(
+    'title_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chapterIdMeta = const VerificationMeta(
+    'chapterId',
+  );
+  @override
+  late final GeneratedColumn<String> chapterId = GeneratedColumn<String>(
+    'chapter_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<int> page = GeneratedColumn<int>(
+    'page',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _pageCountMeta = const VerificationMeta(
+    'pageCount',
+  );
+  @override
+  late final GeneratedColumn<int> pageCount = GeneratedColumn<int>(
+    'page_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _finishedMeta = const VerificationMeta(
+    'finished',
+  );
+  @override
+  late final GeneratedColumn<bool> finished = GeneratedColumn<bool>(
+    'finished',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("finished" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sourceId,
+    titleId,
+    chapterId,
+    page,
+    pageCount,
+    finished,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reading_positions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReadingPositionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('title_id')) {
+      context.handle(
+        _titleIdMeta,
+        titleId.isAcceptableOrUnknown(data['title_id']!, _titleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleIdMeta);
+    }
+    if (data.containsKey('chapter_id')) {
+      context.handle(
+        _chapterIdMeta,
+        chapterId.isAcceptableOrUnknown(data['chapter_id']!, _chapterIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_chapterIdMeta);
+    }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    }
+    if (data.containsKey('page_count')) {
+      context.handle(
+        _pageCountMeta,
+        pageCount.isAcceptableOrUnknown(data['page_count']!, _pageCountMeta),
+      );
+    }
+    if (data.containsKey('finished')) {
+      context.handle(
+        _finishedMeta,
+        finished.isAcceptableOrUnknown(data['finished']!, _finishedMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId, titleId, chapterId};
+  @override
+  ReadingPositionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReadingPositionRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      titleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_id'],
+      )!,
+      chapterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapter_id'],
+      )!,
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      )!,
+      pageCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page_count'],
+      ),
+      finished: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}finished'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ReadingPositionsTable createAlias(String alias) {
+    return $ReadingPositionsTable(attachedDatabase, alias);
+  }
+}
+
+class ReadingPositionRow extends DataClass
+    implements Insertable<ReadingPositionRow> {
+  final String sourceId;
+  final String titleId;
+  final String chapterId;
+
+  /// Zero-based index into the page list as the source returned it. Never
+  /// a chapter number and never a page label.
+  final int page;
+
+  /// How many pages the chapter had when last read. Null for a chapter
+  /// marked read by finishing a later one, which nobody has opened.
+  final int? pageCount;
+  final bool finished;
+  final DateTime updatedAt;
+  const ReadingPositionRow({
+    required this.sourceId,
+    required this.titleId,
+    required this.chapterId,
+    required this.page,
+    this.pageCount,
+    required this.finished,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    map['title_id'] = Variable<String>(titleId);
+    map['chapter_id'] = Variable<String>(chapterId);
+    map['page'] = Variable<int>(page);
+    if (!nullToAbsent || pageCount != null) {
+      map['page_count'] = Variable<int>(pageCount);
+    }
+    map['finished'] = Variable<bool>(finished);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ReadingPositionsCompanion toCompanion(bool nullToAbsent) {
+    return ReadingPositionsCompanion(
+      sourceId: Value(sourceId),
+      titleId: Value(titleId),
+      chapterId: Value(chapterId),
+      page: Value(page),
+      pageCount: pageCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pageCount),
+      finished: Value(finished),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ReadingPositionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReadingPositionRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      titleId: serializer.fromJson<String>(json['titleId']),
+      chapterId: serializer.fromJson<String>(json['chapterId']),
+      page: serializer.fromJson<int>(json['page']),
+      pageCount: serializer.fromJson<int?>(json['pageCount']),
+      finished: serializer.fromJson<bool>(json['finished']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'titleId': serializer.toJson<String>(titleId),
+      'chapterId': serializer.toJson<String>(chapterId),
+      'page': serializer.toJson<int>(page),
+      'pageCount': serializer.toJson<int?>(pageCount),
+      'finished': serializer.toJson<bool>(finished),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ReadingPositionRow copyWith({
+    String? sourceId,
+    String? titleId,
+    String? chapterId,
+    int? page,
+    Value<int?> pageCount = const Value.absent(),
+    bool? finished,
+    DateTime? updatedAt,
+  }) => ReadingPositionRow(
+    sourceId: sourceId ?? this.sourceId,
+    titleId: titleId ?? this.titleId,
+    chapterId: chapterId ?? this.chapterId,
+    page: page ?? this.page,
+    pageCount: pageCount.present ? pageCount.value : this.pageCount,
+    finished: finished ?? this.finished,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ReadingPositionRow copyWithCompanion(ReadingPositionsCompanion data) {
+    return ReadingPositionRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      titleId: data.titleId.present ? data.titleId.value : this.titleId,
+      chapterId: data.chapterId.present ? data.chapterId.value : this.chapterId,
+      page: data.page.present ? data.page.value : this.page,
+      pageCount: data.pageCount.present ? data.pageCount.value : this.pageCount,
+      finished: data.finished.present ? data.finished.value : this.finished,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingPositionRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('titleId: $titleId, ')
+          ..write('chapterId: $chapterId, ')
+          ..write('page: $page, ')
+          ..write('pageCount: $pageCount, ')
+          ..write('finished: $finished, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    sourceId,
+    titleId,
+    chapterId,
+    page,
+    pageCount,
+    finished,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReadingPositionRow &&
+          other.sourceId == this.sourceId &&
+          other.titleId == this.titleId &&
+          other.chapterId == this.chapterId &&
+          other.page == this.page &&
+          other.pageCount == this.pageCount &&
+          other.finished == this.finished &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ReadingPositionsCompanion extends UpdateCompanion<ReadingPositionRow> {
+  final Value<String> sourceId;
+  final Value<String> titleId;
+  final Value<String> chapterId;
+  final Value<int> page;
+  final Value<int?> pageCount;
+  final Value<bool> finished;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ReadingPositionsCompanion({
+    this.sourceId = const Value.absent(),
+    this.titleId = const Value.absent(),
+    this.chapterId = const Value.absent(),
+    this.page = const Value.absent(),
+    this.pageCount = const Value.absent(),
+    this.finished = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReadingPositionsCompanion.insert({
+    required String sourceId,
+    required String titleId,
+    required String chapterId,
+    this.page = const Value.absent(),
+    this.pageCount = const Value.absent(),
+    this.finished = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       titleId = Value(titleId),
+       chapterId = Value(chapterId);
+  static Insertable<ReadingPositionRow> custom({
+    Expression<String>? sourceId,
+    Expression<String>? titleId,
+    Expression<String>? chapterId,
+    Expression<int>? page,
+    Expression<int>? pageCount,
+    Expression<bool>? finished,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (titleId != null) 'title_id': titleId,
+      if (chapterId != null) 'chapter_id': chapterId,
+      if (page != null) 'page': page,
+      if (pageCount != null) 'page_count': pageCount,
+      if (finished != null) 'finished': finished,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReadingPositionsCompanion copyWith({
+    Value<String>? sourceId,
+    Value<String>? titleId,
+    Value<String>? chapterId,
+    Value<int>? page,
+    Value<int?>? pageCount,
+    Value<bool>? finished,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ReadingPositionsCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      titleId: titleId ?? this.titleId,
+      chapterId: chapterId ?? this.chapterId,
+      page: page ?? this.page,
+      pageCount: pageCount ?? this.pageCount,
+      finished: finished ?? this.finished,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (titleId.present) {
+      map['title_id'] = Variable<String>(titleId.value);
+    }
+    if (chapterId.present) {
+      map['chapter_id'] = Variable<String>(chapterId.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
+    if (pageCount.present) {
+      map['page_count'] = Variable<int>(pageCount.value);
+    }
+    if (finished.present) {
+      map['finished'] = Variable<bool>(finished.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingPositionsCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('titleId: $titleId, ')
+          ..write('chapterId: $chapterId, ')
+          ..write('page: $page, ')
+          ..write('pageCount: $pageCount, ')
+          ..write('finished: $finished, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReadingPreferencesTable extends ReadingPreferences
+    with TableInfo<$ReadingPreferencesTable, ReadingPreferenceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReadingPreferencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleIdMeta = const VerificationMeta(
+    'titleId',
+  );
+  @override
+  late final GeneratedColumn<String> titleId = GeneratedColumn<String>(
+    'title_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _modeMeta = const VerificationMeta('mode');
+  @override
+  late final GeneratedColumn<String> mode = GeneratedColumn<String>(
+    'mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _directionMeta = const VerificationMeta(
+    'direction',
+  );
+  @override
+  late final GeneratedColumn<String> direction = GeneratedColumn<String>(
+    'direction',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sourceId,
+    titleId,
+    mode,
+    direction,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reading_preferences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReadingPreferenceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('title_id')) {
+      context.handle(
+        _titleIdMeta,
+        titleId.isAcceptableOrUnknown(data['title_id']!, _titleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleIdMeta);
+    }
+    if (data.containsKey('mode')) {
+      context.handle(
+        _modeMeta,
+        mode.isAcceptableOrUnknown(data['mode']!, _modeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modeMeta);
+    }
+    if (data.containsKey('direction')) {
+      context.handle(
+        _directionMeta,
+        direction.isAcceptableOrUnknown(data['direction']!, _directionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_directionMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId, titleId};
+  @override
+  ReadingPreferenceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReadingPreferenceRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      titleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_id'],
+      )!,
+      mode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mode'],
+      )!,
+      direction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direction'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ReadingPreferencesTable createAlias(String alias) {
+    return $ReadingPreferencesTable(attachedDatabase, alias);
+  }
+}
+
+class ReadingPreferenceRow extends DataClass
+    implements Insertable<ReadingPreferenceRow> {
+  final String sourceId;
+  final String titleId;
+
+  /// `paged` or `continuous`. Stored as text rather than an index so a
+  /// reordering of the enum cannot silently change what a reader chose.
+  final String mode;
+
+  /// `rightToLeft` or `leftToRight`. Meaningless in continuous mode and
+  /// stored anyway, so switching back restores what was chosen.
+  final String direction;
+  final DateTime updatedAt;
+  const ReadingPreferenceRow({
+    required this.sourceId,
+    required this.titleId,
+    required this.mode,
+    required this.direction,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    map['title_id'] = Variable<String>(titleId);
+    map['mode'] = Variable<String>(mode);
+    map['direction'] = Variable<String>(direction);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ReadingPreferencesCompanion toCompanion(bool nullToAbsent) {
+    return ReadingPreferencesCompanion(
+      sourceId: Value(sourceId),
+      titleId: Value(titleId),
+      mode: Value(mode),
+      direction: Value(direction),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ReadingPreferenceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReadingPreferenceRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      titleId: serializer.fromJson<String>(json['titleId']),
+      mode: serializer.fromJson<String>(json['mode']),
+      direction: serializer.fromJson<String>(json['direction']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'titleId': serializer.toJson<String>(titleId),
+      'mode': serializer.toJson<String>(mode),
+      'direction': serializer.toJson<String>(direction),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ReadingPreferenceRow copyWith({
+    String? sourceId,
+    String? titleId,
+    String? mode,
+    String? direction,
+    DateTime? updatedAt,
+  }) => ReadingPreferenceRow(
+    sourceId: sourceId ?? this.sourceId,
+    titleId: titleId ?? this.titleId,
+    mode: mode ?? this.mode,
+    direction: direction ?? this.direction,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ReadingPreferenceRow copyWithCompanion(ReadingPreferencesCompanion data) {
+    return ReadingPreferenceRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      titleId: data.titleId.present ? data.titleId.value : this.titleId,
+      mode: data.mode.present ? data.mode.value : this.mode,
+      direction: data.direction.present ? data.direction.value : this.direction,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingPreferenceRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('titleId: $titleId, ')
+          ..write('mode: $mode, ')
+          ..write('direction: $direction, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(sourceId, titleId, mode, direction, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReadingPreferenceRow &&
+          other.sourceId == this.sourceId &&
+          other.titleId == this.titleId &&
+          other.mode == this.mode &&
+          other.direction == this.direction &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ReadingPreferencesCompanion
+    extends UpdateCompanion<ReadingPreferenceRow> {
+  final Value<String> sourceId;
+  final Value<String> titleId;
+  final Value<String> mode;
+  final Value<String> direction;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ReadingPreferencesCompanion({
+    this.sourceId = const Value.absent(),
+    this.titleId = const Value.absent(),
+    this.mode = const Value.absent(),
+    this.direction = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReadingPreferencesCompanion.insert({
+    required String sourceId,
+    required String titleId,
+    required String mode,
+    required String direction,
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       titleId = Value(titleId),
+       mode = Value(mode),
+       direction = Value(direction);
+  static Insertable<ReadingPreferenceRow> custom({
+    Expression<String>? sourceId,
+    Expression<String>? titleId,
+    Expression<String>? mode,
+    Expression<String>? direction,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (titleId != null) 'title_id': titleId,
+      if (mode != null) 'mode': mode,
+      if (direction != null) 'direction': direction,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReadingPreferencesCompanion copyWith({
+    Value<String>? sourceId,
+    Value<String>? titleId,
+    Value<String>? mode,
+    Value<String>? direction,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ReadingPreferencesCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      titleId: titleId ?? this.titleId,
+      mode: mode ?? this.mode,
+      direction: direction ?? this.direction,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (titleId.present) {
+      map['title_id'] = Variable<String>(titleId.value);
+    }
+    if (mode.present) {
+      map['mode'] = Variable<String>(mode.value);
+    }
+    if (direction.present) {
+      map['direction'] = Variable<String>(direction.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingPreferencesCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('titleId: $titleId, ')
+          ..write('mode: $mode, ')
+          ..write('direction: $direction, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3147,6 +3991,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DeniedCapabilityEventsTable deniedCapabilityEvents =
       $DeniedCapabilityEventsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $ReadingPositionsTable readingPositions = $ReadingPositionsTable(
+    this,
+  );
+  late final $ReadingPreferencesTable readingPreferences =
+      $ReadingPreferencesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3160,6 +4009,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedResponses,
     deniedCapabilityEvents,
     appSettings,
+    readingPositions,
+    readingPreferences,
   ];
 }
 
@@ -4911,6 +5762,467 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSetting,
       PrefetchHooks Function()
     >;
+typedef $$ReadingPositionsTableCreateCompanionBuilder =
+    ReadingPositionsCompanion Function({
+      required String sourceId,
+      required String titleId,
+      required String chapterId,
+      Value<int> page,
+      Value<int?> pageCount,
+      Value<bool> finished,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ReadingPositionsTableUpdateCompanionBuilder =
+    ReadingPositionsCompanion Function({
+      Value<String> sourceId,
+      Value<String> titleId,
+      Value<String> chapterId,
+      Value<int> page,
+      Value<int?> pageCount,
+      Value<bool> finished,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$ReadingPositionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReadingPositionsTable> {
+  $$ReadingPositionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titleId => $composableBuilder(
+    column: $table.titleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pageCount => $composableBuilder(
+    column: $table.pageCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get finished => $composableBuilder(
+    column: $table.finished,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReadingPositionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReadingPositionsTable> {
+  $$ReadingPositionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titleId => $composableBuilder(
+    column: $table.titleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pageCount => $composableBuilder(
+    column: $table.pageCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get finished => $composableBuilder(
+    column: $table.finished,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReadingPositionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReadingPositionsTable> {
+  $$ReadingPositionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get titleId =>
+      $composableBuilder(column: $table.titleId, builder: (column) => column);
+
+  GeneratedColumn<String> get chapterId =>
+      $composableBuilder(column: $table.chapterId, builder: (column) => column);
+
+  GeneratedColumn<int> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumn<int> get pageCount =>
+      $composableBuilder(column: $table.pageCount, builder: (column) => column);
+
+  GeneratedColumn<bool> get finished =>
+      $composableBuilder(column: $table.finished, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ReadingPositionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReadingPositionsTable,
+          ReadingPositionRow,
+          $$ReadingPositionsTableFilterComposer,
+          $$ReadingPositionsTableOrderingComposer,
+          $$ReadingPositionsTableAnnotationComposer,
+          $$ReadingPositionsTableCreateCompanionBuilder,
+          $$ReadingPositionsTableUpdateCompanionBuilder,
+          (
+            ReadingPositionRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ReadingPositionsTable,
+              ReadingPositionRow
+            >,
+          ),
+          ReadingPositionRow,
+          PrefetchHooks Function()
+        > {
+  $$ReadingPositionsTableTableManager(
+    _$AppDatabase db,
+    $ReadingPositionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReadingPositionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReadingPositionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReadingPositionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<String> titleId = const Value.absent(),
+                Value<String> chapterId = const Value.absent(),
+                Value<int> page = const Value.absent(),
+                Value<int?> pageCount = const Value.absent(),
+                Value<bool> finished = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReadingPositionsCompanion(
+                sourceId: sourceId,
+                titleId: titleId,
+                chapterId: chapterId,
+                page: page,
+                pageCount: pageCount,
+                finished: finished,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required String titleId,
+                required String chapterId,
+                Value<int> page = const Value.absent(),
+                Value<int?> pageCount = const Value.absent(),
+                Value<bool> finished = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReadingPositionsCompanion.insert(
+                sourceId: sourceId,
+                titleId: titleId,
+                chapterId: chapterId,
+                page: page,
+                pageCount: pageCount,
+                finished: finished,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReadingPositionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReadingPositionsTable,
+      ReadingPositionRow,
+      $$ReadingPositionsTableFilterComposer,
+      $$ReadingPositionsTableOrderingComposer,
+      $$ReadingPositionsTableAnnotationComposer,
+      $$ReadingPositionsTableCreateCompanionBuilder,
+      $$ReadingPositionsTableUpdateCompanionBuilder,
+      (
+        ReadingPositionRow,
+        BaseReferences<
+          _$AppDatabase,
+          $ReadingPositionsTable,
+          ReadingPositionRow
+        >,
+      ),
+      ReadingPositionRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ReadingPreferencesTableCreateCompanionBuilder =
+    ReadingPreferencesCompanion Function({
+      required String sourceId,
+      required String titleId,
+      required String mode,
+      required String direction,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ReadingPreferencesTableUpdateCompanionBuilder =
+    ReadingPreferencesCompanion Function({
+      Value<String> sourceId,
+      Value<String> titleId,
+      Value<String> mode,
+      Value<String> direction,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$ReadingPreferencesTableFilterComposer
+    extends Composer<_$AppDatabase, $ReadingPreferencesTable> {
+  $$ReadingPreferencesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titleId => $composableBuilder(
+    column: $table.titleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReadingPreferencesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReadingPreferencesTable> {
+  $$ReadingPreferencesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titleId => $composableBuilder(
+    column: $table.titleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mode => $composableBuilder(
+    column: $table.mode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReadingPreferencesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReadingPreferencesTable> {
+  $$ReadingPreferencesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get titleId =>
+      $composableBuilder(column: $table.titleId, builder: (column) => column);
+
+  GeneratedColumn<String> get mode =>
+      $composableBuilder(column: $table.mode, builder: (column) => column);
+
+  GeneratedColumn<String> get direction =>
+      $composableBuilder(column: $table.direction, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ReadingPreferencesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReadingPreferencesTable,
+          ReadingPreferenceRow,
+          $$ReadingPreferencesTableFilterComposer,
+          $$ReadingPreferencesTableOrderingComposer,
+          $$ReadingPreferencesTableAnnotationComposer,
+          $$ReadingPreferencesTableCreateCompanionBuilder,
+          $$ReadingPreferencesTableUpdateCompanionBuilder,
+          (
+            ReadingPreferenceRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ReadingPreferencesTable,
+              ReadingPreferenceRow
+            >,
+          ),
+          ReadingPreferenceRow,
+          PrefetchHooks Function()
+        > {
+  $$ReadingPreferencesTableTableManager(
+    _$AppDatabase db,
+    $ReadingPreferencesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReadingPreferencesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReadingPreferencesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReadingPreferencesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<String> titleId = const Value.absent(),
+                Value<String> mode = const Value.absent(),
+                Value<String> direction = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReadingPreferencesCompanion(
+                sourceId: sourceId,
+                titleId: titleId,
+                mode: mode,
+                direction: direction,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required String titleId,
+                required String mode,
+                required String direction,
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReadingPreferencesCompanion.insert(
+                sourceId: sourceId,
+                titleId: titleId,
+                mode: mode,
+                direction: direction,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReadingPreferencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReadingPreferencesTable,
+      ReadingPreferenceRow,
+      $$ReadingPreferencesTableFilterComposer,
+      $$ReadingPreferencesTableOrderingComposer,
+      $$ReadingPreferencesTableAnnotationComposer,
+      $$ReadingPreferencesTableCreateCompanionBuilder,
+      $$ReadingPreferencesTableUpdateCompanionBuilder,
+      (
+        ReadingPreferenceRow,
+        BaseReferences<
+          _$AppDatabase,
+          $ReadingPreferencesTable,
+          ReadingPreferenceRow
+        >,
+      ),
+      ReadingPreferenceRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4934,4 +6246,8 @@ class $AppDatabaseManager {
       );
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$ReadingPositionsTableTableManager get readingPositions =>
+      $$ReadingPositionsTableTableManager(_db, _db.readingPositions);
+  $$ReadingPreferencesTableTableManager get readingPreferences =>
+      $$ReadingPreferencesTableTableManager(_db, _db.readingPreferences);
 }

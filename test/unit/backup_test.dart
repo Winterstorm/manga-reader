@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_reader/data/cache/response_cache.dart';
 import 'package:manga_reader/data/persistence/backup_contribution.dart';
 import 'package:manga_reader/data/persistence/database.dart';
+import 'package:manga_reader/data/persistence/reading_progress_dao.dart';
+import 'package:manga_reader/domain/model/reading.dart';
 import 'package:manga_reader/data/persistence/source_preference_dao.dart';
 import 'package:manga_reader/domain/model/identifiers.dart';
 
@@ -136,5 +138,59 @@ void main() {
     final Map<String, Object?> after =
         jsonDecode(jsonEncode(before)) as Map<String, Object?>;
     expect(jsonEncode(after), jsonEncode(before));
+  });
+
+  group('reading joins the export', () {
+    test('positions and preferences are exported', () async {
+      final ReadingProgressDao dao = ReadingProgressDao(source);
+      const SourceId example = SourceId('io.example');
+      final TitleId title = TitleId(example, 't1');
+      await dao.recordPage(ChapterId(title, 'c1'), page: 7, pageCount: 20);
+      await dao.setPreference(title, direction: ReadingDirection.leftToRight);
+
+      final Map<String, Object?> backup = await SourceLayerBackup(source).export();
+      final List<Object?> positions =
+          backup['readingPositions']! as List<Object?>;
+      expect(positions, hasLength(1));
+      expect((positions.single as Map<String, Object?>)['page'], 7);
+      expect(backup['readingPreferences'], hasLength(1));
+    });
+
+    test('a backup written before reading existed still restores', () async {
+      // Version 1 files have none of these sections. Refusing them would
+      // punish a reader for having backed up early.
+      await SourceLayerBackup(source).restoreReading(<String, Object?>{
+        'version': 1,
+        'packages': <Object?>[],
+        'sources': <Object?>[],
+        'preferences': <String, Object?>{},
+      });
+      // Nothing thrown, and nothing invented.
+      final List<QueryRow> rows =
+          await source.customSelect('SELECT * FROM reading_positions').get();
+      expect(rows, isEmpty);
+    });
+
+    test('a restored position comes back intact', () async {
+      await SourceLayerBackup(source).restoreReading(<String, Object?>{
+        'readingPositions': <Object?>[
+          <String, Object?>{
+            'sourceId': 'io.example',
+            'titleId': 't1',
+            'chapterId': 'c9',
+            'page': 12,
+            'pageCount': 30,
+            'finished': true,
+            'updatedAt': '2026-09-11T12:00:00.000Z',
+          },
+        ],
+      });
+
+      final ReadingPosition restored = (await ReadingProgressDao(source)
+          .positionFor(ChapterId(
+              TitleId(const SourceId('io.example'), 't1'), 'c9')))!;
+      expect(restored.page, 12);
+      expect(restored.finished, isTrue);
+    });
   });
 }

@@ -18,6 +18,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'app/app.dart';
 import 'app/di.dart';
+import 'design/image/decoded_cache.dart';
 import 'ui/browse/providers.dart';
 
 /// The source that ships inside the app (settled decision 5).
@@ -25,6 +26,9 @@ const String bundledSourcePackage = 'com.weebcentral';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Before anything decodes an image, and for the whole app rather than
+  // for one screen (FR-020a).
+  configureDecodedImageCache();
   final Directory support = await getApplicationSupportDirectory();
   final AppComponents components = AppComponents.build(
     executor: await openDatabase(support),

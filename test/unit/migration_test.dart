@@ -13,6 +13,8 @@ library;
 
 // drift exports isNull/isNotNull as SQL expression builders, which collide
 // with the matchers of the same name. The matchers win here.
+import 'dart:io';
+
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,9 +51,71 @@ void main() {
       'cached_responses',
       'denied_capability_events',
       'app_settings',
+      'reading_positions',
+      'reading_preferences',
     ]) {
       expect(tables, contains(expected));
     }
+  });
+
+  test('a v2 database upgrades to v3 without losing what it held', () async {
+    // The migration-from-previous-version case Principle IX requires, and
+    // the harness this file was written to be ready for. A v2 database is
+    // built by hand — the shape a released build actually wrote — and the
+    // assertion is that its rows survive and the new tables arrive usable.
+    // On a file, not in memory: an in-memory database cannot be closed
+    // and reopened, and reopening is the whole event being tested — a
+    // migration happens when a device starts an app whose schema moved.
+    final Directory dir = Directory.systemTemp.createTempSync('migration');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final File file = File('${dir.path}/app.sqlite');
+
+    final AppDatabase old = AppDatabase(NativeDatabase(file));
+    // Force v2's shape: everything v3 adds, dropped.
+    await old.customStatement('DROP TABLE IF EXISTS reading_positions');
+    await old.customStatement('DROP TABLE IF EXISTS reading_preferences');
+    await old.customStatement('PRAGMA user_version = 2');
+    await old.into(old.appSettings).insert(
+          AppSettingsCompanion.insert(key: 'showAdultSources', value: 'true'),
+        );
+    await old.into(old.installedPackages).insert(
+          InstalledPackagesCompanion.insert(
+            packageId: 'com.example.survivor',
+            name: 'Survivor',
+            version: '1.0.0',
+            requiredHostApi: '1.0.0',
+          ),
+        );
+    await old.close();
+
+    // Reopening runs the migration.
+    final AppDatabase upgraded = AppDatabase(NativeDatabase(file));
+    addTearDown(upgraded.close);
+
+    final List<QueryRow> tables = await upgraded
+        .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
+        .get();
+    final Set<String> names =
+        tables.map((QueryRow r) => r.read<String>('name')).toSet();
+    expect(names, containsAll(<String>['reading_positions',
+                                       'reading_preferences']));
+
+    // What was there is still there, unchanged.
+    final AppSetting setting =
+        await (upgraded.select(upgraded.appSettings)).getSingle();
+    expect(setting.value, 'true');
+    final InstalledPackage package =
+        await (upgraded.select(upgraded.installedPackages)).getSingle();
+    expect(package.packageId, 'com.example.survivor');
+
+    // And the new tables are usable rather than merely present.
+    await upgraded.customStatement(
+      'INSERT INTO reading_positions (source_id, title_id, chapter_id, page, '
+      "finished, updated_at) VALUES ('s', 't', 'c', 3, 0, 0)",
+    );
+    final List<QueryRow> positions =
+        await upgraded.customSelect('SELECT page FROM reading_positions').get();
+    expect(positions.single.read<int>('page'), 3);
   });
 
   test('a source cannot be registered twice under the same identifier',

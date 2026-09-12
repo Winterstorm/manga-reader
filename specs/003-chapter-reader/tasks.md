@@ -28,8 +28,8 @@ IDs are kept so existing references stay valid.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the feature's directories — `lib/ui/reader/`, `lib/data/reader/`, `lib/design/image/` — and add `lib/domain/model/reading.dart` with `ReadingMode`, `ReadingDirection` and `ReadingPosition` as plain domain types with no persistence and no Flutter import
-- [ ] T002 [P] [TEST] Write the architecture guard extension in `test/unit/architecture_test.dart`: `lib/domain/model/reading.dart` imports no Flutter and no `lib/data`, so the reading types stay usable in a test with no framework present
+- [X] T001 Create the feature's directories — `lib/ui/reader/`, `lib/data/reader/`, `lib/design/image/` — and add `lib/domain/model/reading.dart` with `ReadingMode`, `ReadingDirection` and `ReadingPosition` as plain domain types with no persistence and no Flutter import
+- [X] T002 [P] [TEST] Write the architecture guard extension in `test/unit/architecture_test.dart`: `lib/domain/model/reading.dart` imports no Flutter and no `lib/data`, so the reading types stay usable in a test with no framework present
 
 ---
 
@@ -37,18 +37,18 @@ IDs are kept so existing references stay valid.
 
 **These are the pieces more than one story needs. Nothing below Phase 2 can start until they are done.**
 
-- [ ] T003 [P] [TEST] [MIGRATION] Write the migration test in `test/unit/migration_test.dart` for v2 → v3: write real v2 data, migrate, assert every existing row survives intact and the two new tables are usable. It must fail before the tables exist
-- [ ] T004 [MIGRATION] Add `ReadingPositions` and `ReadingPreferences` to `lib/data/persistence/tables.dart` and bump `lib/data/persistence/database.dart` to schema v3 with the additive migration from `data-model.md`
-- [ ] T005 [P] [TEST] Write reading-progress tests in `test/unit/reading_progress_test.dart` covering the contract in `contracts/reading-progress.md`: a position per chapter, `resume` as a query over them, reading chapter 5 then 3 resuming at 3, and a title never opened returning null
-- [ ] T006 Implement `lib/data/persistence/reading_progress_dao.dart` — `recordPage`, `markFinished`, `markUnfinished`, `positionFor`, `resume`, `finishedIn` — with **no per-title record of any kind**, so the two cannot disagree (research R1, clarification 1)
-- [ ] T007 [P] [TEST] Write reading-preference tests in `test/unit/reading_preference_test.dart`: an unconfigured title reads right to left in paged mode, a configured one persists, one title's setting does not reach another, and an unrecognised stored value reads as the default rather than refusing the title
-- [ ] T008 Implement preference storage in `lib/data/persistence/reading_progress_dao.dart`, with `preferenceFor` never returning null
-- [ ] T009 [P] [TEST] Write the decoded-cache test in `test/unit/decoded_cache_test.dart`: the ceiling is 96 MB, it is what the app declared rather than the framework default, and decoding past it evicts the oldest — over a corpus of two hundred pages including one double-width spread, because the volume is what exhausts the ceiling and the spread is what makes a page count meaningless
-- [ ] T010 [DESIGN] Implement `lib/design/image/decoded_cache.dart` setting `imageCache.maximumSizeBytes` to 96 MB, and call it once at start-up from `lib/main.dart` — **not** when the reader opens, because a ceiling that applies to one screen is not a ceiling (research R6)
-- [ ] T011 [P] [TEST] Write chapter-sequence tests in `test/unit/chapter_sequence_test.dart`: next and previous resolve by the source's order and never by chapter number, the first and last chapters have no neighbour on one side, and the sequence is a snapshot that does not refetch
-- [ ] T012 Implement `lib/data/reader/chapter_sequence.dart` holding the title's chapter list, the current index, and neighbour lookup (research R8)
-- [ ] T013 [EMPTY] Add the two missing situations to feature 001's catalogue in `lib/domain/messages/source_messages.dart` — a chapter whose pages come back empty, and the end of the last chapter (FR-030). `catalogue_coverage_test` will fail to compile until both have a screen, which is the point
-- [ ] T014 [P] Add `ReadingPositions` and `ReadingPreferences` to the export in `lib/data/persistence/backup_contribution.dart`, bump the backup version, and extend `test/unit/backup_test.dart` so an older backup without these sections still restores
+- [X] T003 [P] [TEST] [MIGRATION] Write the migration test in `test/unit/migration_test.dart` for v2 → v3: write real v2 data, migrate, assert every existing row survives intact and the two new tables are usable. It must fail before the tables exist
+- [X] T004 [MIGRATION] Add `ReadingPositions` and `ReadingPreferences` to `lib/data/persistence/tables.dart` and bump `lib/data/persistence/database.dart` to schema v3 with the additive migration from `data-model.md`
+- [X] T005 [P] [TEST] Write reading-progress tests in `test/unit/reading_progress_test.dart` covering the contract in `contracts/reading-progress.md`: a position per chapter, `resume` as a query over them, reading chapter 5 then 3 resuming at 3, and a title never opened returning null
+- [X] T006 Implement `lib/data/persistence/reading_progress_dao.dart` — `recordPage`, `markFinished`, `markUnfinished`, `positionFor`, `resume`, `finishedIn` — with **no per-title record of any kind**, so the two cannot disagree (research R1, clarification 1)
+- [X] T007 [P] [TEST] Write reading-preference tests in `test/unit/reading_preference_test.dart`: an unconfigured title reads right to left in paged mode, a configured one persists, one title's setting does not reach another, and an unrecognised stored value reads as the default rather than refusing the title
+- [X] T008 Implement preference storage in `lib/data/persistence/reading_progress_dao.dart`, with `preferenceFor` never returning null
+- [X] T009 [P] [TEST] Write the decoded-cache test in `test/unit/decoded_cache_test.dart`: the ceiling is 96 MB, it is what the app declared rather than the framework default, and decoding past it evicts the oldest — over a corpus of two hundred pages including one double-width spread, because the volume is what exhausts the ceiling and the spread is what makes a page count meaningless
+- [X] T010 [DESIGN] Implement `lib/design/image/decoded_cache.dart` setting `imageCache.maximumSizeBytes` to 96 MB, and call it once at start-up from `lib/main.dart` — **not** when the reader opens, because a ceiling that applies to one screen is not a ceiling (research R6)
+- [X] T011 [P] [TEST] Write chapter-sequence tests in `test/unit/chapter_sequence_test.dart`: next and previous resolve by the source's order and never by chapter number, the first and last chapters have no neighbour on one side, and the sequence is a snapshot that does not refetch
+- [X] T012 Implement `lib/data/reader/chapter_sequence.dart` holding the title's chapter list, the current index, and neighbour lookup (research R8)
+- [X] T013 [EMPTY] Add the two missing situations to feature 001's catalogue in `lib/domain/messages/source_messages.dart` — a chapter whose pages come back empty, and the end of the last chapter (FR-030). `catalogue_coverage_test` will fail to compile until both have a screen, which is the point
+- [X] T014 [P] Add `ReadingPositions` and `ReadingPreferences` to the export in `lib/data/persistence/backup_contribution.dart`, bump the backup version, and extend `test/unit/backup_test.dart` so an older backup without these sections still restores
 
 **Checkpoint**: the data exists, the ceiling is declared, the catalogue is complete. No screen yet.
 

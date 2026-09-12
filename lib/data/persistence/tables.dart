@@ -156,3 +156,57 @@ class DeniedCapabilityEvents extends Table {
   TextColumn get attempt => text()();
   DateTimeColumn get at => dateTime().withDefault(currentDateAndTime)();
 }
+
+/// How far into a chapter someone got.
+///
+/// One row per chapter ever opened, and **no per-title row anywhere**.
+/// Where a title resumes from is a query over these — the most recently
+/// updated — rather than a second record that could disagree with them.
+/// The project has already paid once for two copies of one truth.
+@DataClassName('ReadingPositionRow')
+class ReadingPositions extends Table {
+  TextColumn get sourceId => text()();
+  TextColumn get titleId => text()();
+  TextColumn get chapterId => text()();
+
+  /// Zero-based index into the page list as the source returned it. Never
+  /// a chapter number and never a page label.
+  IntColumn get page => integer().withDefault(const Constant(0))();
+
+  /// How many pages the chapter had when last read. Null for a chapter
+  /// marked read by finishing a later one, which nobody has opened.
+  IntColumn get pageCount => integer().nullable()();
+
+  BoolColumn get finished => boolean().withDefault(const Constant(false))();
+
+  DateTimeColumn get updatedAt =>
+      dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey =>
+      <Column<Object>>{sourceId, titleId, chapterId};
+}
+
+/// How one title is read.
+///
+/// The table holds departures from the default, so a fresh install has no
+/// rows and still behaves correctly: absent means right to left, paged.
+@DataClassName('ReadingPreferenceRow')
+class ReadingPreferences extends Table {
+  TextColumn get sourceId => text()();
+  TextColumn get titleId => text()();
+
+  /// `paged` or `continuous`. Stored as text rather than an index so a
+  /// reordering of the enum cannot silently change what a reader chose.
+  TextColumn get mode => text()();
+
+  /// `rightToLeft` or `leftToRight`. Meaningless in continuous mode and
+  /// stored anyway, so switching back restores what was chosen.
+  TextColumn get direction => text()();
+
+  DateTimeColumn get updatedAt =>
+      dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{sourceId, titleId};
+}

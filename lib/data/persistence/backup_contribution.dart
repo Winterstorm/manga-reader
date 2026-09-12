@@ -16,6 +16,7 @@
 /// (FR-042).
 library;
 
+import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 
 import '../../domain/model/identifiers.dart';
@@ -26,7 +27,7 @@ import 'tables.dart';
 /// Bumped when the shape changes. A later version must be able to read what
 /// an earlier one wrote (FR-037), which is why the number travels with the
 /// data rather than being inferred.
-const int kSourceBackupVersion = 1;
+const int kSourceBackupVersion = 2;
 
 class RestoredSource {
   const RestoredSource({
@@ -103,7 +104,94 @@ class SourceLayerBackup {
           },
       ],
       'preferences': preferences,
+      // Reading is the thing in this app a person would be most upset to
+      // lose — months of it — and the most obviously theirs, which is the
+      // argument for the export existing at all. Added at backup version
+      // 2; a reader of an older file finds these absent and restores what
+      // it does have, rather than refusing the file.
+      'readingPositions': <Map<String, Object?>>[
+        for (final ReadingPositionRow r
+            in await _db.select(_db.readingPositions).get())
+          <String, Object?>{
+            'sourceId': r.sourceId,
+            'titleId': r.titleId,
+            'chapterId': r.chapterId,
+            'page': r.page,
+            'pageCount': r.pageCount,
+            'finished': r.finished,
+            'updatedAt': r.updatedAt.toUtc().toIso8601String(),
+          },
+      ],
+      'readingPreferences': <Map<String, Object?>>[
+        for (final ReadingPreferenceRow r
+            in await _db.select(_db.readingPreferences).get())
+          <String, Object?>{
+            'sourceId': r.sourceId,
+            'titleId': r.titleId,
+            'mode': r.mode,
+            'direction': r.direction,
+          },
+      ],
     };
+  }
+
+  /// Puts reading back, tolerating a backup written before it existed.
+  ///
+  /// Absent sections are not an error: version 1 files have none of this
+  /// and restoring one must still work.
+  Future<void> restoreReading(Map<String, Object?> backup) async {
+    final Object? positions = backup['readingPositions'];
+    if (positions is List<Object?>) {
+      for (final Object? entry in positions) {
+        if (entry is! Map<String, Object?>) {
+          continue;
+        }
+        final String? sourceId = entry['sourceId'] as String?;
+        final String? titleId = entry['titleId'] as String?;
+        final String? chapterId = entry['chapterId'] as String?;
+        if (sourceId == null || titleId == null || chapterId == null) {
+          continue;
+        }
+        await _db.into(_db.readingPositions).insertOnConflictUpdate(
+              ReadingPositionsCompanion.insert(
+                sourceId: sourceId,
+                titleId: titleId,
+                chapterId: chapterId,
+                page: Value<int>(entry['page'] is int ? entry['page']! as int : 0),
+                pageCount: Value<int?>(entry['pageCount'] as int?),
+                finished: Value<bool>(entry['finished'] == true),
+                updatedAt: Value<DateTime>(
+                  DateTime.tryParse('${entry['updatedAt']}') ?? clock.now(),
+                ),
+              ),
+            );
+      }
+    }
+
+    final Object? preferences = backup['readingPreferences'];
+    if (preferences is List<Object?>) {
+      for (final Object? entry in preferences) {
+        if (entry is! Map<String, Object?>) {
+          continue;
+        }
+        final String? sourceId = entry['sourceId'] as String?;
+        final String? titleId = entry['titleId'] as String?;
+        final String? mode = entry['mode'] as String?;
+        final String? direction = entry['direction'] as String?;
+        if (sourceId == null || titleId == null ||
+            mode == null || direction == null) {
+          continue;
+        }
+        await _db.into(_db.readingPreferences).insertOnConflictUpdate(
+              ReadingPreferencesCompanion.insert(
+                sourceId: sourceId,
+                titleId: titleId,
+                mode: mode,
+                direction: direction,
+              ),
+            );
+      }
+    }
   }
 
   /// Restores as much as it can and reports the rest.

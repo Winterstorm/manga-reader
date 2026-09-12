@@ -14,6 +14,8 @@ part 'database.g.dart';
     CachedResponses,
     DeniedCapabilityEvents,
     AppSettings,
+    ReadingPositions,
+    ReadingPreferences,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -22,7 +24,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bumped only alongside a migration tested forward against real data
   /// written by the previous version (Principle IX).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -35,6 +37,13 @@ class AppDatabase extends _$AppDatabase {
             // restoring a backup of source preferences cannot alter the
             // user's app-wide choices.
             await m.createTable(appSettings);
+          }
+          if (from < 3) {
+            // v3 gave reading its own storage. Additive only: no existing
+            // table is touched, so a v2 database upgrades by gaining two
+            // empty tables and losing nothing.
+            await m.createTable(readingPositions);
+            await m.createTable(readingPreferences);
           }
         },
         beforeOpen: (OpeningDetails details) async {

@@ -50,6 +50,21 @@ enum EmptySituation {
   everySourceHiddenByContentSetting,
   restoredPackageUnavailable,
 
+  /// A chapter that exists and has nothing in it.
+  ///
+  /// Common rather than exotic: a chapter often appears in a listing
+  /// before its pages are uploaded. It is emphatically not a failure,
+  /// and showing it as one would tell a reader a source is broken when
+  /// it is simply early.
+  chapterHasNoPages,
+
+  /// The end of the last chapter a source has.
+  ///
+  /// Not an error and not an empty result: the reader has arrived
+  /// somewhere, and needs to be told so rather than finding that
+  /// nothing happens.
+  endOfLastChapter,
+
   /// Nothing to browse at all: no embedded source and nothing
   /// installed.
   ///
@@ -161,6 +176,22 @@ abstract final class SourceMessages {
                 'hiding them.',
             actions: <RecoveryAction>[
               RecoveryAction.openContentSetting,
+            ],
+          ),
+        EmptySituation.chapterHasNoPages => const UserMessage(
+            headline: 'This chapter has no pages yet',
+            body: 'Chapters sometimes appear before their pages are '
+                'uploaded. It may be worth checking again later.',
+            actions: <RecoveryAction>[
+              RecoveryAction.retry,
+              RecoveryAction.switchSource,
+            ],
+          ),
+        EmptySituation.endOfLastChapter => const UserMessage(
+            headline: "You're up to date",
+            body: 'This is the end of the last chapter {source} has.',
+            actions: <RecoveryAction>[
+              RecoveryAction.retry,
             ],
           ),
         EmptySituation.noSourcesAvailable => const UserMessage(

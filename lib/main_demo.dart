@@ -13,12 +13,14 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 
 import 'app/di.dart';
+import 'design/image/decoded_cache.dart';
 import 'dev/demo_source.dart';
 import 'dev/demo_transport.dart';
 import 'main.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureDecodedImageCache();
   runApp(
     await bootstrap(
       AppComponents.build(
