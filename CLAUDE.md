@@ -97,6 +97,11 @@ The templates in `.specify/templates/` are already aligned with the constitution
       Reading position survives a kill, the chapter list says what has been
       read, and a title offers to continue. Verified on a physical iPhone.
       US3 onwards (chapter boundaries, per-title settings, failures) is next
+- [ ] **Open defect**: on the iPhone, opening a chapter reports
+      `UnusableResponse`. The Android emulator does not reproduce it against
+      the same live chapter, and the site, the extension, the validator and
+      the cache have each been ruled out. Next step is a probe in
+      `ExtensionSourceRepository._call` on a debug build on the device
 - [x] Spec 002 written and planned — design system and application shell,
       visual direction chosen (ambient theming) and required to stay
       reversible
