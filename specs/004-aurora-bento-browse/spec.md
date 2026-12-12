@@ -131,6 +131,9 @@ a coherent screen, and that scrolling holds the frame budget with Aurora on.
 - The title in Continue reading is also the featured title: both cells are shown,
   because they answer different questions — what the source features, and where the
   reader stopped.
+- The reader last read something before this feature was installed: there is no
+  stored name or cover for it, so no Continue reading cell is shown until that title
+  is opened again (planning finding, research R3).
 - The title in Continue reading comes from a source that is now disabled or
   unreachable: the cell is still shown from stored data, and activating it says the
   source is unavailable in place, with the catalogue's actions.
@@ -154,8 +157,10 @@ a coherent screen, and that scrolling holds the frame budget with Aurora on.
 
 ## Non-Functional Budgets *(mandatory if it touches the reader, the network or image loading — Principle IV)*
 
-- **Latency**: the highlights block adds no request of its own. It is drawn from the
-  same two listings Browse already asks for, plus stored reading positions. The
+- **Latency**: the highlights block adds no request to be *drawn*. It is drawn from
+  the same two listings Browse already asks for, plus stored reading data. Up to two
+  chapter-list requests then fill in chapter lines (FR-003a), on the rate-limited
+  metadata lane, after the first paint. The
   first-shelf budget of feature 002 (p95 under 1000 ms from launch with content
   cached) applies to the first cell of the block.
 - **Frames**: scrolling Browse with Aurora on holds the device's frame budget for p99
@@ -179,10 +184,11 @@ a coherent screen, and that scrolling holds the frame budget with Aurora on.
 **The highlights block**
 
 - **FR-001**: Browse MUST open with a highlights block above its shelves, in which cells differ in size according to importance. The featured title MUST be the largest cell.
-- **FR-002**: The featured title MUST be the highest-ranked title in Popular this week that also appears in Recently updated, excluding the title shown in Continue reading. Its cell MUST say why it was chosen ("Trending · new chapter") and name the new chapter.
+- **FR-002**: The featured title MUST be the highest-ranked title in Popular this week that also appears in Recently updated, excluding the title shown in Continue reading. Its cell MUST say why it was chosen ("Trending · new chapter"), and SHOULD name the new chapter once it is known (FR-003a).
 - **FR-002a**: When the title FR-002 selects is the number one of Popular this week, or when no title qualifies, the featured title MUST be the number one, labelled as the number one, and there MUST NOT be a separate Popular cell. Otherwise the number one MUST have a cell of its own, labelled "#1 Popular this week", smaller than the featured cell.
 - **FR-002b**: The rule MUST be decided from the listings already loaded for Browse. Choosing the featured title MUST NOT cost a request of its own.
-- **FR-003**: The block MUST include a Just updated cell showing the most recently updated title that is not already shown elsewhere in the block, with its newest chapter and how long ago it appeared.
+- **FR-003**: The block MUST include a Just updated cell showing the most recently updated title that is not already shown elsewhere in the block.
+- **FR-003a**: The newest chapter and how long ago it appeared, for the featured and Just updated cells, MUST be filled in after the block is drawn and MUST NOT delay it. At most one chapter-list request per cell, at most two in all. A cell whose request fails or is cancelled MUST remain complete without the chapter line, and MUST NOT show an error for it. (The source's listings carry no chapter information — found during planning, research R2.)
 - **FR-004**: Every cell MUST say in words why it is in the block, so that size is not the only signal of meaning.
 - **FR-005**: A shelf MUST omit every title already shown in the block and keep its own order for the rest. A shelf left with no entries MUST be omitted rather than drawn empty.
 - **FR-006**: A title MUST NOT appear more than once in the block, except the case in which the featured title is also the one being read, where both cells are shown (see Edge Cases).

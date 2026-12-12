@@ -161,6 +161,8 @@ would). Flutter has a pending update.
 - none of its own. The five controls write through feature 001's existing stores (002-design-system-shell)
 - Dart 3.11.5 / Flutter 3.41.7 (stable) + nothing new. `PageView`, `InteractiveViewer`, (003-chapter-reader)
 - SQLite via drift, schema v2 → **v3**, with a forward migration (003-chapter-reader)
+- Dart 3.11.5 / Flutter 3.41.7 (stable) + nothing new. `CustomPainter` and `RadialGradient` for (004-aurora-bento-browse)
+- SQLite via drift, schema v3 → **v4**: one new table (004-aurora-bento-browse)
 
 ## Recent Changes
 - 001-extension-engine-contract: Added Dart 3.11.5 / Flutter 3.41.7 (stable) + project-owned FFI binding to QuickJS (quickjs-ng), built from source; `drift` for local persistence and versioned migrations; `dio` for HTTP with a host-enforced interceptor chain; `package:html` for host-side HTML parsing; `webview_flutter` and platform equivalents for Phase 4 only
