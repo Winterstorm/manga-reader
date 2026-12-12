@@ -245,10 +245,16 @@ class BrowseScreen extends ConsumerWidget {
         ? ref.watch(newestChapterProvider(title.id)).value
         : null;
 
+    final String? synopsis = kind == HighlightKind.featured
+        ? (title.description ??
+            ref.watch(featuredSynopsisProvider(title.id)).value)
+        : null;
+
     return HighlightCellView(
       client: client,
       source: title.id.source,
       reason: _reasonLabel(cell.reason),
+      synopsis: synopsis,
       name: title.name,
       coverRef: title.coverRef,
       shape: shape,

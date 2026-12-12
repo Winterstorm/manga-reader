@@ -160,9 +160,12 @@ Highlights selectHighlights({
     }
   }
 
+  // The title being read is in the block too, in its Continue reading
+  // cell: neither Just updated nor a shelf repeats it (SC-002).
   final Set<TitleId> inBlock = <TitleId>{
     if (featured != null) featured.title.id,
     if (numberOne != null) numberOne.title.id,
+    ?reading?.title,
   };
 
   HighlightCell? justUpdated;

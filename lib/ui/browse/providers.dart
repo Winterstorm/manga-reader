@@ -82,6 +82,24 @@ final newestChapterProvider =
   },
 );
 
+/// The featured title's synopsis, for the featured cell's empty side
+/// (feature 004). Listings rarely carry one, so it comes from the title's
+/// details — one request, after the block is drawn, for that title only.
+/// The details provider is kept, so opening the title afterwards costs
+/// nothing more.
+final featuredSynopsisProvider =
+    FutureProvider.autoDispose.family<String?, TitleId>(
+  (Ref ref, TitleId id) async {
+    await SchedulerBinding.instance.endOfFrame;
+    final SourceResult<Title>? result =
+        await ref.watch(titleDetailProvider(id).future);
+    return switch (result) {
+      Ok<Title>(:final Title value) => value.description,
+      _ => null,
+    };
+  },
+);
+
 /// The chapter most recently published, or, when the source gives no
 /// dates, the highest numbered; failing both, the first listed.
 ChapterLine newestOf(List<Chapter> chapters) {

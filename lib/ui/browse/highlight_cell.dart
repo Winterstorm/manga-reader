@@ -91,6 +91,7 @@ class HighlightCellView extends StatelessWidget {
     this.tone = CellTone.ranked,
     this.coverRef,
     this.detail,
+    this.synopsis,
     this.progress,
     this.progressLabel,
     this.heroTag,
@@ -111,6 +112,11 @@ class HighlightCellView extends StatelessWidget {
 
   /// A second line: the newest chapter, or where reading stopped.
   final String? detail;
+
+  /// The title's synopsis, shown by the featured shape only — it fills the
+  /// side of the cell the cover leaves. Decoration for sighted readers: the
+  /// semantic label does not read it out, the detail view does.
+  final String? synopsis;
 
   /// From 0 to 1, for Continue reading. Drawn as a bar and also said in
   /// [progressLabel], so it never depends on colour alone.
@@ -172,12 +178,29 @@ class HighlightCellView extends StatelessWidget {
               Expanded(child: _text(t, nameStyle: t.type.titleLarge)),
             ],
           ),
-        CellShape.compact => Row(
+        // The tag above, across the whole cell: beside a cover it had a
+        // third of a half-width cell and broke "Just updated" over two
+        // lines at the default text size.
+        CellShape.compact => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              _cover(t, t.composition.cellCoverWidth),
-              SizedBox(width: t.spacing.snug),
-              Expanded(child: _text(t, nameStyle: t.type.titleSmall)),
+              _reason(t),
+              SizedBox(height: t.spacing.snug),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _cover(t, t.composition.cellCoverWidth),
+                  SizedBox(width: t.spacing.snug),
+                  Expanded(
+                    child: _text(
+                      t,
+                      nameStyle: t.type.titleSmall,
+                      withReason: false,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         // No LayoutBuilder here: the block sizes its rows to their
@@ -272,6 +295,15 @@ class HighlightCellView extends StatelessWidget {
               detail!,
               style: t.type.label.copyWith(color: _mutedInk(t)),
               maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+          if (synopsis != null && shape == CellShape.featured) ...<Widget>[
+            SizedBox(height: t.spacing.snug),
+            Text(
+              synopsis!,
+              style: t.type.bodyMuted.copyWith(color: _mutedInk(t)),
+              maxLines: 5,
               overflow: TextOverflow.ellipsis,
             ),
           ],

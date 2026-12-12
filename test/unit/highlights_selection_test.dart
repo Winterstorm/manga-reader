@@ -200,4 +200,16 @@ void main() {
       expect(selectHighlights(popular: null, latest: null).kinds, isEmpty);
     });
   });
+
+  test('the title being read is not repeated by a shelf or Just updated '
+      '(SC-002)', () {
+    final Highlights h = selectHighlights(
+      popular: _ts('a b c'),
+      latest: _ts('b d'),
+      reading: _reading('b'),
+    );
+    expect(_ids(h.popularShelf), isNot(contains('b')));
+    expect(_ids(h.latestShelf), isNot(contains('b')));
+    expect(_id(h.justUpdated), 'd');
+  });
 }
