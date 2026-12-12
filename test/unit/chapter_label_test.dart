@@ -63,4 +63,41 @@ void main() {
     expect(chapterPositionLabel(make(number: 4), position: 4), isNull);
     expect(chapterPositionLabel(make(name: 'One'), position: 4), isNull);
   });
+
+  group('a name that only restates the number is dropped', () {
+    Chapter c(double? n, String? name) => Chapter(
+          id: ChapterId(TitleId(const SourceId('s'), 't'), 'c'),
+          number: n,
+          name: name,
+        );
+
+    for (final String name in <String>[
+      'Episode 56.2',
+      'Chapter 56.2',
+      'Ch. 56.2',
+      'ch 56.2',
+      'Ep.56.2',
+      '#56.2',
+      '56.2',
+      '056.2',
+      '56.20',
+      ' Episode 56.2 ',
+    ]) {
+      test('"$name" beside 56.2', () {
+        expect(chapterLabel(c(56.2, name)), 'Chapter 56.2');
+      });
+    }
+
+    test('a real title is kept', () {
+      expect(chapterLabel(c(1201, 'The Reply')), 'Chapter 1201  The Reply');
+    });
+
+    test('a different number is kept: it is information', () {
+      expect(chapterLabel(c(56, 'Episode 57')), 'Chapter 56  Episode 57');
+    });
+
+    test('a title that starts with the number is kept', () {
+      expect(chapterLabel(c(3, '3 Days Later')), 'Chapter 3  3 Days Later');
+    });
+  });
 }

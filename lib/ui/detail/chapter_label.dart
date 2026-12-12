@@ -21,6 +21,11 @@ String chapterLabel(Chapter chapter, {int? position}) {
   final double? number = chapter.number;
   final String? name = chapter.name;
   if (number != null && name != null) {
+    // A name that only restates the number — "Episode 56.2" beside
+    // chapter 56.2 — adds nothing but a second copy of it.
+    if (restatesNumber(name, number)) {
+      return _number(number);
+    }
     return '${_number(number)}  $name';
   }
   if (number != null) {
@@ -40,3 +45,20 @@ String? chapterPositionLabel(Chapter chapter, {required int position}) =>
 
 String _number(double n) =>
     n == n.roundToDouble() ? 'Chapter ${n.toInt()}' : 'Chapter $n';
+
+/// Whether [name] says nothing but [number]: an optional word for a
+/// chapter ("Chapter", "Ch.", "Episode", "Ep."), an optional
+/// `#`, and the same number, in any of the ways a source writes it
+/// ("56.2", "056.2", "56.20"). A real title — "The Reply" — is kept.
+bool restatesNumber(String name, double number) {
+  final RegExpMatch? m = _bareNumber.firstMatch(name.trim());
+  if (m == null) {
+    return false;
+  }
+  return double.tryParse(m.group(1)!) == number;
+}
+
+final RegExp _bareNumber = RegExp(
+  r'^(?:(?:chapter|chap\.?|ch\.?|episode|ep\.?)\s*)?#?\s*(\d+(?:\.\d+)?)\s*[:.\-]?$',
+  caseSensitive: false,
+);
