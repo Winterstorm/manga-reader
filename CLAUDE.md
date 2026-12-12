@@ -106,10 +106,12 @@ The templates in `.specify/templates/` are already aligned with the constitution
       (`test/unit/engine_stack_top_test.dart`). Verified on the iPhone.
       A separate race, which reported network failures as unreadable
       responses, was fixed along the way
-- [x] Spec 004 written — Aurora treatment and a Bento highlights block on
-      Browse, branched from 003. Featured title = most popular title that
-      also has a new chapter, falling back to the number one. Next:
-      `/speckit-clarify` or `/speckit-plan`
+- [x] Feature 004 implemented on branch `004-aurora-bento-browse`: Browse
+      opens with a Bento highlights block (featured title, the number one,
+      Just updated, Continue reading) and shelves that do not repeat it; an
+      Aurora backdrop from the featured cover, gated for contrast, with its
+      own switch in Appearance. Schema v4, backup v3. Open: frame timing on
+      a real device, and a look on the iPhone and the emulator
 - [ ] 24 golden tests in `test/golden/screens_golden_test.dart` (detail, search, settings) fail by
       ~0.1% of pixels with no code change — a rendering drift, not a
       regression. Regenerate once the cause is understood

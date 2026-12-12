@@ -209,7 +209,7 @@ a coherent screen, and that scrolling holds the frame budget with Aurora on.
 **The Aurora treatment**
 
 - **FR-017**: Aurora MUST be a treatment of the ambient direction, independently addressable, with a neutral value, as feature 002's FR-003b requires of every treatment. At its neutral value the screen MUST be complete and legible.
-- **FR-018**: Aurora MUST derive its colours from the featured cover on Browse and from the title's cover on its detail view, by the same derivation and verification as ambient tinting (feature 002, FR-003c), and MUST fall back to neutral when a compliant result cannot be derived.
+- **FR-018**: Aurora MUST derive its colours from the featured cover on Browse — or, while a cover there is focused or hovered, from that cover, as ambient tinting already does (feature 002, FR-005) — and from the title's cover on its detail view, by the same derivation and verification as ambient tinting (feature 002, FR-003c), and MUST fall back to neutral when a compliant result cannot be derived.
 - **FR-019**: Text and icons MUST NOT be drawn directly on the Aurora fields. They MUST sit on surfaces whose contrast is verified against the least favourable point of the fields behind them.
 - **FR-020**: Aurora MUST NOT appear in the reader.
 - **FR-021**: Aurora MUST NOT move while idle. A change of featured cover MAY be shown by a transition, whose role is continuity; with reduced motion on, the change MUST be immediate.
@@ -242,6 +242,15 @@ a coherent screen, and that scrolling holds the frame budget with Aurora on.
 
 ## Assumptions
 
+- **Follow-up, not in scope (research R2)**: the listings carry no chapter
+  information, so the chapter line on a highlight cell costs up to two
+  `chapters` requests after the block is drawn. An optional latest-chapter
+  field in a listing entry would remove them. It is a change to the source
+  contract of feature 001 and to every extension, so it belongs to a feature
+  of its own.
+- **Measured, not yet on a device**: frame timing with Aurora on was compared
+  only on a host (quickstart.md, Recorded). A low-end Android measurement is
+  still the release gate.
 - The cover corpus feature 002 is still waiting for can be built now: the default
   source is reachable from the device again since the engine fix of 2026-12-11. This
   feature's contrast criterion and feature 002's last open task share that corpus.
