@@ -54,6 +54,32 @@ void main() {
         expect(failures, isEmpty);
       });
 
+      test('the wordmark reads as large text on the ground, everywhere '
+          'behind it', () {
+        final double peak = AppTheme.composition.auroraPeakOpacity;
+        final List<String> failures = <String>[];
+        final int stacks = 1 << brand.backdrop.length;
+        for (int mask = 0; mask < stacks; mask++) {
+          Color point = palette.ground;
+          for (int i = 0; i < brand.backdrop.length; i++) {
+            if (mask & (1 << i) != 0) {
+              point = Color.alphaBlend(
+                brand.backdrop[i].withValues(alpha: peak),
+                point,
+              );
+            }
+          }
+          for (final Color stop in brand.wordmark) {
+            final double ratio = contrastRatio(stop, point);
+            if (ratio < 3) {
+              failures.add('wordmark over fields $mask '
+                  '${ratio.toStringAsFixed(2)}:1');
+            }
+          }
+        }
+        expect(failures, isEmpty);
+      });
+
       test('the palette itself passes, before any backdrop', () {
         final List<String> failures = <String>[
           for (final pairing in palette.verifiablePairings)

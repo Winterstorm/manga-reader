@@ -72,8 +72,10 @@ abstract final class AppTheme {
   // over the backdrop's least favourable point at the peak opacity.
   static const ColourTokens _darkColours = ColourTokens(
     ground: Color(0xFF14111C),
-    surface: Color(0xFF201B2C),
-    surfaceRaised: Color(0xFF2A2438),
+    // Lifted from 0xFF201B2C, which sat 1.11:1 from the ground and read as
+    // one flat sheet on a phone; 0xFF262035 separates without glowing.
+    surface: Color(0xFF262035),
+    surfaceRaised: Color(0xFF30293F),
     surfaceSunken: Color(0xFF100D17),
     onGround: Color(0xFFF3F0FA),
     onSurface: Color(0xFFF3F0FA),
@@ -81,7 +83,7 @@ abstract final class AppTheme {
     accent: Color(0xFFB9A4FF),
     onAccent: Color(0xFF1B1526),
     focus: Color(0xFF8FE3D8),
-    outline: Color(0xFF332C42),
+    outline: Color(0xFF3B3350),
     // Raised from 0xFF55505F, which measured 2.10:1 against the surface
     // and failed the floor the moment the check existed. The palette
     // changed, not the floor.
@@ -113,6 +115,9 @@ abstract final class AppTheme {
   /// are darker than the prototype's first draft, which failed 4.5:1.
   static const BrandTokens _darkBrand = BrandTokens(
     gradient: <Color>[Color(0xFF4C35B8), Color(0xFF7432A8), Color(0xFF962F6E)],
+    // The fill gradient is too deep to be read as text on the dark ground
+    // (2.2:1), so the wordmark takes the same hues, lightened.
+    wordmark: <Color>[Color(0xFFB9A4FF), Color(0xFFE59AD8), Color(0xFFFF9FC4)],
     onGradient: Color(0xFFFFFFFF),
     onGradientSoft: Color(0x33140A2E),
     fresh: TagColours(ink: Color(0xFFFF8E6E), background: Color(0xFF3F2B35)),
@@ -124,6 +129,7 @@ abstract final class AppTheme {
 
   static const BrandTokens _lightBrand = BrandTokens(
     gradient: <Color>[Color(0xFF5B3FD0), Color(0xFF8B3FC8), Color(0xFFB0377F)],
+    wordmark: <Color>[Color(0xFF5B3FD0), Color(0xFF8B3FC8), Color(0xFFB0377F)],
     onGradient: Color(0xFFFFFFFF),
     onGradientSoft: Color(0x33140A2E),
     fresh: TagColours(ink: Color(0xFFB23A1A), background: Color(0xFFFFE7DF)),

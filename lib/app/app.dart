@@ -30,6 +30,7 @@ import '../ui/settings/content_settings.dart';
 import '../ui/settings/settings_screen.dart';
 import '../ui/settings/source_settings.dart';
 import '../ui/settings/sources_screen.dart';
+import '../ui/shell/product.dart';
 import '../ui/shell/routes.dart';
 import 'di.dart';
 
@@ -134,11 +135,11 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        title: 'MangaReader',
+        title: productName,
         debugShowCheckedModeBanner: false,
         // Following the platform until the reader says otherwise, and
         // following it again the moment they set it back (FR-003d).
-        themeMode: ref.watch(appearanceProvider).when(
+        themeMode: _forcedMode ?? ref.watch(appearanceProvider).when(
               data: _modeFor,
               // Never guess mid-read: while the stored choice is being
               // read, the platform's own answer is the right one.
@@ -156,6 +157,19 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
         ),
         routerConfig: _router,
       );
+
+  /// A development aid: `--dart-define=APPEARANCE=light` (or `dark`) pins
+  /// the theme for a build, to look at one theme on a device without
+  /// touching the reader's stored choice. Unset in every release that
+  /// ships, where the stored choice rules (FR-003d).
+  static const String _forcedAppearance =
+      String.fromEnvironment('APPEARANCE');
+
+  static ThemeMode? get _forcedMode => switch (_forcedAppearance) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => null,
+      };
 
   static ThemeMode _modeFor(AppearanceChoice choice) => switch (choice) {
         AppearanceChoice.followPlatform => ThemeMode.system,

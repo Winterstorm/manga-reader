@@ -26,6 +26,7 @@ import 'package:manga_reader/ui/browse/highlights_block.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/browse/shelf.dart';
 import 'package:manga_reader/ui/shell/routes.dart';
+import 'package:manga_reader/ui/shell/product.dart';
 import 'package:manga_reader/ui/states/failure_region.dart';
 import 'package:manga_reader/ui/states/state_renderers.dart';
 
@@ -80,6 +81,9 @@ class BrowseScreen extends ConsumerWidget {
           child: SafeArea(
             child: CustomScrollView(
               slivers: <Widget>[
+                SliverToBoxAdapter(
+                  child: _Masthead(source: _sourceName(ref)),
+                ),
                 SliverToBoxAdapter(child: _SearchBar(onTap: onOpenSearch)),
                 SliverToBoxAdapter(
                   child: _highlightsFor(context, ref, popular, highlights),
@@ -401,6 +405,79 @@ class BrowseScreen extends ConsumerWidget {
   static const String _latestPlacement = 'latest';
 }
 
+/// The top of the app's first screen: the product's name as a wordmark,
+/// and which source Browse is showing (feature 004, User Story 4). The
+/// name is a working title, read from one constant.
+class _Masthead extends StatelessWidget {
+  const _Masthead({this.source});
+
+  /// The source's identifier, e.g. `com.weebcentral.en`.
+  final String? source;
+
+  @override
+  Widget build(BuildContext context) {
+    final Tokens t = context.tokens;
+    final String? chip = source == null ? null : shortSourceName(source!);
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: t.spacing.gutter,
+        end: t.spacing.gutter,
+        top: t.spacing.base,
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (Rect bounds) =>
+                    t.brand.wordmarkGradient.createShader(bounds),
+                child: Text(
+                  productName,
+                  style: t.type.titleLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ),
+          if (chip != null)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: t.colour.surface,
+                borderRadius: BorderRadius.circular(t.radius.pill),
+                border: Border.all(color: t.colour.outline),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: t.spacing.snug,
+                  vertical: t.spacing.tight,
+                ),
+                child: Text(
+                  chip,
+                  semanticsLabel: 'Source: $chip',
+                  style: t.type.label.copyWith(color: t.colour.onSurfaceMuted),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A reverse-DNS source id as a reader would say it: `com.weebcentral.en`
+/// becomes `weebcentral · EN`. Sources declare no display name yet; this
+/// stands in until they do.
+String shortSourceName(String id) {
+  final List<String> parts = id.split('.');
+  if (parts.length < 3) {
+    return id;
+  }
+  return '${parts[parts.length - 2]} · ${parts.last.toUpperCase()}';
+}
+
 class _SearchBar extends StatelessWidget {
   const _SearchBar({this.onTap});
 
@@ -414,6 +491,7 @@ class _SearchBar extends StatelessWidget {
       child: Pressable(
         onPressed: onTap,
         semanticLabel: 'Search',
+        radius: t.radius.pill,
         builder: (BuildContext context, bool highlighted) => DecoratedBox(
           decoration: BoxDecoration(
             color: highlighted ? t.colour.surfaceRaised : t.colour.surface,

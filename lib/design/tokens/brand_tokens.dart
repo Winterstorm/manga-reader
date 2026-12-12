@@ -28,6 +28,7 @@ class TagColours {
 class BrandTokens extends ThemeExtension<BrandTokens> {
   const BrandTokens({
     required this.gradient,
+    required this.wordmark,
     required this.onGradient,
     required this.onGradientSoft,
     required this.fresh,
@@ -41,6 +42,11 @@ class BrandTokens extends ThemeExtension<BrandTokens> {
   /// that matter most: Continue reading, a title's primary action, the
   /// active place in the navigation (FR-024).
   final List<Color> gradient;
+
+  /// The product's name drawn as a gradient on the ground: the brand's
+  /// hues at a lightness that reads there as large text (3:1), which the
+  /// fill [gradient] does not on the dark theme.
+  final List<Color> wordmark;
 
   /// Text and icons on the gradient. Verified against every stop, because a
   /// label can land anywhere along it (FR-026).
@@ -75,6 +81,10 @@ class BrandTokens extends ThemeExtension<BrandTokens> {
         end: Alignment.bottomRight,
         colors: gradient,
       );
+
+  /// The wordmark's gradient, left to right along the name.
+  LinearGradient get wordmarkGradient =>
+      LinearGradient(colors: wordmark);
 
   /// Every pairing this extension can put on screen. The contrast test
   /// iterates exactly this, for the same reason [ColourTokens] keeps its
@@ -113,6 +123,7 @@ class BrandTokens extends ThemeExtension<BrandTokens> {
   @override
   BrandTokens copyWith({
     List<Color>? gradient,
+    List<Color>? wordmark,
     Color? onGradient,
     Color? onGradientSoft,
     TagColours? fresh,
@@ -123,6 +134,7 @@ class BrandTokens extends ThemeExtension<BrandTokens> {
   }) =>
       BrandTokens(
         gradient: gradient ?? this.gradient,
+        wordmark: wordmark ?? this.wordmark,
         onGradient: onGradient ?? this.onGradient,
         onGradientSoft: onGradientSoft ?? this.onGradientSoft,
         fresh: fresh ?? this.fresh,
@@ -142,6 +154,7 @@ class BrandTokens extends ThemeExtension<BrandTokens> {
         : (t < 0.5 ? a : b);
     return BrandTokens(
       gradient: mixAll(gradient, other.gradient),
+      wordmark: mixAll(wordmark, other.wordmark),
       onGradient: Color.lerp(onGradient, other.onGradient, t)!,
       onGradientSoft: Color.lerp(onGradientSoft, other.onGradientSoft, t)!,
       fresh: fresh.lerp(other.fresh, t),
