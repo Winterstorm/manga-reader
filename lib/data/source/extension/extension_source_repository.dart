@@ -55,6 +55,17 @@ class ExtensionSourceRepository implements SourceRepository {
   /// whatever the extension let escape.
   final SourceFailure? Function()? _transportFailure;
 
+  /// The tail of the calls already admitted, so the next one waits for it.
+  ///
+  /// The host remembers one transport failure per extension, not one per
+  /// call. Clearing it, evaluating, and reading it back must therefore
+  /// happen without another call in between: otherwise a call that starts
+  /// while an earlier one's failure is on its way back clears it, and the
+  /// earlier call reports a network problem as an unreadable response.
+  /// The runtime already runs one evaluation at a time, so queuing here
+  /// spends no concurrency that existed.
+  Future<void> _turn = Future<void>.value();
+
   @override
   Future<SourceResult<PagedResult<Title>>> popular({
     PageCursor? cursor,
@@ -155,6 +166,20 @@ class ExtensionSourceRepository implements SourceRepository {
   /// deadline's job, not cancellation's — a user leaving a screen should not
   /// be able to tear down a runtime other calls are sharing.
   Future<SourceResult<T>> _call<T>(
+    String method,
+    Map<String, Object?> args,
+    CancellationToken? cancel,
+    SourceResult<T> Function(Object? decoded) validate,
+  ) {
+    final Future<SourceResult<T>> result = _turn.then(
+      (_) => _callAlone<T>(method, args, cancel, validate),
+    );
+    _turn = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  /// One call with the sandbox to itself; only [_call] may invoke it.
+  Future<SourceResult<T>> _callAlone<T>(
     String method,
     Map<String, Object?> args,
     CancellationToken? cancel,

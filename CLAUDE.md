@@ -98,10 +98,15 @@ The templates in `.specify/templates/` are already aligned with the constitution
       read, and a title offers to continue. Verified on a physical iPhone.
       US3 onwards (chapter boundaries, per-title settings, failures) is next
 - [ ] **Open defect**: on the iPhone, opening a chapter reports
-      `UnusableResponse`. The Android emulator does not reproduce it against
-      the same live chapter, and the site, the extension, the validator and
-      the cache have each been ruled out. Next step is a probe in
-      `ExtensionSourceRepository._call` on a debug build on the device
+      `UnusableResponse`. Part of it is fixed: overlapping calls into one
+      extension could clear each other's transport failure, so a network
+      problem was reported as an unreadable response
+      (`test/unit/transport_failure_attribution_test.dart`). That explains
+      the label, not the failure underneath. Next step is to open a chapter
+      on the iPhone again and read the failure it now reports
+- [ ] 40 golden tests in `test/golden/screens_golden_test.dart` fail by
+      ~0.1% of pixels with no code change — a rendering drift, not a
+      regression. Regenerate once the cause is understood
 - [x] Spec 002 written and planned — design system and application shell,
       visual direction chosen (ambient theming) and required to stay
       reversible
