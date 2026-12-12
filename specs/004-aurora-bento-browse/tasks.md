@@ -22,18 +22,18 @@ comes first, and no test touches the network or a real source.
 
 ## Phase 1: Setup
 
-- [ ] T001 [DESIGN] Add the highlight tokens from research R6 to `lib/design/tokens/layout_tokens.dart` and their values per density in `lib/design/theme/app_theme.dart`: `narrowThreshold`, `wideThreshold`, `contentMaxWidth`, `highlightGap` (= `snug`), `highlightPadding` (= `base`), `tallCoverWidth`; and `auroraPeakOpacity` with the three gradient positions and radii (fractions of the backdrop size). Extend `lerp` and `copyWith` for each
-- [ ] T002 [P] [TEST] [DESIGN] Extend `test/unit/token_enforcement_test.dart`'s scanned paths to include every new file under `lib/ui/browse/` and `lib/ui/ambient/`, so no literal value in this feature can land unnoticed
+- [X] T001 [DESIGN] Add the highlight tokens from research R6 to a new `lib/design/tokens/composition_tokens.dart` (a `ThemeExtension` of its own, exposed as `context.tokens.composition`) and their values per density in `lib/design/theme/app_theme.dart`: `narrowThreshold`, `wideThreshold`, `contentMaxWidth`, `highlightGap` (= `snug`), `highlightPadding` (= `base`), `tallCoverWidth`; and `auroraPeakOpacity` with the three gradient positions and radii (fractions of the backdrop size). Extend `lerp` and `copyWith` for each
+- [X] T002 [P] [TEST] [DESIGN] Extend `test/unit/token_enforcement_test.dart`'s scanned paths to include every new file under `lib/ui/browse/` and `lib/ui/ambient/`, so no literal value in this feature can land unnoticed. *Done without a change: the check already scans all of `lib/ui/`, so every new file there is covered.*
 
 ---
 
 ## Phase 2: Foundational (blocks every user story)
 
-- [ ] T003 [P] [TEST] Write `test/unit/highlights_selection_test.dart` covering S1–S11 in `contracts/highlights-block.md`, table-driven, including every combination of null and empty listings. It must fail before `selectHighlights` exists
-- [ ] T004 Implement `selectHighlights` and the `Highlights`, `HighlightCell`, `HighlightReason` types in `lib/ui/browse/highlights.dart` — pure Dart, no Flutter import, no I/O (research R1). `ContinueReadingCell` is declared here as a plain input type; Story 2 fills it
-- [ ] T005 [P] [TEST] Write `test/unit/highlight_arrangement_test.dart`: for 1, 2 and 4 columns and every subset of cells, no placements overlap, no empty slot is left inside the block, and placement order equals priority order
-- [ ] T006 Implement `arrangeHighlights` and `Arrangement`/`Placement` in `lib/ui/browse/highlight_arrangement.dart`, and `columnsFor(width, textScale, tokens)` beside it (research R6)
-- [ ] T007 [P] [TEST] Extend `test/unit/architecture_test.dart`: `lib/ui/browse/highlights.dart` and `highlight_arrangement.dart` import no Flutter widget library and nothing from `lib/data` or `lib/engine`
+- [X] T003 [P] [TEST] Write `test/unit/highlights_selection_test.dart` covering S1–S11 in `contracts/highlights-block.md`, table-driven, including every combination of null and empty listings. It must fail before `selectHighlights` exists
+- [X] T004 Implement `selectHighlights` and the `Highlights`, `HighlightCell`, `HighlightReason` types in `lib/ui/browse/highlights.dart` — pure Dart, no Flutter import, no I/O (research R1). `ContinueReadingCell` is declared here as a plain input type; Story 2 fills it
+- [X] T005 [P] [TEST] Write `test/unit/highlight_arrangement_test.dart`: for 1, 2 and 4 columns and every subset of cells, no placements overlap, no empty slot is left inside the block, and placement order equals priority order
+- [X] T006 Implement `arrangeHighlights` and `Arrangement`/`Placement` in `lib/ui/browse/highlight_arrangement.dart`, and `columnsFor(width, textScale, tokens)` beside it (research R6)
+- [X] T007 [P] [TEST] Extend `test/unit/architecture_test.dart`: `lib/ui/browse/highlights.dart` and `highlight_arrangement.dart` import no Flutter widget library and nothing from `lib/data` or `lib/engine`
 
 **Checkpoint**: the rule and the layout are decided and tested. No widget yet.
 

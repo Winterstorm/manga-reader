@@ -1,6 +1,6 @@
 /// The visual direction, expressed as data.
 ///
-/// Seven switches, each independently addressable, each with a neutral
+/// Eight switches, each independently addressable, each with a neutral
 /// value. Turning all of them neutral must still produce a coherent screen
 /// — that is the difference between a direction that is reversible and one
 /// that is merely configurable (FR-003b), and it is checked by rendering
@@ -27,6 +27,7 @@ class Treatments {
     required this.radiusScale,
     required this.shadowModel,
     required this.motionAmplitude,
+    required this.aurora,
   });
 
   /// The chosen direction: the interface takes its light from whatever is
@@ -39,6 +40,7 @@ class Treatments {
     radiusScale: 1,
     shadowModel: ShadowModel.soft,
     motionAmplitude: 1,
+    aurora: 1,
   );
 
   /// Every treatment off. Not a fallback and not a degraded mode — a
@@ -52,6 +54,7 @@ class Treatments {
     radiusScale: 1,
     shadowModel: ShadowModel.flat,
     motionAmplitude: 0,
+    aurora: 0,
   );
 
   /// How strongly surfaces take the focused content's colour. 0 leaves the
@@ -77,13 +80,19 @@ class Treatments {
   /// zero, which removes movement while leaving crossfades.
   final double motionAmplitude;
 
+  /// Soft fields of colour from the featured cover behind the screen
+  /// (feature 004). Scales their opacity: 0 paints nothing, and the
+  /// ground shows exactly as it did before Aurora existed.
+  final double aurora;
+
   bool get isNeutral =>
       ambientTint == 0 &&
       translucency == 0 &&
       blur == 0 &&
       texture == 0 &&
       shadowModel == ShadowModel.flat &&
-      motionAmplitude == 0;
+      motionAmplitude == 0 &&
+      aurora == 0;
 
   Treatments copyWith({
     double? ambientTint,
@@ -93,6 +102,7 @@ class Treatments {
     double? radiusScale,
     ShadowModel? shadowModel,
     double? motionAmplitude,
+    double? aurora,
   }) =>
       Treatments(
         ambientTint: ambientTint ?? this.ambientTint,
@@ -102,6 +112,7 @@ class Treatments {
         radiusScale: radiusScale ?? this.radiusScale,
         shadowModel: shadowModel ?? this.shadowModel,
         motionAmplitude: motionAmplitude ?? this.motionAmplitude,
+        aurora: aurora ?? this.aurora,
       );
 
   /// Reduced motion is not a treatment the design chooses; it is the

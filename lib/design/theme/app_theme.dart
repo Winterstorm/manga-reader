@@ -8,6 +8,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../tokens/colour_tokens.dart';
+import '../tokens/composition_tokens.dart';
 import '../tokens/density_tokens.dart';
 import '../tokens/layout_tokens.dart';
 import '../tokens/motion_tokens.dart';
@@ -25,6 +26,7 @@ class Tokens {
     required this.elevation,
     required this.motion,
     required this.density,
+    required this.composition,
   });
 
   final ColourTokens colour;
@@ -34,6 +36,7 @@ class Tokens {
   final ElevationTokens elevation;
   final MotionTokens motion;
   final DensityTokens density;
+  final CompositionTokens composition;
 }
 
 extension TokenAccess on BuildContext {
@@ -51,6 +54,7 @@ extension TokenAccess on BuildContext {
       elevation: theme.extension<ElevationTokens>()!,
       motion: theme.extension<MotionTokens>()!,
       density: theme.extension<DensityTokens>()!,
+      composition: theme.extension<CompositionTokens>()!,
     );
   }
 }
@@ -213,6 +217,22 @@ abstract final class AppTheme {
     focusRingGap: 3,
   );
 
+  static const CompositionTokens _composition = CompositionTokens(
+    narrowThreshold: 320,
+    wideThreshold: 840,
+    contentMaxWidth: 1200,
+    tallCoverWidth: 112,
+    featuredCoverWidth: 116,
+    cellCoverWidth: 52,
+    auroraStrength: 1,
+    auroraPeakOpacity: 0.5,
+    auroraFields: <AuroraField>[
+      AuroraField(centreX: 0.1, centreY: 0.05, radius: 0.95),
+      AuroraField(centreX: 0.95, centreY: 0.4, radius: 0.85),
+      AuroraField(centreX: 0.45, centreY: 1.2, radius: 0.9),
+    ],
+  );
+
   static const MotionTokens _motion = MotionTokens(
     instant: Duration.zero,
     quick: Duration(milliseconds: 120),
@@ -262,6 +282,7 @@ abstract final class AppTheme {
         elevation,
         _motion.copyWith(amplitude: treatments.motionAmplitude),
         densityTokens,
+        _composition.copyWith(auroraStrength: treatments.aurora),
       ],
     );
   }

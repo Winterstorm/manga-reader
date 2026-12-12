@@ -125,6 +125,33 @@ void main() {
     });
   });
 
+  group('the highlight rules stay plain', () {
+    // Feature 004. Which titles go in the block and where each cell sits
+    // are tested without a screen; that stays true only while these files
+    // know nothing about widgets, providers, storage or the engine.
+    for (final String path in <String>[
+      'lib/ui/browse/highlights.dart',
+      'lib/ui/browse/highlight_arrangement.dart',
+    ]) {
+      test('$path imports no framework and no other layer', () {
+        final String code = File(path).readAsStringSync();
+        final Iterable<String> imports = RegExp(r"^import\s+'([^']+)'",
+                multiLine: true)
+            .allMatches(code)
+            .map((RegExpMatch m) => m.group(1)!);
+        for (final String uri in imports) {
+          expect(
+            RegExp(r'^package:(flutter|flutter_riverpod|riverpod|drift)/')
+                    .hasMatch(uri) ||
+                RegExp(r'(^|/)(data|engine|design)/').hasMatch(uri),
+            isFalse,
+            reason: '$path imports $uri',
+          );
+        }
+      });
+    }
+  });
+
   group('framework containment', () {
     test('the domain and the data layer stay free of Riverpod and widgets',
         () {
