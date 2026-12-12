@@ -106,6 +106,10 @@ The templates in `.specify/templates/` are already aligned with the constitution
       (`test/unit/engine_stack_top_test.dart`). Verified on the iPhone.
       A separate race, which reported network failures as unreadable
       responses, was fixed along the way
+- [x] Spec 004 written — Aurora treatment and a Bento highlights block on
+      Browse, branched from 003. Featured title = most popular title that
+      also has a new chapter, falling back to the number one. Next:
+      `/speckit-clarify` or `/speckit-plan`
 - [ ] 40 golden tests in `test/golden/screens_golden_test.dart` fail by
       ~0.1% of pixels with no code change — a rendering drift, not a
       regression. Regenerate once the cause is understood
