@@ -97,13 +97,15 @@ The templates in `.specify/templates/` are already aligned with the constitution
       Reading position survives a kill, the chapter list says what has been
       read, and a title offers to continue. Verified on a physical iPhone.
       US3 onwards (chapter boundaries, per-title settings, failures) is next
-- [ ] **Open defect**: on the iPhone, opening a chapter reports
-      `UnusableResponse`. Part of it is fixed: overlapping calls into one
-      extension could clear each other's transport failure, so a network
-      problem was reported as an unreadable response
-      (`test/unit/transport_failure_attribution_test.dart`). That explains
-      the label, not the failure underneath. Next step is to open a chapter
-      on the iPhone again and read the failure it now reports
+- [x] **Fixed defect**: on the iPhone, opening a title or chapter reported
+      `UnusableResponse`. The cause was QuickJS measuring its stack ceiling
+      from the thread where the runtime was created; a Dart isolate hops
+      between OS threads, so a call on a lower stack was refused as
+      "Maximum call stack size exceeded". Every native entry point now
+      re-anchors with `JS_UpdateStackTop`
+      (`test/unit/engine_stack_top_test.dart`). Verified on the iPhone.
+      A separate race, which reported network failures as unreadable
+      responses, was fixed along the way
 - [ ] 40 golden tests in `test/golden/screens_golden_test.dart` fail by
       ~0.1% of pixels with no code change — a rendering drift, not a
       regression. Regenerate once the cause is understood

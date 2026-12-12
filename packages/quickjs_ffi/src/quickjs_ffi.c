@@ -138,6 +138,16 @@ int qjs_install_host(QjsBox *box) {
   return 0;
 }
 
+// QuickJS measures its stack ceiling from the native stack pointer it last
+// recorded, which by default is where the runtime was created. A Dart
+// isolate is not pinned to one OS thread: each call may arrive on a
+// different worker thread whose stack is somewhere else entirely. Measured
+// from a stale address, a call on a lower stack is refused as an overflow
+// before any JavaScript has recursed — which is how a non-recursive call
+// failed on an iPhone and never on an emulator. Every entry point that runs
+// JavaScript re-anchors the ceiling on the thread it is actually on.
+static void anchor_stack(QjsBox *box) { JS_UpdateStackTop(box->rt); }
+
 QjsBox *qjs_box_new(size_t memory_limit, size_t stack_size) {
   QjsBox *box = (QjsBox *)calloc(1, sizeof(QjsBox));
   if (!box) return NULL;
@@ -164,6 +174,7 @@ QjsBox *qjs_box_new(size_t memory_limit, size_t stack_size) {
 
 void qjs_box_free(QjsBox *box) {
   if (!box) return;
+  anchor_stack(box);
   while (box->calls) drop_call(box, box->calls);
   if (box->has_pending) JS_FreeValue(box->ctx, box->pending);
   JS_FreeContext(box->ctx);
@@ -175,6 +186,7 @@ int qjs_eval(QjsBox *box, const char *source, const char *filename,
              int64_t timeout_ms, char **out) {
   *out = NULL;
   if (!box) return QJS_THREW;
+  anchor_stack(box);
   box->interrupted = 0;
   box->deadline_ms = timeout_ms > 0 ? now_ms() + timeout_ms : 0;
 
@@ -220,6 +232,7 @@ int qjs_eval_async(QjsBox *box, const char *source, const char *filename,
                    int64_t timeout_ms, char **out) {
   *out = NULL;
   if (!box) return QJS_THREW;
+  anchor_stack(box);
   if (box->has_pending) {
     JS_FreeValue(box->ctx, box->pending);
     box->has_pending = 0;
@@ -272,6 +285,7 @@ char *qjs_next_request(QjsBox *box) {
 
 void qjs_settle(QjsBox *box, int64_t id, int ok, const char *json) {
   if (!box) return;
+  anchor_stack(box);
   PendingCall *call = find_call(box, id);
   if (!call) return;
 
@@ -291,6 +305,7 @@ void qjs_settle(QjsBox *box, int64_t id, int ok, const char *json) {
 int qjs_poll(QjsBox *box, int64_t timeout_ms, char **out) {
   *out = NULL;
   if (!box || !box->has_pending) return QJS_THREW;
+  anchor_stack(box);
 
   // Draining the microtask queue is JavaScript running again, so the
   // deadline applies to it too.
