@@ -34,6 +34,16 @@ class AuroraField {
         centreY: centreY + (other.centreY - centreY) * t,
         radius: radius + (other.radius - radius) * t,
       );
+
+  @override
+  bool operator ==(Object other) =>
+      other is AuroraField &&
+      other.centreX == centreX &&
+      other.centreY == centreY &&
+      other.radius == radius;
+
+  @override
+  int get hashCode => Object.hash(centreX, centreY, radius);
 }
 
 @immutable

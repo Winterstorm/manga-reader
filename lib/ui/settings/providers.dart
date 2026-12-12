@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_reader/data/cache/cache_admin.dart';
 import 'package:manga_reader/data/persistence/database.dart';
 import 'package:manga_reader/data/settings/appearance_store.dart';
+import 'package:manga_reader/data/settings/aurora_store.dart';
 import 'package:manga_reader/data/source/registry/content_visibility.dart';
 import 'package:manga_reader/data/source/registry/source_registry.dart';
 import 'package:manga_reader/data/source/registry/source_settings.dart';
@@ -28,6 +29,15 @@ final FutureProvider<bool> showAdultSourcesProvider =
 final Provider<AppearanceStore> appearanceStoreProvider =
     Provider<AppearanceStore>((Ref ref) =>
         AppearanceStore(ref.watch(appComponentsProvider).database));
+
+final Provider<AuroraStore> auroraStoreProvider = Provider<AuroraStore>(
+    (Ref ref) => AuroraStore(ref.watch(appComponentsProvider).database));
+
+/// The user's Aurora switch. Read as on while it loads, which is the
+/// default, so the first frame does not flash a plain ground and then the
+/// backdrop for a reader who never turned it off.
+final FutureProvider<bool> auroraEnabledProvider = FutureProvider<bool>(
+    (Ref ref) => ref.watch(auroraStoreProvider).enabled());
 
 final FutureProvider<AppearanceChoice> appearanceProvider =
     FutureProvider<AppearanceChoice>(

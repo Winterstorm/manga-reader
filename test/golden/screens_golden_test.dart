@@ -36,6 +36,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_reader/app/di.dart';
 import 'package:manga_reader/data/http/rate_limiter.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
+import 'package:manga_reader/ui/ambient/providers.dart';
+import 'package:manga_reader/design/ambient/ambient_palette.dart';
 import 'package:manga_reader/design/theme/treatments.dart';
 import 'package:manga_reader/domain/model/chapter.dart';
 import 'package:manga_reader/domain/model/identifiers.dart';
@@ -324,6 +326,73 @@ void main() {
             ],
           );
         });
+
+        // Aurora on (feature 004, SC-004). The covers here are flat grey
+        // and the transport answers nothing, so the light is given a
+        // decision of its own: a blue cover, derived and gated exactly as
+        // a real one would be. Beside it the plain renders above show the
+        // same screens with no light at all.
+        Override lit(Brightness b) =>
+            ambientPaletteProvider.overrideWith((Ref ref, Brightness asked) async =>
+                decideFromScheme(
+                  ColorScheme.fromSeed(
+                    seedColor: const Color(0xFF3A6EA5),
+                    brightness: asked,
+                  ),
+                  AppTheme.neutralColours(asked),
+                  aurora: AuroraGeometry(
+                    peakOpacity: AppTheme.composition.auroraPeakOpacity,
+                    translucency: Treatments.ambient.translucency,
+                  ),
+                ));
+
+        if (!treatments.isNeutral) {
+          testWidgets(shot('browse-aurora').path,
+              (WidgetTester tester) async {
+            await capture(
+              tester,
+              shot('browse-aurora'),
+              BrowseScreen(
+                onOpenTitle: (Title t, String p) {},
+                onOpenSearch: () {},
+                imageOverride: greyCover,
+              ),
+              <Override>[
+                lit(brightness),
+                popularProvider.overrideWith(
+                    (Ref ref) async => Ok<PagedResult<Title>>(shelf())),
+                latestProvider.overrideWith(
+                    (Ref ref) async => Ok<PagedResult<Title>>(shelf())),
+              ],
+            );
+          });
+
+          testWidgets(shot('detail-aurora').path,
+              (WidgetTester tester) async {
+            await capture(
+              tester,
+              shot('detail-aurora'),
+              DetailScreen(
+                titleId: titleId,
+                onOpenChapter: (Chapter c) {},
+                imageOverride: greyCover,
+              ),
+              <Override>[
+                lit(brightness),
+                titleDetailProvider(titleId).overrideWith((Ref ref) async =>
+                    Ok<Title>(titled('t0', 'Tideglass Harbour',
+                        description: 'A lighthouse keeper receives letters '
+                            'from a harbour that sank forty years ago.'))),
+                chaptersProvider(titleId).overrideWith(
+                    (Ref ref) async => Ok<List<Chapter>>(chapters())),
+                finishedChaptersProvider(titleId).overrideWith(
+                    (Ref ref) async => <ChapterId>{}),
+                resumeProvider(titleId)
+                    .overrideWith((Ref ref) async => null),
+              ],
+            );
+          });
+        }
 
         testWidgets(shot('search').path, (WidgetTester tester) async {
           await capture(

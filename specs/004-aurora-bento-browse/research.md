@@ -125,11 +125,21 @@ for platform differences).
 
 **Decision**: the colours come from the same `ColorScheme.fromImageProvider`
 derivation ambient tinting already runs on the decoded cover — its primary,
-tertiary and secondary — so no second quantisation and no second decode.
+tertiary and secondary *containers* — so no second quantisation and no second
+decode.
+
+*Amended during implementation (2026-12-12)*: the plan named the accent roles
+(primary, tertiary, secondary). Measured against the gate, they fail on the
+dark theme at any peak above 0.06: an accent is built to stand out from the
+ground, light on a dark theme, which is exactly what a backdrop behind light
+text must not do. The container roles sit at the ground's end of the tonal
+range and carry the same hue; with them the whole synthetic corpus passes at
+a peak of 0.32.
 `AmbientDecision` gains `auroraColours` (empty when refused).
 
-The gate composites, for each Aurora colour, the least favourable point: the
-colour at its full Aurora opacity over the ground, then each translucent surface
+The gate composites the least favourable point: since fields overlap, every
+non-empty stack of the colours, in painting order, at full Aurora opacity over
+the ground, then each translucent surface
 at its declared translucency over that. Every text and icon pairing is checked
 against the resulting colour with the same floors as today (4.5:1, or 3:1 for
 large text). Any failure refuses Aurora — `auroraColours` empty, Aurora neutral

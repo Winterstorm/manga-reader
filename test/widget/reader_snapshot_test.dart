@@ -14,6 +14,7 @@ import 'package:manga_reader/domain/model/identifiers.dart';
 import 'package:manga_reader/domain/model/reading.dart';
 import 'package:manga_reader/domain/model/source_result.dart';
 import 'package:manga_reader/domain/model/title.dart';
+import 'package:manga_reader/ui/ambient/aurora_backdrop.dart';
 import 'package:manga_reader/ui/detail/chapter_label.dart';
 
 import 'reader_harness.dart';
@@ -137,5 +138,16 @@ void main() {
             expect(await dao.mostRecent(), isNull);
             expect(reported.single.silent, isTrue);
             FlutterError.onError = previous;
+          }));
+
+  testWidgets('the reader never draws Aurora (spec FR-020)',
+      (WidgetTester tester) => inTestTime(tester, () async {
+            await openReader(
+              tester,
+              readerHost(app: app, pages: pagesOf(3), details: details),
+            );
+            expect(find.byType(AuroraBackdrop), findsNothing);
+            expect(find.byType(AmbientAurora), findsNothing);
+            await drainPreload(tester);
           }));
 }

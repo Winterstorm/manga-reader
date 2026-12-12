@@ -10,14 +10,14 @@
 
 `deriveAmbient` returns, in addition to today's fields,
 `auroraColours: List<Color>` — the derived scheme's primary, tertiary and
-secondary, in that order — when the Aurora gate passes; otherwise empty. No
+secondary container colours, in that order — when the Aurora gate passes; otherwise empty. No
 second decode and no second quantisation.
 
 ## Gate
 
-For each Aurora colour `c`:
+For each non-empty stack of Aurora colours, in painting order (fields overlap):
 
-1. `point = composite(c at auroraPeakOpacity, over: ground)`
+1. `point = composite(each c at auroraPeakOpacity, over: ground)`
 2. for each translucent surface `s` with translucency `t`:
    `effective = composite(s at (1 − t), over: point)`
 3. for each verifiable pairing whose background is `s`: ratio of foreground

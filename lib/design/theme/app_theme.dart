@@ -217,6 +217,10 @@ abstract final class AppTheme {
     focusRingGap: 3,
   );
 
+  /// The composition tokens before any treatment is applied, for code that
+  /// must reason about the backdrop without a context — the Aurora gate.
+  static CompositionTokens get composition => _composition;
+
   static const CompositionTokens _composition = CompositionTokens(
     narrowThreshold: 320,
     wideThreshold: 840,
@@ -225,7 +229,7 @@ abstract final class AppTheme {
     featuredCoverWidth: 116,
     cellCoverWidth: 52,
     auroraStrength: 1,
-    auroraPeakOpacity: 0.5,
+    auroraPeakOpacity: 0.32,
     surfaceTranslucency: 0,
     auroraFields: <AuroraField>[
       AuroraField(centreX: 0.1, centreY: 0.05, radius: 0.95),

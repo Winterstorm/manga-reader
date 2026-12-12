@@ -181,6 +181,41 @@ class _ArriveState extends State<Arrive> {
   }
 }
 
+/// One thing giving way to another of the same kind — a backdrop to the
+/// next cover's, say — by fading across rather than cutting (role:
+/// continuity). [identity] says when it is a different thing; a rebuild
+/// with the same identity changes nothing. With reduced motion the change
+/// is immediate.
+class Crossfade extends StatelessWidget {
+  const Crossfade({
+    required this.identity,
+    required this.child,
+    this.role = MotionRole.continuity,
+    super.key,
+  });
+
+  final Object identity;
+  final Widget child;
+  final MotionRole role;
+
+  @override
+  Widget build(BuildContext context) {
+    final MotionSpec spec = MotionSpec.of(context, role);
+    return AnimatedSwitcher(
+      duration: spec.duration,
+      switchInCurve: spec.curve,
+      switchOutCurve: spec.curve,
+      // Stacked to fill, so the outgoing and incoming layers cover the
+      // same area rather than sizing to whichever is larger.
+      layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
+        fit: StackFit.expand,
+        children: <Widget>[...previous, ?current],
+      ),
+      child: KeyedSubtree(key: ValueKey<Object>(identity), child: child),
+    );
+  }
+}
+
 /// The response to hover, focus or press: the same response to all three,
 /// so hover is never the only signal that something is interactive.
 class Respond extends StatelessWidget {

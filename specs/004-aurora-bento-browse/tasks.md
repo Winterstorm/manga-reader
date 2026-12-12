@@ -91,18 +91,18 @@ chapter and progress, and one tap opens that page. No position → no cell, no g
 **Independent test**: the synthetic cover corpus with Aurora on and at neutral —
 every pairing passes, the neutral render is coherent, scroll holds the budget.
 
-- [ ] T029 [P] [TEST] [A11Y] Write `test/unit/aurora_gate_test.dart` over a synthetic corpus generated in the test (research R7): near-white, near-black, saturated hues around the wheel, two-hue splits, low-contrast grey. Every accepted decision passes every pairing over the least favourable point; a refused Aurora leaves the tint decision unchanged; failures carry the `aurora:` prefix
-- [ ] T030 Add `auroraColours` to `AmbientDecision` and the composite gate to `lib/design/ambient/ambient_palette.dart`, from the existing derived scheme (research R5)
-- [ ] T031 [P] [TEST] [DESIGN] Extend the treatments tests: `Treatments.ambient.aurora == 1`, `Treatments.neutral.aurora == 0`, `isNeutral` requires it, `copyWith` carries it
-- [ ] T032 [DESIGN] Add the `aurora` parameter to `lib/design/theme/treatments.dart`
-- [ ] T033 [P] [TEST] Write `test/widget/aurora_backdrop_test.dart`: paints nothing at effective 0 or with no colours; a new decision crossfades with motion and swaps immediately with reduced motion; it sits inside a `RepaintBoundary` and does not scroll with content
-- [ ] T034 [US3] Implement `lib/ui/ambient/aurora_backdrop.dart` — `CustomPainter` with three radial gradients from tokens, crossfade on change, no idle animation (research R4) — and register the crossfade in the motion inventory with role continuity so `motion_inventory_test` passes
-- [ ] T035 [P] [TEST] Extend `test/widget/settings_test.dart`: Appearance has an "Aurora" switch, default on, remembered across restarts; turning it off removes the backdrop on Browse
-- [ ] T036 [US3] Implement `lib/data/settings/aurora_store.dart` (`AppSettings` key `aurora`) and the switch in `lib/ui/settings/appearance_settings.dart`; the effective value is `treatments.aurora × switch`
-- [ ] T037 [US3] Mount the backdrop on Browse from the featured title's decision, and on `lib/ui/detail/detail_screen.dart` from that title's decision; highlight cells use translucency without a backdrop blur (research R5)
-- [ ] T038 [P] [TEST] Add to the reader tests: the reader never mounts `AuroraBackdrop` (spec FR-020)
-- [ ] T039 [US3] Add Browse and detail with Aurora on to `test/golden/screens_golden_test.dart`, beside the neutral renders from T017 (SC-004)
-- [ ] T040 [PERF] Write `test/performance/browse_scroll_test.dart`: scripted Browse scroll with Aurora on and at neutral, reporting p99 frame time against the budget; record the result in `quickstart.md`
+- [X] T029 [P] [TEST] [A11Y] Write `test/unit/aurora_gate_test.dart` over a synthetic corpus generated in the test (research R7): near-white, near-black, saturated hues around the wheel, two-hue splits, low-contrast grey. Every accepted decision passes every pairing over the least favourable point; a refused Aurora leaves the tint decision unchanged; failures carry the `aurora:` prefix
+- [X] T030 Add `auroraColours` to `AmbientDecision` and the composite gate to `lib/design/ambient/ambient_palette.dart`, from the existing derived scheme (research R5)
+- [X] T031 [P] [TEST] [DESIGN] Extend the treatments tests: `Treatments.ambient.aurora == 1`, `Treatments.neutral.aurora == 0`, `isNeutral` requires it, `copyWith` carries it
+- [X] T032 [DESIGN] Add the `aurora` parameter to `lib/design/theme/treatments.dart`
+- [X] T033 [P] [TEST] Write `test/widget/aurora_backdrop_test.dart`: paints nothing at effective 0 or with no colours; a new decision crossfades with motion and swaps immediately with reduced motion; it sits inside a `RepaintBoundary` and does not scroll with content
+- [X] T034 [US3] Implement `lib/ui/ambient/aurora_backdrop.dart` — `CustomPainter` with three radial gradients from tokens, crossfade on change, no idle animation (research R4) — and register the crossfade in the motion inventory with role continuity so `motion_inventory_test` passes
+- [X] T035 [P] [TEST] Extend `test/widget/settings_test.dart`: Appearance has an "Aurora" switch, default on, remembered across restarts; turning it off removes the backdrop on Browse
+- [X] T036 [US3] Implement `lib/data/settings/aurora_store.dart` (`AppSettings` key `aurora`) and the switch in `lib/ui/settings/appearance_settings.dart`; the effective value is `treatments.aurora × switch`
+- [X] T037 [US3] Mount the backdrop on Browse from the featured title's decision, and on `lib/ui/detail/detail_screen.dart` from that title's decision; highlight cells use translucency without a backdrop blur (research R5)
+- [X] T038 [P] [TEST] Add to the reader tests: the reader never mounts `AuroraBackdrop` (spec FR-020)
+- [X] T039 [US3] Add Browse and detail with Aurora on to `test/golden/screens_golden_test.dart` as `browse-aurora` and `detail-aurora`, from a fixed derived decision (the golden covers are flat grey and the transport answers nothing), beside the neutral renders from T017 (SC-004)
+- [X] T040 [PERF] Write `test/performance/browse_scroll_test.dart`: scripted Browse scroll with Aurora on and at neutral; asserts the backdrop is not repainted while scrolling and reports host p99 per frame as a comparison (a host cannot measure a device budget); record the result in `quickstart.md`
 
 **Checkpoint**: the look is on, legible over every corpus cover, and off with one switch.
 

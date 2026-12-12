@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_reader/app/di.dart';
 import 'package:manga_reader/data/http/rate_limiter.dart';
 import 'package:manga_reader/data/settings/appearance_store.dart';
+import 'package:manga_reader/data/settings/aurora_store.dart';
 import 'package:manga_reader/data/source/registry/content_visibility.dart';
 import 'package:manga_reader/data/source/registry/source_registry.dart';
 import 'package:manga_reader/data/source/registry/source_settings.dart';
@@ -360,6 +361,31 @@ void main() {
 
       expect(await AppearanceStore(app.database).choice(),
           AppearanceChoice.alwaysDark);
+    });
+
+    testWidgets('Aurora is on until turned off, and stays off',
+        (WidgetTester tester) async {
+      await tall(tester);
+      await tester.pumpWidget(host(const AppearanceSettingsScreen()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Aurora'), findsOneWidget);
+      expect(
+        find.text('Soft colour from the featured cover behind the screen'),
+        findsOneWidget,
+      );
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+
+      await tester.tap(find.text('Aurora'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+
+      // A restart: a new screen, a new scope, the same database.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(host(const AppearanceSettingsScreen()));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(await AuroraStore(app.database).enabled(), isFalse);
     });
   });
 }

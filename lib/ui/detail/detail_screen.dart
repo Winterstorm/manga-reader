@@ -21,6 +21,7 @@ import 'package:manga_reader/domain/model/reading.dart';
 import 'package:manga_reader/domain/model/source_result.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/ambient/ambient_scope.dart';
+import 'package:manga_reader/ui/ambient/aurora_backdrop.dart';
 import 'package:manga_reader/ui/ambient/providers.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/detail/chapter_label.dart';
@@ -63,15 +64,19 @@ class DetailScreen extends ConsumerWidget {
     return AmbientScope(
       child: Scaffold(
         backgroundColor: t.colour.ground,
-        body: SafeArea(
-          child: CustomScrollView(
-            slivers: <Widget>[
-              SliverToBoxAdapter(child: _header(context, ref, detail)),
-              SliverToBoxAdapter(child: _continue(context, ref, chapters)),
-              SliverToBoxAdapter(child: SizedBox(height: t.spacing.base)),
-              _chapters(context, ref, chapters),
-              SliverToBoxAdapter(child: SizedBox(height: t.spacing.loose)),
-            ],
+        // The light behind the screen: under the scroll view, so it
+        // stays put while the content moves over it.
+        body: AmbientAurora(
+          child: SafeArea(
+            child: CustomScrollView(
+              slivers: <Widget>[
+                SliverToBoxAdapter(child: _header(context, ref, detail)),
+                SliverToBoxAdapter(child: _continue(context, ref, chapters)),
+                SliverToBoxAdapter(child: SizedBox(height: t.spacing.base)),
+                _chapters(context, ref, chapters),
+                SliverToBoxAdapter(child: SizedBox(height: t.spacing.loose)),
+              ],
+            ),
           ),
         ),
       ),
@@ -100,9 +105,9 @@ class DetailScreen extends ConsumerWidget {
       data: (SourceResult<Title>? result) => switch (result) {
         // A deep link that outlived the source it pointed at.
         null => EmptyRegion(
-            situation: EmptySituation.noSourcesAvailable,
-            sourceName: titleId.source.value,
-          ),
+          situation: EmptySituation.noSourcesAvailable,
+          sourceName: titleId.source.value,
+        ),
         Failed<Title>(:final SourceFailure failure) => StateMessageView(
           message: SourceMessages.forFailure(failure),
           sourceName: titleId.source.value,
@@ -175,7 +180,9 @@ class DetailScreen extends ConsumerWidget {
                 )
               : ChapterList(
                   chapters: value,
-                  finished: ref.watch(finishedChaptersProvider(titleId)).when(
+                  finished: ref
+                      .watch(finishedChaptersProvider(titleId))
+                      .when(
                         data: (Set<ChapterId> ids) => ids,
                         // Unknown reads as unread rather than as read: a
                         // chapter wrongly dimmed for a moment is worse
@@ -185,8 +192,9 @@ class DetailScreen extends ConsumerWidget {
                       ),
                   onOpen: onOpenChapter,
                   onSetRead: (Chapter chapter, {required bool read}) async {
-                    final ReadingProgressDao progress =
-                        ref.read(readingProgressProvider);
+                    final ReadingProgressDao progress = ref.read(
+                      readingProgressProvider,
+                    );
                     await (read
                         ? progress.markFinished(chapter.id)
                         : progress.markUnfinished(chapter.id));
@@ -209,12 +217,13 @@ class DetailScreen extends ConsumerWidget {
     AsyncValue<SourceResult<List<Chapter>>?> chapters,
   ) {
     final Tokens t = context.tokens;
-    final ReadingPosition? position =
-        ref.watch(resumeProvider(titleId)).when(
-              data: (ReadingPosition? value) => value,
-              loading: () => null,
-              error: (Object e, StackTrace s) => null,
-            );
+    final ReadingPosition? position = ref
+        .watch(resumeProvider(titleId))
+        .when(
+          data: (ReadingPosition? value) => value,
+          loading: () => null,
+          error: (Object e, StackTrace s) => null,
+        );
     if (position == null || onOpenChapter == null) {
       return const SizedBox.shrink();
     }
@@ -227,8 +236,7 @@ class DetailScreen extends ConsumerWidget {
       loading: () => const <Chapter>[],
       error: (Object e, StackTrace s) => const <Chapter>[],
     );
-    final int index =
-        known.indexWhere((Chapter c) => c.id == position.chapter);
+    final int index = known.indexWhere((Chapter c) => c.id == position.chapter);
     if (index < 0) {
       return const SizedBox.shrink();
     }

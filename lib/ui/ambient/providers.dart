@@ -14,6 +14,7 @@ import 'package:flutter/material.dart' hide Title;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_reader/design/ambient/ambient_palette.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
+import 'package:manga_reader/design/theme/treatments.dart';
 import 'package:manga_reader/design/tokens/colour_tokens.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
@@ -89,6 +90,10 @@ final ambientPaletteProvider =
     image: image,
     neutral: neutral,
     brightness: brightness,
+    aurora: AuroraGeometry(
+      peakOpacity: AppTheme.composition.auroraPeakOpacity,
+      translucency: Treatments.ambient.translucency,
+    ),
   );
   image?.dispose();
   return decision;

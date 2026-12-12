@@ -63,6 +63,26 @@ class AppearanceSettingsScreen extends ConsumerWidget {
             ],
           ),
         ),
+        ref.watch(auroraEnabledProvider).when(
+              loading: () => ContentPlaceholder(
+                width: double.infinity,
+                height: context.tokens.density.minimumTarget,
+                rounded: false,
+              ),
+              error: (Object e, StackTrace s) => const SettingsNote(
+                'This setting could not be read. It has not been changed.',
+              ),
+              data: (bool value) => SettingsSwitch(
+                title: 'Aurora',
+                subtitle: 'Soft colour from the featured cover behind the '
+                    'screen',
+                value: value,
+                onChanged: (bool next) async {
+                  await ref.read(auroraStoreProvider).setEnabled(next);
+                  ref.invalidate(auroraEnabledProvider);
+                },
+              ),
+            ),
       ],
     );
   }

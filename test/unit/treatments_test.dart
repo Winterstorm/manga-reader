@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/design/theme/treatments.dart';
 import 'package:manga_reader/design/tokens/colour_tokens.dart';
+import 'package:manga_reader/design/tokens/composition_tokens.dart';
 import 'package:manga_reader/design/tokens/layout_tokens.dart';
 import 'package:manga_reader/design/tokens/motion_tokens.dart';
 
@@ -67,5 +68,32 @@ void main() {
     final ColourTokens half = a.lerp(b, 0.5);
     expect(half.ground, isNot(a.ground));
     expect(half.ground, isNot(b.ground));
+  });
+
+  group('Aurora (feature 004)', () {
+    test('ambient turns it on and neutral turns it off', () {
+      expect(Treatments.ambient.aurora, 1);
+      expect(Treatments.neutral.aurora, 0);
+    });
+
+    test('neutral means no Aurora too', () {
+      expect(Treatments.neutral.copyWith(aurora: 1).isNeutral, isFalse);
+    });
+
+    test('copyWith carries it, and reduced motion leaves it alone', () {
+      expect(Treatments.ambient.copyWith(aurora: 0.5).aurora, 0.5);
+      expect(Treatments.ambient.copyWith(translucency: 0).aurora, 1);
+      expect(Treatments.ambient.withoutMotion().aurora, 1,
+          reason: 'reduced motion removes movement, not colour');
+    });
+
+    test('the theme carries the treatment into the composition tokens', () {
+      CompositionTokens of(Treatments t) => AppTheme.build(
+            brightness: Brightness.dark,
+            treatments: t,
+          ).extension<CompositionTokens>()!;
+      expect(of(Treatments.ambient).auroraStrength, 1);
+      expect(of(Treatments.neutral).auroraStrength, 0);
+    });
   });
 }

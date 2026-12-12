@@ -16,6 +16,7 @@ import 'package:manga_reader/domain/model/source_failure.dart';
 import 'package:manga_reader/domain/model/source_result.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/ambient/ambient_scope.dart';
+import 'package:manga_reader/ui/ambient/aurora_backdrop.dart';
 import 'package:manga_reader/ui/ambient/providers.dart';
 import 'package:manga_reader/ui/browse/cover_tile.dart';
 import 'package:manga_reader/data/http/host_http_client.dart';
@@ -73,37 +74,41 @@ class BrowseScreen extends ConsumerWidget {
     return AmbientScope(
       child: Scaffold(
         backgroundColor: t.colour.ground,
-        body: SafeArea(
-          child: CustomScrollView(
-            slivers: <Widget>[
-              SliverToBoxAdapter(child: _SearchBar(onTap: onOpenSearch)),
-              SliverToBoxAdapter(
-                child: _highlightsFor(context, ref, popular, highlights),
-              ),
-              SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
-              SliverToBoxAdapter(
-                child: _shelf(
-                  context,
-                  ref,
-                  'Popular this week',
-                  popular,
-                  shown: highlights.popularShelf,
-                  placement: _popularPlacement,
+        // The light behind the screen: under the scroll view, so it
+        // stays put while the content moves over it.
+        body: AmbientAurora(
+          child: SafeArea(
+            child: CustomScrollView(
+              slivers: <Widget>[
+                SliverToBoxAdapter(child: _SearchBar(onTap: onOpenSearch)),
+                SliverToBoxAdapter(
+                  child: _highlightsFor(context, ref, popular, highlights),
                 ),
-              ),
-              SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
-              SliverToBoxAdapter(
-                child: _shelf(
-                  context,
-                  ref,
-                  'Recently updated',
-                  latest,
-                  shown: highlights.latestShelf,
-                  placement: _latestPlacement,
+                SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
+                SliverToBoxAdapter(
+                  child: _shelf(
+                    context,
+                    ref,
+                    'Popular this week',
+                    popular,
+                    shown: highlights.popularShelf,
+                    placement: _popularPlacement,
+                  ),
                 ),
-              ),
-              SliverToBoxAdapter(child: SizedBox(height: t.spacing.loose)),
-            ],
+                SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
+                SliverToBoxAdapter(
+                  child: _shelf(
+                    context,
+                    ref,
+                    'Recently updated',
+                    latest,
+                    shown: highlights.latestShelf,
+                    placement: _latestPlacement,
+                  ),
+                ),
+                SliverToBoxAdapter(child: SizedBox(height: t.spacing.loose)),
+              ],
+            ),
           ),
         ),
       ),
@@ -115,12 +120,10 @@ class BrowseScreen extends ConsumerWidget {
   /// say *why* it is not there.
   static List<Title>? _itemsOf(
     AsyncValue<SourceResult<PagedResult<Title>>?> value,
-  ) =>
-      switch (value.value) {
-        Ok<PagedResult<Title>>(:final PagedResult<Title> value) =>
-          value.items,
-        _ => null,
-      };
+  ) => switch (value.value) {
+    Ok<PagedResult<Title>>(:final PagedResult<Title> value) => value.items,
+    _ => null,
+  };
 
   /// The top of Browse: the highlights block, or what stands in for it.
   ///
@@ -137,8 +140,9 @@ class BrowseScreen extends ConsumerWidget {
     final Tokens t = context.tokens;
     final Widget block = HighlightsBlock(
       kinds: highlights.kinds,
-      cellBuilder: (BuildContext context, HighlightKind kind, CellShape shape) =>
-          _cell(context, ref, highlights, kind, shape),
+      cellBuilder:
+          (BuildContext context, HighlightKind kind, CellShape shape) =>
+              _cell(context, ref, highlights, kind, shape),
     );
     final HighlightCell? featured = highlights.featured;
     if (featured != null) {
@@ -150,7 +154,8 @@ class BrowseScreen extends ConsumerWidget {
         padding: EdgeInsets.all(t.spacing.gutter),
         child: ContentPlaceholder(
           width: double.infinity,
-          height: t.composition.featuredCoverWidth / t.density.tileAspect +
+          height:
+              t.composition.featuredCoverWidth / t.density.tileAspect +
               t.spacing.base * 2,
         ),
       ),
@@ -165,26 +170,26 @@ class BrowseScreen extends ConsumerWidget {
       data: (SourceResult<PagedResult<Title>>? result) => switch (result) {
         // Nothing was asked, because there is nothing to ask.
         null => EmptyRegion(
-            situation: EmptySituation.noSourcesAvailable,
-            onAction: onOpenSettings == null
-                ? null
-                : (RecoveryAction action) => onOpenSettings!(),
-          ),
+          situation: EmptySituation.noSourcesAvailable,
+          onAction: onOpenSettings == null
+              ? null
+              : (RecoveryAction action) => onOpenSettings!(),
+        ),
         Failed<PagedResult<Title>>(:final SourceFailure failure) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              FailureRegion(
-                failure: failure,
-                sourceName: _sourceName(ref),
-                onAction: (RecoveryAction action) =>
-                    ref.invalidate(popularProvider),
-              ),
-              if (!highlights.isEmpty) ...<Widget>[
-                SizedBox(height: t.spacing.snug),
-                block,
-              ],
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            FailureRegion(
+              failure: failure,
+              sourceName: _sourceName(ref),
+              onAction: (RecoveryAction action) =>
+                  ref.invalidate(popularProvider),
+            ),
+            if (!highlights.isEmpty) ...<Widget>[
+              SizedBox(height: t.spacing.snug),
+              block,
             ],
-          ),
+          ],
+        ),
         Ok<PagedResult<Title>>() => block,
       },
     );
@@ -235,8 +240,9 @@ class BrowseScreen extends ConsumerWidget {
     // Only the cells whose reason is a new chapter name it, and only once
     // it is known: the listings do not carry it (spec FR-003a).
     final bool wantsChapter = cell.reason != HighlightReason.numberOne;
-    final ChapterLine? line =
-        wantsChapter ? ref.watch(newestChapterProvider(title.id)).value : null;
+    final ChapterLine? line = wantsChapter
+        ? ref.watch(newestChapterProvider(title.id)).value
+        : null;
 
     return HighlightCellView(
       client: client,
@@ -253,10 +259,10 @@ class BrowseScreen extends ConsumerWidget {
   }
 
   static String _reasonLabel(HighlightReason reason) => switch (reason) {
-        HighlightReason.trendingNewChapter => 'Trending · new chapter',
-        HighlightReason.numberOne => '#1 Popular this week',
-        HighlightReason.justUpdated => 'Just updated',
-      };
+    HighlightReason.trendingNewChapter => 'Trending · new chapter',
+    HighlightReason.numberOne => '#1 Popular this week',
+    HighlightReason.justUpdated => 'Just updated',
+  };
 
   /// A region that stands in for a shelf keeps the shelf's heading, so
   /// the reader can tell *which* shelf failed. A bare message in a
@@ -324,19 +330,17 @@ class BrowseScreen extends ConsumerWidget {
         // In place, at the row's own height: the shelf below keeps what
         // it already had and does not jump (FR-023, FR-013).
         Failed<PagedResult<Title>>(:final SourceFailure failure) => _heading(
-            context,
-            heading,
-            FailureRegion(
-              failure: failure,
-              sourceName: _sourceName(ref),
-              height: CoverTile.heightFor(context),
-              onAction: (RecoveryAction action) => ref.invalidate(
-                placement == _popularPlacement
-                    ? popularProvider
-                    : latestProvider,
-              ),
+          context,
+          heading,
+          FailureRegion(
+            failure: failure,
+            sourceName: _sourceName(ref),
+            height: CoverTile.heightFor(context),
+            onAction: (RecoveryAction action) => ref.invalidate(
+              placement == _popularPlacement ? popularProvider : latestProvider,
             ),
           ),
+        ),
         // Everything it had is already in the block above: a heading over
         // nothing would be a shelf that looks broken.
         Ok<PagedResult<Title>>(:final PagedResult<Title> value)

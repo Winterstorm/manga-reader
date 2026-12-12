@@ -40,6 +40,7 @@ class AmbientDecision {
     required this.accepted,
     required this.failures,
     this.seed,
+    this.auroraColours = const <Color>[],
   });
 
   /// The palette to use. On refusal this is the neutral one, unchanged and
@@ -54,6 +55,112 @@ class AmbientDecision {
   final List<String> failures;
 
   final Color? seed;
+
+  /// The colours the Aurora backdrop paints, in painting order — or none,
+  /// when the tint was refused or the colours would make text illegible
+  /// somewhere behind it. Empty paints nothing (feature 004, R5).
+  final List<Color> auroraColours;
+}
+
+/// What the Aurora gate needs to know about how the backdrop is drawn.
+@immutable
+class AuroraGeometry {
+  const AuroraGeometry({
+    required this.peakOpacity,
+    required this.translucency,
+  });
+
+  /// The strongest a colour is ever painted, at its field's centre.
+  final double peakOpacity;
+
+  /// The most of the backdrop that shows through a surface. The gate is
+  /// run at the most translucent treatment, so a less translucent one can
+  /// only be easier to read.
+  final double translucency;
+}
+
+/// Checks Aurora colours against every pairing, over the least favourable
+/// point of the backdrop (contracts/aurora-treatment.md, Gate).
+///
+/// Fields overlap, so the least favourable point is not one colour at its
+/// peak but some stack of them. Every non-empty combination is composited
+/// in painting order at peak opacity over the ground — seven for three
+/// colours. Blending is monotonic in opacity, so the peak is the worst a
+/// combination gets; anywhere weaker sits between it and the bare ground,
+/// which the tint gate has already passed.
+List<String> gateAurora(
+  List<Color> colours,
+  ColourTokens palette,
+  AuroraGeometry geometry,
+) {
+  final List<String> failures = <String>[];
+  final int combinations = 1 << colours.length;
+  for (int mask = 1; mask < combinations; mask++) {
+    Color point = palette.ground;
+    for (int i = 0; i < colours.length; i++) {
+      if (mask & (1 << i) != 0) {
+        point = Color.alphaBlend(
+          colours[i].withValues(alpha: geometry.peakOpacity),
+          point,
+        );
+      }
+    }
+    Color over(Color surface) => Color.alphaBlend(
+          surface.withValues(alpha: 1 - geometry.translucency),
+          point,
+        );
+    final ColourTokens composite = palette.copyWith(
+      ground: point,
+      surface: over(palette.surface),
+      surfaceRaised: over(palette.surfaceRaised),
+      surfaceSunken: over(palette.surfaceSunken),
+    );
+    for (final pairing in composite.verifiablePairings) {
+      final double floor = pairing.large ? 3.0 : 4.5;
+      final double ratio =
+          contrastRatio(pairing.foreground, pairing.background);
+      if (ratio < floor) {
+        failures.add('aurora: ${pairing.name} over fields $mask '
+            '${ratio.toStringAsFixed(2)}:1 below $floor');
+      }
+    }
+  }
+  return failures;
+}
+
+/// A derived scheme turned into a decision: the tint, gated, and the
+/// Aurora colours, gated separately. A refused Aurora leaves the tint's
+/// decision exactly as it was.
+AmbientDecision decideFromScheme(
+  ColorScheme scheme,
+  ColourTokens neutral, {
+  AuroraGeometry? aurora,
+}) {
+  final AmbientDecision tint = gateCandidate(
+    AmbientCandidate(palette: _tint(neutral, scheme), seed: scheme.primary),
+    neutral,
+  );
+  if (!tint.accepted || aurora == null) {
+    return tint;
+  }
+  // The derived scheme's own colours, so there is no second decode and no
+  // second quantisation (R5). The container roles, not the accents: an
+  // accent is built to stand out from the ground — light on a dark theme —
+  // which is exactly what a backdrop behind text must not do. A container
+  // sits at the ground's end of the tonal range and carries the hue.
+  final List<Color> colours = <Color>[
+    scheme.primaryContainer,
+    scheme.tertiaryContainer,
+    scheme.secondaryContainer,
+  ];
+  final List<String> failures = gateAurora(colours, tint.palette, aurora);
+  return AmbientDecision(
+    palette: tint.palette,
+    accepted: true,
+    failures: failures,
+    seed: tint.seed,
+    auroraColours: failures.isEmpty ? colours : const <Color>[],
+  );
 }
 
 /// Checks a candidate against the same rule the token palette must satisfy.
@@ -99,6 +206,7 @@ Future<AmbientDecision> deriveAmbient({
   required ui.Image? image,
   required ColourTokens neutral,
   required Brightness brightness,
+  AuroraGeometry? aurora,
 }) async {
   if (image == null) {
     return AmbientDecision(
@@ -124,13 +232,7 @@ Future<AmbientDecision> deriveAmbient({
     );
   }
 
-  return gateCandidate(
-    AmbientCandidate(
-      palette: _tint(neutral, scheme),
-      seed: scheme.primary,
-    ),
-    neutral,
-  );
+  return decideFromScheme(scheme, neutral, aurora: aurora);
 }
 
 /// Applies a derived scheme to the surfaces that carry the tint, leaving
