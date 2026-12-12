@@ -1,4 +1,4 @@
-/// The home surface: a hero and shelves.
+/// The home surface: a block of highlights, then shelves.
 ///
 /// Every state it can be in is rendered from feature 001's catalogue
 /// rather than from words invented here (FR-022). A failure replaces the
@@ -18,7 +18,10 @@ import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/ambient/ambient_scope.dart';
 import 'package:manga_reader/ui/ambient/providers.dart';
 import 'package:manga_reader/ui/browse/cover_tile.dart';
-import 'package:manga_reader/ui/browse/hero_panel.dart';
+import 'package:manga_reader/data/http/host_http_client.dart';
+import 'package:manga_reader/ui/browse/highlight_cell.dart';
+import 'package:manga_reader/ui/browse/highlights.dart';
+import 'package:manga_reader/ui/browse/highlights_block.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/browse/shelf.dart';
 import 'package:manga_reader/ui/shell/routes.dart';
@@ -29,6 +32,7 @@ class BrowseScreen extends ConsumerWidget {
   const BrowseScreen({
     this.onOpenTitle,
     this.onOpenSearch,
+    this.onContinueReading,
     this.onOpenSettings,
     this.imageOverride,
     super.key,
@@ -38,6 +42,10 @@ class BrowseScreen extends ConsumerWidget {
   /// where the cover flew from.
   final void Function(Title title, String placement)? onOpenTitle;
   final VoidCallback? onOpenSearch;
+
+  /// Opens the reader where reading stopped. Separate from [onOpenTitle]
+  /// because it goes to a chapter, not to a title's page.
+  final void Function(ContinueReadingCell cell)? onContinueReading;
 
   /// Where the "no sources" state sends the reader. The catalogue
   /// offers that action, and an action with nowhere to go is worse
@@ -56,6 +64,11 @@ class BrowseScreen extends ConsumerWidget {
     final AsyncValue<SourceResult<PagedResult<Title>>?> latest = ref.watch(
       latestProvider,
     );
+    final Highlights highlights = selectHighlights(
+      popular: _itemsOf(popular),
+      latest: _itemsOf(latest),
+      reading: ref.watch(continueReadingProvider).value,
+    );
 
     return AmbientScope(
       child: Scaffold(
@@ -64,7 +77,9 @@ class BrowseScreen extends ConsumerWidget {
           child: CustomScrollView(
             slivers: <Widget>[
               SliverToBoxAdapter(child: _SearchBar(onTap: onOpenSearch)),
-              SliverToBoxAdapter(child: _heroFor(context, ref, popular)),
+              SliverToBoxAdapter(
+                child: _highlightsFor(context, ref, popular, highlights),
+              ),
               SliverToBoxAdapter(child: SizedBox(height: t.spacing.roomy)),
               SliverToBoxAdapter(
                 child: _shelf(
@@ -72,6 +87,7 @@ class BrowseScreen extends ConsumerWidget {
                   ref,
                   'Popular this week',
                   popular,
+                  shown: highlights.popularShelf,
                   placement: _popularPlacement,
                 ),
               ),
@@ -82,6 +98,7 @@ class BrowseScreen extends ConsumerWidget {
                   ref,
                   'Recently updated',
                   latest,
+                  shown: highlights.latestShelf,
                   placement: _latestPlacement,
                 ),
               ),
@@ -93,18 +110,48 @@ class BrowseScreen extends ConsumerWidget {
     );
   }
 
-  Widget _heroFor(
+  /// The listing's titles when it arrived whole, and null for every other
+  /// state: the block treats "not there" alike, and the regions around it
+  /// say *why* it is not there.
+  static List<Title>? _itemsOf(
+    AsyncValue<SourceResult<PagedResult<Title>>?> value,
+  ) =>
+      switch (value.value) {
+        Ok<PagedResult<Title>>(:final PagedResult<Title> value) =>
+          value.items,
+        _ => null,
+      };
+
+  /// The top of Browse: the highlights block, or what stands in for it.
+  ///
+  /// Popular this week feeds the featured cell, so its state decides what
+  /// stands in when there is no block to draw. A failure is stated in
+  /// place of the featured cell, and the cells that could still be filled
+  /// are drawn beneath it rather than withheld (spec FR-011).
+  Widget _highlightsFor(
     BuildContext context,
     WidgetRef ref,
-    AsyncValue<SourceResult<PagedResult<Title>>?> value,
+    AsyncValue<SourceResult<PagedResult<Title>>?> popular,
+    Highlights highlights,
   ) {
     final Tokens t = context.tokens;
-    return value.when(
+    final Widget block = HighlightsBlock(
+      kinds: highlights.kinds,
+      cellBuilder: (BuildContext context, HighlightKind kind, CellShape shape) =>
+          _cell(context, ref, highlights, kind, shape),
+    );
+    final HighlightCell? featured = highlights.featured;
+    if (featured != null) {
+      _featuring(ref, featured.title);
+    }
+
+    return popular.when(
       loading: () => Padding(
         padding: EdgeInsets.all(t.spacing.gutter),
         child: ContentPlaceholder(
-          width: t.density.tileWidth * _heroCoverFactor,
-          height: t.density.tileHeight * _heroCoverFactor,
+          width: double.infinity,
+          height: t.composition.featuredCoverWidth / t.density.tileAspect +
+              t.spacing.base * 2,
         ),
       ),
       // An error escaping the provider is a defect rather than a source
@@ -123,36 +170,91 @@ class BrowseScreen extends ConsumerWidget {
                 ? null
                 : (RecoveryAction action) => onOpenSettings!(),
           ),
-        Failed<PagedResult<Title>>(:final SourceFailure failure) =>
-          FailureRegion(
-            failure: failure,
-            sourceName: _sourceName(ref),
-            onAction: (RecoveryAction action) =>
-                ref.invalidate(popularProvider),
+        Failed<PagedResult<Title>>(:final SourceFailure failure) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              FailureRegion(
+                failure: failure,
+                sourceName: _sourceName(ref),
+                onAction: (RecoveryAction action) =>
+                    ref.invalidate(popularProvider),
+              ),
+              if (!highlights.isEmpty) ...<Widget>[
+                SizedBox(height: t.spacing.snug),
+                block,
+              ],
+            ],
           ),
-        Ok<PagedResult<Title>>(:final PagedResult<Title> value) =>
-          value.items.isEmpty
-              ? const SizedBox.shrink()
-              : _featuring(
-                  ref,
-                  value.items.first,
-                  HeroPanel(
-                    client: ref.watch(appComponentsProvider).httpClient,
-                    title: value.items.first,
-                    heroTag: coverHeroTag(
-                      _heroPlacement,
-                      value.items.first.id.source.value,
-                      value.items.first.id.value,
-                    ),
-                    imageOverride: imageOverride,
-                    onOpen: onOpenTitle == null
-                        ? null
-                        : () => onOpenTitle!(value.items.first, _heroPlacement),
-                  ),
-                ),
+        Ok<PagedResult<Title>>() => block,
       },
     );
   }
+
+  Widget _cell(
+    BuildContext context,
+    WidgetRef ref,
+    Highlights highlights,
+    HighlightKind kind,
+    CellShape shape,
+  ) {
+    final HostHttpClient client = ref.watch(appComponentsProvider).httpClient;
+    if (kind == HighlightKind.continueReading) {
+      final ContinueReadingCell reading = highlights.continueReading!;
+      return HighlightCellView(
+        client: client,
+        source: reading.title.source,
+        reason: 'Continue reading',
+        name: reading.name,
+        coverRef: reading.coverRef,
+        shape: shape,
+        detail: reading.isNext ? 'Next: ${reading.label}' : reading.label,
+        progress: reading.progress,
+        progressLabel: reading.progress == null
+            ? null
+            : '${(reading.progress! * 100).round()}% read',
+        imageOverride: imageOverride,
+        onOpen: onContinueReading == null
+            ? null
+            : () => onContinueReading!(reading),
+      );
+    }
+
+    final HighlightCell cell = switch (kind) {
+      HighlightKind.featured => highlights.featured!,
+      HighlightKind.numberOne => highlights.numberOne!,
+      _ => highlights.justUpdated!,
+    };
+    final String placement = switch (kind) {
+      HighlightKind.featured => _featuredPlacement,
+      HighlightKind.numberOne => _numberOnePlacement,
+      _ => _updatedPlacement,
+    };
+    final Title title = cell.title;
+    // Only the cells whose reason is a new chapter name it, and only once
+    // it is known: the listings do not carry it (spec FR-003a).
+    final bool wantsChapter = cell.reason != HighlightReason.numberOne;
+    final ChapterLine? line =
+        wantsChapter ? ref.watch(newestChapterProvider(title.id)).value : null;
+
+    return HighlightCellView(
+      client: client,
+      source: title.id.source,
+      reason: _reasonLabel(cell.reason),
+      name: title.name,
+      coverRef: title.coverRef,
+      shape: shape,
+      detail: line?.describe(),
+      heroTag: coverHeroTag(placement, title.id.source.value, title.id.value),
+      imageOverride: imageOverride,
+      onOpen: onOpenTitle == null ? null : () => onOpenTitle!(title, placement),
+    );
+  }
+
+  static String _reasonLabel(HighlightReason reason) => switch (reason) {
+        HighlightReason.trendingNewChapter => 'Trending · new chapter',
+        HighlightReason.numberOne => '#1 Popular this week',
+        HighlightReason.justUpdated => 'Just updated',
+      };
 
   /// A region that stands in for a shelf keeps the shelf's heading, so
   /// the reader can tell *which* shelf failed. A bare message in a
@@ -181,11 +283,12 @@ class BrowseScreen extends ConsumerWidget {
   /// The featured title lights the room until the reader points at
   /// something else. Set after the frame, because setting provider state
   /// during a build is how a rebuild loop starts.
-  Widget _featuring(WidgetRef ref, Title title, Widget child) {
+  /// The featured title sets the ambient tint, after the frame: a
+  /// provider cannot be changed while the tree that watches it builds.
+  void _featuring(WidgetRef ref, Title title) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(ambientSourceProvider.notifier).feature(title);
     });
-    return child;
   }
 
   Widget _shelf(
@@ -193,6 +296,7 @@ class BrowseScreen extends ConsumerWidget {
     WidgetRef ref,
     String heading,
     AsyncValue<SourceResult<PagedResult<Title>>?> value, {
+    required List<Title> shown,
     required String placement,
   }) {
     final client = ref.watch(appComponentsProvider).httpClient;
@@ -231,6 +335,11 @@ class BrowseScreen extends ConsumerWidget {
               ),
             ),
           ),
+        // Everything it had is already in the block above: a heading over
+        // nothing would be a shelf that looks broken.
+        Ok<PagedResult<Title>>(:final PagedResult<Title> value)
+            when value.items.isNotEmpty && shown.isEmpty =>
+          const SizedBox.shrink(),
         Ok<PagedResult<Title>>(:final PagedResult<Title> value) =>
           value.items.isEmpty
               ? _heading(
@@ -246,7 +355,7 @@ class BrowseScreen extends ConsumerWidget {
                   heading: heading,
                   client: client,
                   placement: placement,
-                  titles: value.items,
+                  titles: shown,
                   onOpen: onOpenTitle == null
                       ? null
                       : (Title title) => onOpenTitle!(title, placement),
@@ -263,11 +372,11 @@ class BrowseScreen extends ConsumerWidget {
   String? _sourceName(WidgetRef ref) =>
       ref.watch(appComponentsProvider).registry.defaultSource?.id.value;
 
-  static const double _heroCoverFactor = 1.4;
-
   /// Placement names. They end up in a URL, so they are short, stable and
   /// readable: a deep link is something a person may look at.
-  static const String _heroPlacement = 'hero';
+  static const String _featuredPlacement = 'featured';
+  static const String _numberOnePlacement = 'number-one';
+  static const String _updatedPlacement = 'updated';
   static const String _popularPlacement = 'popular';
   static const String _latestPlacement = 'latest';
 }

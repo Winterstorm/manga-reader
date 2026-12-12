@@ -125,6 +125,8 @@ class _CoverTileState extends State<CoverTile> {
           child: InkWell(
             onTap: widget.onOpen,
             borderRadius: BorderRadius.circular(t.radius.soft),
+            // One Tab stop per tile: the detector above holds focus.
+            canRequestFocus: false,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

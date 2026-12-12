@@ -8,12 +8,19 @@
 /// undo feature 001's most load-bearing decision one layer above it.
 library;
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_reader/app/di.dart';
+import 'package:manga_reader/domain/model/chapter.dart';
+import 'package:manga_reader/domain/model/identifiers.dart';
 import 'package:manga_reader/domain/model/paged_result.dart';
 import 'package:manga_reader/domain/model/source_result.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/domain/repository/source_repository.dart';
+import 'package:manga_reader/ui/browse/highlight_cell.dart';
+import 'package:manga_reader/ui/browse/highlights.dart';
+import 'package:manga_reader/ui/detail/chapter_label.dart';
+import 'package:manga_reader/ui/detail/providers.dart';
 
 /// Overridden at the root with the real graph. Unoverridden it throws,
 /// which is better than a silent default that works in tests and nowhere
@@ -46,3 +53,60 @@ final FutureProvider<SourceResult<PagedResult<Title>>?> latestProvider =
     FutureProvider<SourceResult<PagedResult<Title>>?>(
   (Ref ref) => ref.watch(activeSourceProvider)?.latest(),
 );
+
+/// The newest chapter of a title in the highlights block (spec FR-003a).
+///
+/// The listings do not carry chapters, so a cell whose reason is a new
+/// chapter learns which one after the block is on screen: the request
+/// waits for the end of the frame that drew it, and a failure is simply
+/// no line — the cell was complete without one.
+///
+/// It goes through [chaptersProvider] rather than asking the source
+/// itself, so opening the cell finds the chapter list already loaded
+/// instead of asking a rate-limited source for it twice. Only the two
+/// cells whose reason is a new chapter watch it, which is what bounds it
+/// to two requests.
+final newestChapterProvider =
+    FutureProvider.autoDispose.family<ChapterLine?, TitleId>(
+  (Ref ref, TitleId id) async {
+    await SchedulerBinding.instance.endOfFrame;
+    final SourceResult<List<Chapter>>? result =
+        await ref.watch(chaptersProvider(id).future);
+    return switch (result) {
+      Ok<List<Chapter>>(:final List<Chapter> value) when value.isNotEmpty =>
+        newestOf(value),
+      _ => null,
+    };
+  },
+);
+
+/// The chapter most recently published, or, when the source gives no
+/// dates, the highest numbered; failing both, the first listed.
+ChapterLine newestOf(List<Chapter> chapters) {
+  Chapter newest = chapters.first;
+  for (final Chapter c in chapters.skip(1)) {
+    final DateTime? a = c.publishedAt;
+    final DateTime? b = newest.publishedAt;
+    if (a != null && b != null) {
+      if (a.isAfter(b)) {
+        newest = c;
+      }
+    } else if (a == null && b == null) {
+      if ((c.number ?? double.negativeInfinity) >
+          (newest.number ?? double.negativeInfinity)) {
+        newest = c;
+      }
+    } else if (a != null) {
+      newest = c;
+    }
+  }
+  return ChapterLine(
+    label: chapterLabel(newest),
+    publishedAt: newest.publishedAt,
+  );
+}
+
+/// Where reading stopped, for the Continue reading cell. Story 2 fills it
+/// from stored data; until then there is never one.
+final FutureProvider<ContinueReadingCell?> continueReadingProvider =
+    FutureProvider<ContinueReadingCell?>((Ref ref) async => null);

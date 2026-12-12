@@ -92,6 +92,9 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
         popularProvider.overrideWith((Ref ref) async =>
             const Failed<PagedResult<Title>>(NoConnectivity())),
         latestProvider.overrideWith((Ref ref) async =>
@@ -118,6 +121,9 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
         popularProvider.overrideWith(
             (Ref ref) async => Ok<PagedResult<Title>>(page(4))),
         latestProvider.overrideWith((Ref ref) async =>
@@ -141,6 +147,9 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
         popularProvider.overrideWith(
             (Ref ref) async => Ok<PagedResult<Title>>(page(4))),
         latestProvider.overrideWith((Ref ref) async =>
@@ -171,6 +180,9 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
         titleDetailProvider(titleId).overrideWith(
             (Ref ref) async => Ok<Title>(titled('t0', 'Silent Harbor'))),
         chaptersProvider(titleId).overrideWith((Ref ref) async =>
@@ -199,6 +211,9 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
         titleDetailProvider(titleId).overrideWith(
             (Ref ref) async => const Failed<Title>(NoConnectivity())),
         chaptersProvider(titleId).overrideWith((Ref ref) async =>

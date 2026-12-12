@@ -47,6 +47,7 @@ class CompositionTokens extends ThemeExtension<CompositionTokens> {
     required this.cellCoverWidth,
     required this.auroraStrength,
     required this.auroraPeakOpacity,
+    required this.surfaceTranslucency,
     required this.auroraFields,
   });
 
@@ -77,6 +78,10 @@ class CompositionTokens extends ThemeExtension<CompositionTokens> {
   /// contrast gate checks surfaces over exactly this point.
   final double auroraPeakOpacity;
 
+  /// How much of what is behind a highlight cell shows through it, from
+  /// the treatment of the same name: 0 is an opaque surface.
+  final double surfaceTranslucency;
+
   /// One per derived colour, in the order the colours are given.
   final List<AuroraField> auroraFields;
 
@@ -90,6 +95,7 @@ class CompositionTokens extends ThemeExtension<CompositionTokens> {
     double? cellCoverWidth,
     double? auroraStrength,
     double? auroraPeakOpacity,
+    double? surfaceTranslucency,
     List<AuroraField>? auroraFields,
   }) =>
       CompositionTokens(
@@ -101,6 +107,7 @@ class CompositionTokens extends ThemeExtension<CompositionTokens> {
         cellCoverWidth: cellCoverWidth ?? this.cellCoverWidth,
         auroraStrength: auroraStrength ?? this.auroraStrength,
         auroraPeakOpacity: auroraPeakOpacity ?? this.auroraPeakOpacity,
+        surfaceTranslucency: surfaceTranslucency ?? this.surfaceTranslucency,
         auroraFields: auroraFields ?? this.auroraFields,
       );
 
@@ -119,6 +126,8 @@ class CompositionTokens extends ThemeExtension<CompositionTokens> {
       cellCoverWidth: mix(cellCoverWidth, other.cellCoverWidth),
       auroraStrength: mix(auroraStrength, other.auroraStrength),
       auroraPeakOpacity: mix(auroraPeakOpacity, other.auroraPeakOpacity),
+      surfaceTranslucency:
+          mix(surfaceTranslucency, other.surfaceTranslucency),
       auroraFields: other.auroraFields.length == auroraFields.length
           ? <AuroraField>[
               for (int i = 0; i < auroraFields.length; i++)

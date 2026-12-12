@@ -122,6 +122,10 @@ class _PressableState extends State<Pressable> {
               child: InkWell(
                 onTap: widget.onPressed,
                 borderRadius: BorderRadius.circular(radius),
+                // The detector above holds focus. An InkWell that can take
+                // it too is a second Tab stop on the same control, which a
+                // keyboard reader meets as every button needing two presses.
+                canRequestFocus: false,
                 // Excluded because the Semantics above already says
                 // button, and two nested buttons is what makes a screen
                 // reader announce everything twice.

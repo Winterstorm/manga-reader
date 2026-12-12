@@ -69,10 +69,13 @@ void main() {
   Widget host() => ProviderScope(
         overrides: [
           appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
           popularProvider.overrideWith(
-              (Ref ref) async => Ok<PagedResult<Title>>(page(8))),
+              (Ref ref) async => Ok<PagedResult<Title>>(page(16))),
           latestProvider.overrideWith(
-              (Ref ref) async => Ok<PagedResult<Title>>(page(8))),
+              (Ref ref) async => Ok<PagedResult<Title>>(page(16))),
         ],
         child: MaterialApp(
           theme: AppTheme.build(brightness: Brightness.dark),

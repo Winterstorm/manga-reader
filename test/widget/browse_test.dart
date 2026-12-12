@@ -19,7 +19,9 @@ import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/browse/browse_screen.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/browse/cover_tile.dart';
-import 'package:manga_reader/ui/browse/hero_panel.dart';
+import 'package:manga_reader/ui/browse/highlight_cell.dart';
+import 'package:manga_reader/ui/browse/highlights_block.dart';
+import 'package:manga_reader/ui/shell/routes.dart';
 import 'package:manga_reader/ui/states/state_renderers.dart';
 
 /// Titles built directly rather than fetched from the fake source.
@@ -74,6 +76,7 @@ Widget host(
   SourceResult<PagedResult<Title>>? latest,
   Duration? delay,
   void Function(Title)? onOpen,
+  void Function(Title, String)? onOpenPlaced,
 }) {
   Future<SourceResult<PagedResult<Title>>> serve(
           SourceResult<PagedResult<Title>>? r) async {
@@ -86,14 +89,17 @@ Widget host(
   return ProviderScope(
     overrides: [
       appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
       popularProvider.overrideWith((Ref ref) => serve(popular)),
       latestProvider.overrideWith((Ref ref) => serve(latest)),
     ],
     child: MaterialApp(
       theme: AppTheme.build(brightness: Brightness.dark),
       home: BrowseScreen(
-        onOpenTitle:
-            onOpen == null ? null : (Title t, String placement) => onOpen(t),
+        onOpenTitle: onOpenPlaced ??
+            (onOpen == null ? null : (Title t, String placement) => onOpen(t)),
         // Covers are not what these tests are about; a synchronous image
         // keeps the shelf renderable without driving the fetch pipeline.
         imageOverride: MemoryImage(onePixelPng),
@@ -137,14 +143,14 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('content renders a hero and shelves of tiles',
+  testWidgets('content renders the highlights block and shelves of tiles',
       (WidgetTester tester) async {
     await useTallWindow(tester);
     await tester.pumpWidget(host(app, popular: page(6), latest: page(6)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.byType(HeroPanel), findsOneWidget);
+    expect(find.byType(HighlightsBlock), findsOneWidget);
     expect(find.byType(CoverTile), findsAtLeastNWidgets(1));
   });
 
@@ -218,5 +224,83 @@ void main() {
     // are switched on deliberately.
     expect(find.text('Search'), findsAtLeastNWidgets(1));
     expect(find.byIcon(Icons.search), findsOneWidget);
+  });
+
+  group('the block and the shelves', () {
+    SourceResult<PagedResult<Title>> pick(List<int> indexes) {
+      final List<Title> all = titles(12);
+      return Ok<PagedResult<Title>>(PagedResult<Title>.last(<Title>[
+        for (final int i in indexes) all[i],
+      ]));
+    }
+
+    testWidgets('no title in a shelf is already in the block',
+        (WidgetTester tester) async {
+      await useTallWindow(tester);
+      // Featured: Title 2 (popular and updated). Number one: Title 0.
+      // Just updated: Title 7.
+      await tester.pumpWidget(host(
+        app,
+        popular: pick(<int>[0, 1, 2, 3, 4, 5]),
+        latest: pick(<int>[7, 2, 8, 9]),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final Set<String> inBlock = <String>{
+        for (final HighlightCellView v in tester
+            .widgetList<HighlightCellView>(find.byType(HighlightCellView)))
+          v.name,
+      };
+      expect(inBlock, <String>{'Title 2', 'Title 0', 'Title 7'});
+      for (final CoverTile tile
+          in tester.widgetList<CoverTile>(find.byType(CoverTile))) {
+        expect(inBlock, isNot(contains(tile.title.name)),
+            reason: '${tile.title.name} is shown twice');
+      }
+    });
+
+    testWidgets('a shelf left empty by the block is not drawn',
+        (WidgetTester tester) async {
+      await useTallWindow(tester);
+      // Latest has only titles that the block already shows.
+      await tester.pumpWidget(host(
+        app,
+        popular: pick(<int>[0, 1, 2, 3]),
+        latest: pick(<int>[2]),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Recently updated'), findsNothing);
+      expect(find.text('Popular this week'), findsOneWidget);
+    });
+
+    testWidgets('a highlight cell opens its title with a shared-element tag',
+        (WidgetTester tester) async {
+      await useTallWindow(tester);
+      Title? opened;
+      String? placement;
+      await tester.pumpWidget(host(
+        app,
+        popular: pick(<int>[0, 1, 2]),
+        latest: pick(<int>[2, 5]),
+        onOpenPlaced: (Title t, String p) {
+          opened = t;
+          placement = p;
+        },
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final Finder featured = find.byWidgetPredicate((Widget w) =>
+          w is HighlightCellView && w.reason == 'Trending · new chapter');
+      await tester.tap(featured);
+      expect(opened?.name, 'Title 2');
+      final HighlightCellView cell = tester.widget(featured);
+      // The tag the detail route will look for is the one the cell flew.
+      expect(cell.heroTag,
+          coverHeroTag(placement!, opened!.id.source.value, opened!.id.value));
+    });
   });
 }

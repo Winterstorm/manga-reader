@@ -110,7 +110,7 @@ The templates in `.specify/templates/` are already aligned with the constitution
       Browse, branched from 003. Featured title = most popular title that
       also has a new chapter, falling back to the number one. Next:
       `/speckit-clarify` or `/speckit-plan`
-- [ ] 40 golden tests in `test/golden/screens_golden_test.dart` fail by
+- [ ] 24 golden tests in `test/golden/screens_golden_test.dart` (detail, search, settings) fail by
       ~0.1% of pixels with no code change — a rendering drift, not a
       regression. Regenerate once the cause is understood
 - [x] Spec 002 written and planned — design system and application shell,

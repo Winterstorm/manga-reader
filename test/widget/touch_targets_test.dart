@@ -92,6 +92,9 @@ void main() {
   Widget browse() => ProviderScope(
         overrides: [
           appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
           popularProvider.overrideWith(
               (Ref ref) async => Ok<PagedResult<Title>>(page(6))),
           latestProvider.overrideWith(
@@ -110,6 +113,9 @@ void main() {
   Widget detail() => ProviderScope(
         overrides: [
           appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
           titleDetailProvider(titleId).overrideWith(
               (Ref ref) async => Ok<Title>(page(1).items.first)),
           chaptersProvider(titleId).overrideWith(

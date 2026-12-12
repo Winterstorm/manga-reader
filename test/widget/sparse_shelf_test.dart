@@ -161,6 +161,9 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
         popularProvider.overrideWith((Ref ref) =>
             Completer<SourceResult<PagedResult<Title>>>().future),
         latestProvider.overrideWith((Ref ref) =>

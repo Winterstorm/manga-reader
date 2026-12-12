@@ -26,7 +26,7 @@ import 'package:manga_reader/domain/model/source_result.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/browse/browse_screen.dart';
 import 'package:manga_reader/ui/browse/cover_tile.dart';
-import 'package:manga_reader/ui/browse/hero_panel.dart';
+import 'package:manga_reader/ui/browse/highlights_block.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/states/state_renderers.dart';
 
@@ -73,6 +73,9 @@ void main() {
       ProviderScope(
         overrides: [
           appComponentsProvider.overrideWithValue(app),
+          // The chapter line is its own test's subject
+          // (highlight_enrichment_test); here it would reach the source.
+          newestChapterProvider.overrideWith((Ref ref, TitleId id) async => null),
           popularProvider.overrideWith((Ref ref) async {
             if (loading) {
               return Completer<SourceResult<PagedResult<Title>>>().future;
@@ -145,7 +148,7 @@ void main() {
         in tester.widgetList<AnimatedOpacity>(find.byType(AnimatedOpacity))) {
       expect(o.opacity, 1);
     }
-    expect(find.byType(HeroPanel), findsOneWidget);
+    expect(find.byType(HighlightsBlock), findsOneWidget);
   });
 
   testWidgets('a loading placeholder with motion off does not animate',
@@ -218,12 +221,12 @@ void main() {
       isFalse,
     );
 
-    // The outermost Focus in the tile is the detector's own; InkWell adds
-    // more of its own below it.
-    // The tile's Focus widgets build their own nodes, so the node is
-    // reached from a context inside them rather than off the widget.
+    // The detector's Focus is the only one in the tile that takes focus;
+    // the InkWell's is declined so the tile is a single Tab stop. Its
+    // node is reached from a context just inside it — the InkWell's —
+    // because a Focus widget builds its own node rather than holding one.
     Focus.of(tester.element(
-      find.descendant(of: tile, matching: find.byType(Respond)),
+      find.descendant(of: tile, matching: find.byType(InkWell)),
     )).requestFocus();
     await tester.pump();
 
@@ -237,5 +240,10 @@ void main() {
       tester.element(find.byType(CoverTile).first),
       MotionRole.continuity,
     ).amplitude, 0);
+
+    // The featured title's tint is derived from its cover, fetched through
+    // the silent transport on a zero-length timer. Let it land rather than
+    // leave it pending when the tree goes away.
+    await tester.pump(const Duration(milliseconds: 1));
   });
 }

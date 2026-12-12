@@ -226,6 +226,7 @@ abstract final class AppTheme {
     cellCoverWidth: 52,
     auroraStrength: 1,
     auroraPeakOpacity: 0.5,
+    surfaceTranslucency: 0,
     auroraFields: <AuroraField>[
       AuroraField(centreX: 0.1, centreY: 0.05, radius: 0.95),
       AuroraField(centreX: 0.95, centreY: 0.4, radius: 0.85),
@@ -282,7 +283,10 @@ abstract final class AppTheme {
         elevation,
         _motion.copyWith(amplitude: treatments.motionAmplitude),
         densityTokens,
-        _composition.copyWith(auroraStrength: treatments.aurora),
+        _composition.copyWith(
+          auroraStrength: treatments.aurora,
+          surfaceTranslucency: treatments.translucency,
+        ),
       ],
     );
   }
