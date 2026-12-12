@@ -110,9 +110,9 @@ every pairing passes, the neutral render is coherent, scroll holds the budget.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T041 [P] Update `CLAUDE.md`'s status for feature 004
-- [ ] T042 Run the full suite, `flutter analyze`, and the quickstart on the iPhone and on the Android emulator; note the measured frame timing and any device-only difference
-- [ ] T043 [P] Record the follow-up from research R2 — an optional latest-chapter field in listings, as a source-contract change — in the spec's Assumptions so it is not lost
+- [X] T041 [P] Update `CLAUDE.md`'s status for feature 004
+- [ ] T042 Run the full suite, `flutter analyze`, and the quickstart on the iPhone and on the Android emulator; note the measured frame timing and any device-only difference. *Partly done (2026-12-12): full suite and analyze pass (the 24 drift goldens aside); Browse verified on the Android emulator with live WeebCentral data. Still owed: the iPhone, and frame timing on a real low-end device.*
+- [X] T043 [P] Record the follow-up from research R2 — an optional latest-chapter field in listings, as a source-contract change — in the spec's Assumptions so it is not lost
 
 ---
 
