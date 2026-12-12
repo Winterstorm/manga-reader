@@ -27,7 +27,7 @@ import 'tables.dart';
 /// Bumped when the shape changes. A later version must be able to read what
 /// an earlier one wrote (FR-037), which is why the number travels with the
 /// data rather than being inferred.
-const int kSourceBackupVersion = 2;
+const int kSourceBackupVersion = 3;
 
 class RestoredSource {
   const RestoredSource({
@@ -119,7 +119,22 @@ class SourceLayerBackup {
             'page': r.page,
             'pageCount': r.pageCount,
             'finished': r.finished,
+            'chapterLabel': r.chapterLabel,
             'updatedAt': r.updatedAt.toUtc().toIso8601String(),
+          },
+      ],
+      // What Continue reading is drawn with. Added at version 3; an older
+      // file has none and restores without the cell until a title opens.
+      'titleSnapshots': <Map<String, Object?>>[
+        for (final TitleSnapshotRow r
+            in await _db.select(_db.titleSnapshots).get())
+          <String, Object?>{
+            'sourceId': r.sourceId,
+            'titleId': r.titleId,
+            'name': r.name,
+            'coverRef': r.coverRef,
+            'nextChapterId': r.nextChapterId,
+            'nextChapterLabel': r.nextChapterLabel,
           },
       ],
       'readingPreferences': <Map<String, Object?>>[
@@ -160,9 +175,37 @@ class SourceLayerBackup {
                 page: Value<int>(entry['page'] is int ? entry['page']! as int : 0),
                 pageCount: Value<int?>(entry['pageCount'] as int?),
                 finished: Value<bool>(entry['finished'] == true),
+                chapterLabel: Value<String?>(entry['chapterLabel'] as String?),
                 updatedAt: Value<DateTime>(
                   DateTime.tryParse('${entry['updatedAt']}') ?? clock.now(),
                 ),
+              ),
+            );
+      }
+    }
+
+    final Object? snapshots = backup['titleSnapshots'];
+    if (snapshots is List<Object?>) {
+      for (final Object? entry in snapshots) {
+        if (entry is! Map<String, Object?>) {
+          continue;
+        }
+        final String? sourceId = entry['sourceId'] as String?;
+        final String? titleId = entry['titleId'] as String?;
+        final String? name = entry['name'] as String?;
+        if (sourceId == null || titleId == null || name == null) {
+          continue;
+        }
+        await _db.into(_db.titleSnapshots).insertOnConflictUpdate(
+              TitleSnapshotsCompanion.insert(
+                sourceId: sourceId,
+                titleId: titleId,
+                name: name,
+                coverRef: Value<String?>(entry['coverRef'] as String?),
+                nextChapterId:
+                    Value<String?>(entry['nextChapterId'] as String?),
+                nextChapterLabel:
+                    Value<String?>(entry['nextChapterLabel'] as String?),
               ),
             );
       }

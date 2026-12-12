@@ -69,3 +69,11 @@ final chapterSequenceProvider =
     _ => const ChapterSequence(<Chapter>[]),
   };
 });
+
+/// The most recent position across every title, with what is needed to
+/// draw it. Invalidated when the reader closes, like [resumeProvider], so
+/// Browse's Continue reading cell is current when the reader returns.
+final FutureProvider<(ReadingPosition, TitleSnapshot)?> mostRecentProvider =
+    FutureProvider<(ReadingPosition, TitleSnapshot)?>(
+  (Ref ref) => ref.watch(readingProgressProvider).mostRecent(),
+);

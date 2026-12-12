@@ -38,8 +38,10 @@ import 'package:manga_reader/domain/model/page_reference.dart';
 import 'package:manga_reader/domain/model/reading.dart';
 import 'package:manga_reader/domain/model/source_failure.dart';
 import 'package:manga_reader/domain/model/source_result.dart';
+import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
 import 'package:manga_reader/ui/detail/chapter_label.dart';
+import 'package:manga_reader/ui/detail/providers.dart';
 import 'package:manga_reader/ui/reader/continuous_reader.dart';
 import 'package:manga_reader/ui/reader/paged_reader.dart';
 import 'package:manga_reader/ui/reader/preloader.dart';
@@ -100,7 +102,47 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     // Touches the container while there is still an element to find it
     // from.
     _container;
+    unawaited(_recordOpening());
   }
+
+  /// What Browse's Continue reading cell needs, written as the chapter
+  /// opens (feature 004): the title's name and cover, and the withdrawal
+  /// of a "next chapter" offer once that chapter is the one being read.
+  ///
+  /// Nothing here may interrupt reading. The details come from the
+  /// provider the title's page already filled, and when they cannot be
+  /// had the snapshot simply waits for another opening.
+  Future<void> _recordOpening() async {
+    final ReadingProgressDao progress = ref.read(readingProgressProvider);
+    try {
+      await progress.openedChapter(widget.chapter);
+      final SourceResult<Title>? details =
+          await ref.read(titleDetailProvider(_title).future);
+      if (details case Ok<Title>(:final Title value)) {
+        await progress.recordTitle(
+          _title,
+          name: value.name,
+          coverRef: value.coverRef,
+        );
+      }
+    } on Object catch (error, stack) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'reader',
+        context: ErrorDescription('while recording the title for Browse'),
+        silent: true,
+      ));
+    }
+  }
+
+  /// The loaded chapter sequence, or null while it is still on its way.
+  ChapterSequence? get _sequence =>
+      ref.read(chapterSequenceProvider(_title)).when(
+            data: (ChapterSequence value) => value,
+            loading: () => null,
+            error: (Object e, StackTrace s) => null,
+          );
 
   @override
   void dispose() {
@@ -126,7 +168,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         container
           ..invalidate(chapterPositionProvider(chapter))
           ..invalidate(resumeProvider(title))
-          ..invalidate(finishedChaptersProvider(title));
+          ..invalidate(finishedChaptersProvider(title))
+          ..invalidate(mostRecentProvider);
       } on StateError {
         // The whole scope went away with the screen — the app is
         // closing, and there is nobody left to tell.
@@ -381,10 +424,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     // an abrupt kill loses no more than one page, and an abrupt kill runs
     // no lifecycle callback. Not awaited — the write goes to the isolate
     // the database already runs on.
+    final ChapterSequence? sequence = _sequence;
+    final int position = sequence?.indexOf(widget.chapter) ?? -1;
     unawaited(ref.read(readingProgressProvider).recordPage(
           widget.chapter,
           page: index,
           pageCount: pages.length,
+          chapterLabel:
+              position < 0 ? null : chapterLabel(sequence!.at(position)!),
         ));
 
     // The end of a chapter is the one moment a reader's intent is
@@ -417,12 +464,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final ReadingProgressDao progress = ref.read(readingProgressProvider);
     await progress.markFinished(widget.chapter);
 
-    final ChapterSequence? sequence =
-        ref.read(chapterSequenceProvider(_title)).when(
-              data: (ChapterSequence value) => value,
-              loading: () => null,
-              error: (Object e, StackTrace s) => null,
-            );
+    final ChapterSequence? sequence = _sequence;
     if (sequence == null || !sequence.contains(widget.chapter)) {
       return;
     }
@@ -430,6 +472,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       widget.chapter,
       sequence.readingOrder,
     );
+
+    // So Browse can offer the next chapter rather than a finished one.
+    final Chapter? next = sequence.nextToRead(widget.chapter);
+    if (next != null) {
+      await progress.recordNext(next.id, label: chapterLabel(next));
+    }
   }
 
   /// Arrow keys in the title's reading direction, and the pad's

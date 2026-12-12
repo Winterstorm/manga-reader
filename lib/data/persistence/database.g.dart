@@ -3203,6 +3203,17 @@ class $ReadingPositionsTable extends ReadingPositions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _chapterLabelMeta = const VerificationMeta(
+    'chapterLabel',
+  );
+  @override
+  late final GeneratedColumn<String> chapterLabel = GeneratedColumn<String>(
+    'chapter_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -3223,6 +3234,7 @@ class $ReadingPositionsTable extends ReadingPositions
     page,
     pageCount,
     finished,
+    chapterLabel,
     updatedAt,
   ];
   @override
@@ -3279,6 +3291,15 @@ class $ReadingPositionsTable extends ReadingPositions
         finished.isAcceptableOrUnknown(data['finished']!, _finishedMeta),
       );
     }
+    if (data.containsKey('chapter_label')) {
+      context.handle(
+        _chapterLabelMeta,
+        chapterLabel.isAcceptableOrUnknown(
+          data['chapter_label']!,
+          _chapterLabelMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -3318,6 +3339,10 @@ class $ReadingPositionsTable extends ReadingPositions
         DriftSqlType.bool,
         data['${effectivePrefix}finished'],
       )!,
+      chapterLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapter_label'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -3345,6 +3370,11 @@ class ReadingPositionRow extends DataClass
   /// marked read by finishing a later one, which nobody has opened.
   final int? pageCount;
   final bool finished;
+
+  /// The chapter as the chapter list names it, so Continue reading can say
+  /// which chapter without asking the source (v4). Null for rows written
+  /// before v4 and for chapters marked read by finishing a later one.
+  final String? chapterLabel;
   final DateTime updatedAt;
   const ReadingPositionRow({
     required this.sourceId,
@@ -3353,6 +3383,7 @@ class ReadingPositionRow extends DataClass
     required this.page,
     this.pageCount,
     required this.finished,
+    this.chapterLabel,
     required this.updatedAt,
   });
   @override
@@ -3366,6 +3397,9 @@ class ReadingPositionRow extends DataClass
       map['page_count'] = Variable<int>(pageCount);
     }
     map['finished'] = Variable<bool>(finished);
+    if (!nullToAbsent || chapterLabel != null) {
+      map['chapter_label'] = Variable<String>(chapterLabel);
+    }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -3380,6 +3414,9 @@ class ReadingPositionRow extends DataClass
           ? const Value.absent()
           : Value(pageCount),
       finished: Value(finished),
+      chapterLabel: chapterLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chapterLabel),
       updatedAt: Value(updatedAt),
     );
   }
@@ -3396,6 +3433,7 @@ class ReadingPositionRow extends DataClass
       page: serializer.fromJson<int>(json['page']),
       pageCount: serializer.fromJson<int?>(json['pageCount']),
       finished: serializer.fromJson<bool>(json['finished']),
+      chapterLabel: serializer.fromJson<String?>(json['chapterLabel']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -3409,6 +3447,7 @@ class ReadingPositionRow extends DataClass
       'page': serializer.toJson<int>(page),
       'pageCount': serializer.toJson<int?>(pageCount),
       'finished': serializer.toJson<bool>(finished),
+      'chapterLabel': serializer.toJson<String?>(chapterLabel),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -3420,6 +3459,7 @@ class ReadingPositionRow extends DataClass
     int? page,
     Value<int?> pageCount = const Value.absent(),
     bool? finished,
+    Value<String?> chapterLabel = const Value.absent(),
     DateTime? updatedAt,
   }) => ReadingPositionRow(
     sourceId: sourceId ?? this.sourceId,
@@ -3428,6 +3468,7 @@ class ReadingPositionRow extends DataClass
     page: page ?? this.page,
     pageCount: pageCount.present ? pageCount.value : this.pageCount,
     finished: finished ?? this.finished,
+    chapterLabel: chapterLabel.present ? chapterLabel.value : this.chapterLabel,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   ReadingPositionRow copyWithCompanion(ReadingPositionsCompanion data) {
@@ -3438,6 +3479,9 @@ class ReadingPositionRow extends DataClass
       page: data.page.present ? data.page.value : this.page,
       pageCount: data.pageCount.present ? data.pageCount.value : this.pageCount,
       finished: data.finished.present ? data.finished.value : this.finished,
+      chapterLabel: data.chapterLabel.present
+          ? data.chapterLabel.value
+          : this.chapterLabel,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -3451,6 +3495,7 @@ class ReadingPositionRow extends DataClass
           ..write('page: $page, ')
           ..write('pageCount: $pageCount, ')
           ..write('finished: $finished, ')
+          ..write('chapterLabel: $chapterLabel, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -3464,6 +3509,7 @@ class ReadingPositionRow extends DataClass
     page,
     pageCount,
     finished,
+    chapterLabel,
     updatedAt,
   );
   @override
@@ -3476,6 +3522,7 @@ class ReadingPositionRow extends DataClass
           other.page == this.page &&
           other.pageCount == this.pageCount &&
           other.finished == this.finished &&
+          other.chapterLabel == this.chapterLabel &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -3486,6 +3533,7 @@ class ReadingPositionsCompanion extends UpdateCompanion<ReadingPositionRow> {
   final Value<int> page;
   final Value<int?> pageCount;
   final Value<bool> finished;
+  final Value<String?> chapterLabel;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const ReadingPositionsCompanion({
@@ -3495,6 +3543,7 @@ class ReadingPositionsCompanion extends UpdateCompanion<ReadingPositionRow> {
     this.page = const Value.absent(),
     this.pageCount = const Value.absent(),
     this.finished = const Value.absent(),
+    this.chapterLabel = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3505,6 +3554,7 @@ class ReadingPositionsCompanion extends UpdateCompanion<ReadingPositionRow> {
     this.page = const Value.absent(),
     this.pageCount = const Value.absent(),
     this.finished = const Value.absent(),
+    this.chapterLabel = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : sourceId = Value(sourceId),
@@ -3517,6 +3567,7 @@ class ReadingPositionsCompanion extends UpdateCompanion<ReadingPositionRow> {
     Expression<int>? page,
     Expression<int>? pageCount,
     Expression<bool>? finished,
+    Expression<String>? chapterLabel,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -3527,6 +3578,7 @@ class ReadingPositionsCompanion extends UpdateCompanion<ReadingPositionRow> {
       if (page != null) 'page': page,
       if (pageCount != null) 'page_count': pageCount,
       if (finished != null) 'finished': finished,
+      if (chapterLabel != null) 'chapter_label': chapterLabel,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3539,6 +3591,7 @@ class ReadingPositionsCompanion extends UpdateCompanion<ReadingPositionRow> {
     Value<int>? page,
     Value<int?>? pageCount,
     Value<bool>? finished,
+    Value<String?>? chapterLabel,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -3549,6 +3602,7 @@ class ReadingPositionsCompanion extends UpdateCompanion<ReadingPositionRow> {
       page: page ?? this.page,
       pageCount: pageCount ?? this.pageCount,
       finished: finished ?? this.finished,
+      chapterLabel: chapterLabel ?? this.chapterLabel,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -3575,6 +3629,9 @@ class ReadingPositionsCompanion extends UpdateCompanion<ReadingPositionRow> {
     if (finished.present) {
       map['finished'] = Variable<bool>(finished.value);
     }
+    if (chapterLabel.present) {
+      map['chapter_label'] = Variable<String>(chapterLabel.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -3593,6 +3650,7 @@ class ReadingPositionsCompanion extends UpdateCompanion<ReadingPositionRow> {
           ..write('page: $page, ')
           ..write('pageCount: $pageCount, ')
           ..write('finished: $finished, ')
+          ..write('chapterLabel: $chapterLabel, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3972,6 +4030,492 @@ class ReadingPreferencesCompanion
   }
 }
 
+class $TitleSnapshotsTable extends TitleSnapshots
+    with TableInfo<$TitleSnapshotsTable, TitleSnapshotRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TitleSnapshotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleIdMeta = const VerificationMeta(
+    'titleId',
+  );
+  @override
+  late final GeneratedColumn<String> titleId = GeneratedColumn<String>(
+    'title_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _coverRefMeta = const VerificationMeta(
+    'coverRef',
+  );
+  @override
+  late final GeneratedColumn<String> coverRef = GeneratedColumn<String>(
+    'cover_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nextChapterIdMeta = const VerificationMeta(
+    'nextChapterId',
+  );
+  @override
+  late final GeneratedColumn<String> nextChapterId = GeneratedColumn<String>(
+    'next_chapter_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nextChapterLabelMeta = const VerificationMeta(
+    'nextChapterLabel',
+  );
+  @override
+  late final GeneratedColumn<String> nextChapterLabel = GeneratedColumn<String>(
+    'next_chapter_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sourceId,
+    titleId,
+    name,
+    coverRef,
+    nextChapterId,
+    nextChapterLabel,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'title_snapshots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TitleSnapshotRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('title_id')) {
+      context.handle(
+        _titleIdMeta,
+        titleId.isAcceptableOrUnknown(data['title_id']!, _titleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('cover_ref')) {
+      context.handle(
+        _coverRefMeta,
+        coverRef.isAcceptableOrUnknown(data['cover_ref']!, _coverRefMeta),
+      );
+    }
+    if (data.containsKey('next_chapter_id')) {
+      context.handle(
+        _nextChapterIdMeta,
+        nextChapterId.isAcceptableOrUnknown(
+          data['next_chapter_id']!,
+          _nextChapterIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('next_chapter_label')) {
+      context.handle(
+        _nextChapterLabelMeta,
+        nextChapterLabel.isAcceptableOrUnknown(
+          data['next_chapter_label']!,
+          _nextChapterLabelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceId, titleId};
+  @override
+  TitleSnapshotRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TitleSnapshotRow(
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      titleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      coverRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cover_ref'],
+      ),
+      nextChapterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}next_chapter_id'],
+      ),
+      nextChapterLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}next_chapter_label'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TitleSnapshotsTable createAlias(String alias) {
+    return $TitleSnapshotsTable(attachedDatabase, alias);
+  }
+}
+
+class TitleSnapshotRow extends DataClass
+    implements Insertable<TitleSnapshotRow> {
+  final String sourceId;
+  final String titleId;
+  final String name;
+  final String? coverRef;
+
+  /// Set when a chapter is finished and the sequence has a next one;
+  /// cleared when that chapter is opened.
+  final String? nextChapterId;
+  final String? nextChapterLabel;
+  final DateTime updatedAt;
+  const TitleSnapshotRow({
+    required this.sourceId,
+    required this.titleId,
+    required this.name,
+    this.coverRef,
+    this.nextChapterId,
+    this.nextChapterLabel,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_id'] = Variable<String>(sourceId);
+    map['title_id'] = Variable<String>(titleId);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || coverRef != null) {
+      map['cover_ref'] = Variable<String>(coverRef);
+    }
+    if (!nullToAbsent || nextChapterId != null) {
+      map['next_chapter_id'] = Variable<String>(nextChapterId);
+    }
+    if (!nullToAbsent || nextChapterLabel != null) {
+      map['next_chapter_label'] = Variable<String>(nextChapterLabel);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  TitleSnapshotsCompanion toCompanion(bool nullToAbsent) {
+    return TitleSnapshotsCompanion(
+      sourceId: Value(sourceId),
+      titleId: Value(titleId),
+      name: Value(name),
+      coverRef: coverRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(coverRef),
+      nextChapterId: nextChapterId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextChapterId),
+      nextChapterLabel: nextChapterLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextChapterLabel),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TitleSnapshotRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TitleSnapshotRow(
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      titleId: serializer.fromJson<String>(json['titleId']),
+      name: serializer.fromJson<String>(json['name']),
+      coverRef: serializer.fromJson<String?>(json['coverRef']),
+      nextChapterId: serializer.fromJson<String?>(json['nextChapterId']),
+      nextChapterLabel: serializer.fromJson<String?>(json['nextChapterLabel']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceId': serializer.toJson<String>(sourceId),
+      'titleId': serializer.toJson<String>(titleId),
+      'name': serializer.toJson<String>(name),
+      'coverRef': serializer.toJson<String?>(coverRef),
+      'nextChapterId': serializer.toJson<String?>(nextChapterId),
+      'nextChapterLabel': serializer.toJson<String?>(nextChapterLabel),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  TitleSnapshotRow copyWith({
+    String? sourceId,
+    String? titleId,
+    String? name,
+    Value<String?> coverRef = const Value.absent(),
+    Value<String?> nextChapterId = const Value.absent(),
+    Value<String?> nextChapterLabel = const Value.absent(),
+    DateTime? updatedAt,
+  }) => TitleSnapshotRow(
+    sourceId: sourceId ?? this.sourceId,
+    titleId: titleId ?? this.titleId,
+    name: name ?? this.name,
+    coverRef: coverRef.present ? coverRef.value : this.coverRef,
+    nextChapterId: nextChapterId.present
+        ? nextChapterId.value
+        : this.nextChapterId,
+    nextChapterLabel: nextChapterLabel.present
+        ? nextChapterLabel.value
+        : this.nextChapterLabel,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TitleSnapshotRow copyWithCompanion(TitleSnapshotsCompanion data) {
+    return TitleSnapshotRow(
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      titleId: data.titleId.present ? data.titleId.value : this.titleId,
+      name: data.name.present ? data.name.value : this.name,
+      coverRef: data.coverRef.present ? data.coverRef.value : this.coverRef,
+      nextChapterId: data.nextChapterId.present
+          ? data.nextChapterId.value
+          : this.nextChapterId,
+      nextChapterLabel: data.nextChapterLabel.present
+          ? data.nextChapterLabel.value
+          : this.nextChapterLabel,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TitleSnapshotRow(')
+          ..write('sourceId: $sourceId, ')
+          ..write('titleId: $titleId, ')
+          ..write('name: $name, ')
+          ..write('coverRef: $coverRef, ')
+          ..write('nextChapterId: $nextChapterId, ')
+          ..write('nextChapterLabel: $nextChapterLabel, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    sourceId,
+    titleId,
+    name,
+    coverRef,
+    nextChapterId,
+    nextChapterLabel,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TitleSnapshotRow &&
+          other.sourceId == this.sourceId &&
+          other.titleId == this.titleId &&
+          other.name == this.name &&
+          other.coverRef == this.coverRef &&
+          other.nextChapterId == this.nextChapterId &&
+          other.nextChapterLabel == this.nextChapterLabel &&
+          other.updatedAt == this.updatedAt);
+}
+
+class TitleSnapshotsCompanion extends UpdateCompanion<TitleSnapshotRow> {
+  final Value<String> sourceId;
+  final Value<String> titleId;
+  final Value<String> name;
+  final Value<String?> coverRef;
+  final Value<String?> nextChapterId;
+  final Value<String?> nextChapterLabel;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const TitleSnapshotsCompanion({
+    this.sourceId = const Value.absent(),
+    this.titleId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.coverRef = const Value.absent(),
+    this.nextChapterId = const Value.absent(),
+    this.nextChapterLabel = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TitleSnapshotsCompanion.insert({
+    required String sourceId,
+    required String titleId,
+    required String name,
+    this.coverRef = const Value.absent(),
+    this.nextChapterId = const Value.absent(),
+    this.nextChapterLabel = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : sourceId = Value(sourceId),
+       titleId = Value(titleId),
+       name = Value(name);
+  static Insertable<TitleSnapshotRow> custom({
+    Expression<String>? sourceId,
+    Expression<String>? titleId,
+    Expression<String>? name,
+    Expression<String>? coverRef,
+    Expression<String>? nextChapterId,
+    Expression<String>? nextChapterLabel,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceId != null) 'source_id': sourceId,
+      if (titleId != null) 'title_id': titleId,
+      if (name != null) 'name': name,
+      if (coverRef != null) 'cover_ref': coverRef,
+      if (nextChapterId != null) 'next_chapter_id': nextChapterId,
+      if (nextChapterLabel != null) 'next_chapter_label': nextChapterLabel,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TitleSnapshotsCompanion copyWith({
+    Value<String>? sourceId,
+    Value<String>? titleId,
+    Value<String>? name,
+    Value<String?>? coverRef,
+    Value<String?>? nextChapterId,
+    Value<String?>? nextChapterLabel,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return TitleSnapshotsCompanion(
+      sourceId: sourceId ?? this.sourceId,
+      titleId: titleId ?? this.titleId,
+      name: name ?? this.name,
+      coverRef: coverRef ?? this.coverRef,
+      nextChapterId: nextChapterId ?? this.nextChapterId,
+      nextChapterLabel: nextChapterLabel ?? this.nextChapterLabel,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (titleId.present) {
+      map['title_id'] = Variable<String>(titleId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (coverRef.present) {
+      map['cover_ref'] = Variable<String>(coverRef.value);
+    }
+    if (nextChapterId.present) {
+      map['next_chapter_id'] = Variable<String>(nextChapterId.value);
+    }
+    if (nextChapterLabel.present) {
+      map['next_chapter_label'] = Variable<String>(nextChapterLabel.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TitleSnapshotsCompanion(')
+          ..write('sourceId: $sourceId, ')
+          ..write('titleId: $titleId, ')
+          ..write('name: $name, ')
+          ..write('coverRef: $coverRef, ')
+          ..write('nextChapterId: $nextChapterId, ')
+          ..write('nextChapterLabel: $nextChapterLabel, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3996,6 +4540,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $ReadingPreferencesTable readingPreferences =
       $ReadingPreferencesTable(this);
+  late final $TitleSnapshotsTable titleSnapshots = $TitleSnapshotsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4011,6 +4556,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appSettings,
     readingPositions,
     readingPreferences,
+    titleSnapshots,
   ];
 }
 
@@ -5770,6 +6316,7 @@ typedef $$ReadingPositionsTableCreateCompanionBuilder =
       Value<int> page,
       Value<int?> pageCount,
       Value<bool> finished,
+      Value<String?> chapterLabel,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -5781,6 +6328,7 @@ typedef $$ReadingPositionsTableUpdateCompanionBuilder =
       Value<int> page,
       Value<int?> pageCount,
       Value<bool> finished,
+      Value<String?> chapterLabel,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -5821,6 +6369,11 @@ class $$ReadingPositionsTableFilterComposer
 
   ColumnFilters<bool> get finished => $composableBuilder(
     column: $table.finished,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chapterLabel => $composableBuilder(
+    column: $table.chapterLabel,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5869,6 +6422,11 @@ class $$ReadingPositionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get chapterLabel => $composableBuilder(
+    column: $table.chapterLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -5901,6 +6459,11 @@ class $$ReadingPositionsTableAnnotationComposer
 
   GeneratedColumn<bool> get finished =>
       $composableBuilder(column: $table.finished, builder: (column) => column);
+
+  GeneratedColumn<String> get chapterLabel => $composableBuilder(
+    column: $table.chapterLabel,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -5949,6 +6512,7 @@ class $$ReadingPositionsTableTableManager
                 Value<int> page = const Value.absent(),
                 Value<int?> pageCount = const Value.absent(),
                 Value<bool> finished = const Value.absent(),
+                Value<String?> chapterLabel = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadingPositionsCompanion(
@@ -5958,6 +6522,7 @@ class $$ReadingPositionsTableTableManager
                 page: page,
                 pageCount: pageCount,
                 finished: finished,
+                chapterLabel: chapterLabel,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -5969,6 +6534,7 @@ class $$ReadingPositionsTableTableManager
                 Value<int> page = const Value.absent(),
                 Value<int?> pageCount = const Value.absent(),
                 Value<bool> finished = const Value.absent(),
+                Value<String?> chapterLabel = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadingPositionsCompanion.insert(
@@ -5978,6 +6544,7 @@ class $$ReadingPositionsTableTableManager
                 page: page,
                 pageCount: pageCount,
                 finished: finished,
+                chapterLabel: chapterLabel,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -6223,6 +6790,254 @@ typedef $$ReadingPreferencesTableProcessedTableManager =
       ReadingPreferenceRow,
       PrefetchHooks Function()
     >;
+typedef $$TitleSnapshotsTableCreateCompanionBuilder =
+    TitleSnapshotsCompanion Function({
+      required String sourceId,
+      required String titleId,
+      required String name,
+      Value<String?> coverRef,
+      Value<String?> nextChapterId,
+      Value<String?> nextChapterLabel,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$TitleSnapshotsTableUpdateCompanionBuilder =
+    TitleSnapshotsCompanion Function({
+      Value<String> sourceId,
+      Value<String> titleId,
+      Value<String> name,
+      Value<String?> coverRef,
+      Value<String?> nextChapterId,
+      Value<String?> nextChapterLabel,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$TitleSnapshotsTableFilterComposer
+    extends Composer<_$AppDatabase, $TitleSnapshotsTable> {
+  $$TitleSnapshotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titleId => $composableBuilder(
+    column: $table.titleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get coverRef => $composableBuilder(
+    column: $table.coverRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nextChapterId => $composableBuilder(
+    column: $table.nextChapterId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nextChapterLabel => $composableBuilder(
+    column: $table.nextChapterLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TitleSnapshotsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TitleSnapshotsTable> {
+  $$TitleSnapshotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titleId => $composableBuilder(
+    column: $table.titleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get coverRef => $composableBuilder(
+    column: $table.coverRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nextChapterId => $composableBuilder(
+    column: $table.nextChapterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nextChapterLabel => $composableBuilder(
+    column: $table.nextChapterLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TitleSnapshotsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TitleSnapshotsTable> {
+  $$TitleSnapshotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get titleId =>
+      $composableBuilder(column: $table.titleId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get coverRef =>
+      $composableBuilder(column: $table.coverRef, builder: (column) => column);
+
+  GeneratedColumn<String> get nextChapterId => $composableBuilder(
+    column: $table.nextChapterId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nextChapterLabel => $composableBuilder(
+    column: $table.nextChapterLabel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$TitleSnapshotsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TitleSnapshotsTable,
+          TitleSnapshotRow,
+          $$TitleSnapshotsTableFilterComposer,
+          $$TitleSnapshotsTableOrderingComposer,
+          $$TitleSnapshotsTableAnnotationComposer,
+          $$TitleSnapshotsTableCreateCompanionBuilder,
+          $$TitleSnapshotsTableUpdateCompanionBuilder,
+          (
+            TitleSnapshotRow,
+            BaseReferences<
+              _$AppDatabase,
+              $TitleSnapshotsTable,
+              TitleSnapshotRow
+            >,
+          ),
+          TitleSnapshotRow,
+          PrefetchHooks Function()
+        > {
+  $$TitleSnapshotsTableTableManager(
+    _$AppDatabase db,
+    $TitleSnapshotsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TitleSnapshotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TitleSnapshotsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TitleSnapshotsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceId = const Value.absent(),
+                Value<String> titleId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> coverRef = const Value.absent(),
+                Value<String?> nextChapterId = const Value.absent(),
+                Value<String?> nextChapterLabel = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TitleSnapshotsCompanion(
+                sourceId: sourceId,
+                titleId: titleId,
+                name: name,
+                coverRef: coverRef,
+                nextChapterId: nextChapterId,
+                nextChapterLabel: nextChapterLabel,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceId,
+                required String titleId,
+                required String name,
+                Value<String?> coverRef = const Value.absent(),
+                Value<String?> nextChapterId = const Value.absent(),
+                Value<String?> nextChapterLabel = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TitleSnapshotsCompanion.insert(
+                sourceId: sourceId,
+                titleId: titleId,
+                name: name,
+                coverRef: coverRef,
+                nextChapterId: nextChapterId,
+                nextChapterLabel: nextChapterLabel,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TitleSnapshotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TitleSnapshotsTable,
+      TitleSnapshotRow,
+      $$TitleSnapshotsTableFilterComposer,
+      $$TitleSnapshotsTableOrderingComposer,
+      $$TitleSnapshotsTableAnnotationComposer,
+      $$TitleSnapshotsTableCreateCompanionBuilder,
+      $$TitleSnapshotsTableUpdateCompanionBuilder,
+      (
+        TitleSnapshotRow,
+        BaseReferences<_$AppDatabase, $TitleSnapshotsTable, TitleSnapshotRow>,
+      ),
+      TitleSnapshotRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6250,4 +7065,6 @@ class $AppDatabaseManager {
       $$ReadingPositionsTableTableManager(_db, _db.readingPositions);
   $$ReadingPreferencesTableTableManager get readingPreferences =>
       $$ReadingPreferencesTableTableManager(_db, _db.readingPreferences);
+  $$TitleSnapshotsTableTableManager get titleSnapshots =>
+      $$TitleSnapshotsTableTableManager(_db, _db.titleSnapshots);
 }

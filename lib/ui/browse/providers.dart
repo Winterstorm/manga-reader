@@ -14,6 +14,7 @@ import 'package:manga_reader/app/di.dart';
 import 'package:manga_reader/domain/model/chapter.dart';
 import 'package:manga_reader/domain/model/identifiers.dart';
 import 'package:manga_reader/domain/model/paged_result.dart';
+import 'package:manga_reader/domain/model/reading.dart';
 import 'package:manga_reader/domain/model/source_result.dart';
 import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/domain/repository/source_repository.dart';
@@ -21,6 +22,7 @@ import 'package:manga_reader/ui/browse/highlight_cell.dart';
 import 'package:manga_reader/ui/browse/highlights.dart';
 import 'package:manga_reader/ui/detail/chapter_label.dart';
 import 'package:manga_reader/ui/detail/providers.dart';
+import 'package:manga_reader/ui/reader/providers.dart';
 
 /// Overridden at the root with the real graph. Unoverridden it throws,
 /// which is better than a silent default that works in tests and nowhere
@@ -106,7 +108,12 @@ ChapterLine newestOf(List<Chapter> chapters) {
   );
 }
 
-/// Where reading stopped, for the Continue reading cell. Story 2 fills it
-/// from stored data; until then there is never one.
+/// Where reading stopped, for the Continue reading cell — from stored
+/// data alone, so it is there with no network (spec FR-016). Current when
+/// the reader returns, because the reader invalidates what it reads from.
 final FutureProvider<ContinueReadingCell?> continueReadingProvider =
-    FutureProvider<ContinueReadingCell?>((Ref ref) async => null);
+    FutureProvider<ContinueReadingCell?>((Ref ref) async {
+  final (ReadingPosition, TitleSnapshot)? recent =
+      await ref.watch(mostRecentProvider.future);
+  return recent == null ? null : continueReadingFrom(recent.$1, recent.$2);
+});

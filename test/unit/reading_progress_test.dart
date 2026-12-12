@@ -7,6 +7,7 @@
 /// never back on — and these tests are what stop it happening again.
 library;
 
+import 'package:clock/clock.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_reader/data/persistence/database.dart';
@@ -189,6 +190,97 @@ void main() {
       final ReadingPreference preference = await dao.preferenceFor(title);
       expect(preference.mode, ReadingMode.paged);
       expect(preference.direction, ReadingDirection.rightToLeft);
+    });
+  });
+
+  group('what Continue reading is drawn from (feature 004)', () {
+    test('a position keeps its chapter label, and a write without one '
+        'does not erase it', () async {
+      await dao.recordPage(chapter('c1'),
+          page: 2, pageCount: 20, chapterLabel: 'Chapter 1');
+      await dao.recordPage(chapter('c1'), page: 3, pageCount: 20);
+      final ReadingPosition? position = await dao.positionFor(chapter('c1'));
+      expect(position!.page, 3);
+      expect(position.chapterLabel, 'Chapter 1');
+    });
+
+    test('recordTitle keeps a recorded next chapter', () async {
+      await dao.recordTitle(title, name: 'Title');
+      await dao.recordNext(chapter('c4'), label: 'Chapter 4');
+      await dao.recordTitle(title, name: 'Title', coverRef: 'new.png');
+      await dao.recordPage(chapter('c3'), page: 1, pageCount: 9);
+      expect((await dao.mostRecent())!.$2.nextChapter, chapter('c4'));
+    });
+
+    test('recordTitle upserts a snapshot', () async {
+      await dao.recordTitle(title, name: 'Old name');
+      await dao.recordTitle(title, name: 'New name', coverRef: 'c.png');
+      await dao.recordPage(chapter('c1'), page: 1, pageCount: 9);
+      final (ReadingPosition, TitleSnapshot)? recent = await dao.mostRecent();
+      expect(recent!.$2.name, 'New name');
+      expect(recent.$2.coverRef, 'c.png');
+    });
+
+    test('nothing read is no answer', () async {
+      expect(await dao.mostRecent(), isNull);
+    });
+
+    test('a position with no snapshot is no answer', () async {
+      await dao.recordPage(chapter('c1'), page: 1, pageCount: 9);
+      expect(await dao.mostRecent(), isNull);
+    });
+
+    test('the most recent position across every title', () async {
+      await withClock(Clock.fixed(DateTime.utc(2026, 1, 1)), () async {
+        await dao.recordTitle(other, name: 'Other');
+        await dao.recordPage(chapter('c1', other), page: 4, pageCount: 9);
+      });
+      await withClock(Clock.fixed(DateTime.utc(2026, 1, 2)), () async {
+        await dao.recordTitle(title, name: 'Title');
+        await dao.recordPage(chapter('c7'), page: 2, pageCount: 9);
+      });
+      final (ReadingPosition, TitleSnapshot)? recent = await dao.mostRecent();
+      expect(recent!.$1.chapter, chapter('c7'));
+      expect(recent.$2.name, 'Title');
+    });
+
+    test('finishing a chapter is still the most recent, not the chapters '
+        'marked read with it', () async {
+      await withClock(Clock.fixed(DateTime.utc(2026, 1, 3)), () async {
+        await dao.recordTitle(title, name: 'Title');
+        await dao.recordPage(chapter('c3'), page: 19, pageCount: 20);
+        await dao.markFinished(chapter('c3'));
+        await dao.markEverythingBefore(chapter('c3'),
+            <ChapterId>[chapter('c1'), chapter('c2'), chapter('c3')]);
+      });
+      final (ReadingPosition, TitleSnapshot)? recent = await dao.mostRecent();
+      expect(recent!.$1.chapter, chapter('c3'));
+      expect(recent.$1.finished, isTrue);
+    });
+
+    test('recordNext sets the next chapter; opening it clears it', () async {
+      await dao.recordTitle(title, name: 'Title');
+      await dao.recordNext(chapter('c4'), label: 'Chapter 4');
+      await dao.recordPage(chapter('c3'), page: 19, pageCount: 20);
+      (ReadingPosition, TitleSnapshot)? recent = await dao.mostRecent();
+      expect(recent!.$2.nextChapter, chapter('c4'));
+      expect(recent.$2.nextChapterLabel, 'Chapter 4');
+
+      // Opening some other chapter keeps it.
+      await dao.openedChapter(chapter('c2'));
+      recent = await dao.mostRecent();
+      expect(recent!.$2.nextChapter, chapter('c4'));
+
+      await dao.openedChapter(chapter('c4'));
+      recent = await dao.mostRecent();
+      expect(recent!.$2.nextChapter, isNull);
+      expect(recent.$2.nextChapterLabel, isNull);
+    });
+
+    test('recordNext without a snapshot writes nothing', () async {
+      await dao.recordNext(chapter('c4'), label: 'Chapter 4');
+      await dao.recordPage(chapter('c3'), page: 1, pageCount: 20);
+      expect(await dao.mostRecent(), isNull);
     });
   });
 }

@@ -179,12 +179,43 @@ class ReadingPositions extends Table {
 
   BoolColumn get finished => boolean().withDefault(const Constant(false))();
 
+  /// The chapter as the chapter list names it, so Continue reading can say
+  /// which chapter without asking the source (v4). Null for rows written
+  /// before v4 and for chapters marked read by finishing a later one.
+  TextColumn get chapterLabel => text().nullable()();
+
   DateTimeColumn get updatedAt =>
       dateTime().withDefault(currentDateAndTime)();
 
   @override
   Set<Column<Object>> get primaryKey =>
       <Column<Object>>{sourceId, titleId, chapterId};
+}
+
+/// What a title looked like when it was last opened, so the Continue
+/// reading cell can be drawn with no network (v4, feature 004).
+///
+/// Display data only. *Where* the reader is stays a query over
+/// [ReadingPositions] — one truth, as feature 003 decided. What this adds
+/// is the name and cover to draw it with, and the chapter after the one
+/// just finished, which the positions cannot know.
+@DataClassName('TitleSnapshotRow')
+class TitleSnapshots extends Table {
+  TextColumn get sourceId => text()();
+  TextColumn get titleId => text()();
+  TextColumn get name => text()();
+  TextColumn get coverRef => text().nullable()();
+
+  /// Set when a chapter is finished and the sequence has a next one;
+  /// cleared when that chapter is opened.
+  TextColumn get nextChapterId => text().nullable()();
+  TextColumn get nextChapterLabel => text().nullable()();
+
+  DateTimeColumn get updatedAt =>
+      dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column<Object>> get primaryKey => <Column<Object>>{sourceId, titleId};
 }
 
 /// How one title is read.

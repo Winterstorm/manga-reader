@@ -15,6 +15,7 @@ library;
 import 'package:meta/meta.dart';
 
 import '../../domain/model/identifiers.dart';
+import '../../domain/model/reading.dart';
 import '../../domain/model/title.dart';
 
 /// Why a listing title is in the block. Every cell says this in words,
@@ -54,6 +55,7 @@ class ContinueReadingCell {
     required this.isNext,
     this.coverRef,
     this.progress,
+    this.pageCount,
   });
 
   final TitleId title;
@@ -69,6 +71,9 @@ class ContinueReadingCell {
   /// How far through the chapter, from 0 to 1. Null when offering the next
   /// chapter, which has not been started.
   final double? progress;
+
+  /// The chapter's length when last read, for saying the page in words.
+  final int? pageCount;
 
   /// The chapter as the chapter list names it.
   final String label;
@@ -182,5 +187,48 @@ Highlights selectHighlights({
     continueReading: reading,
     popularShelf: without(pop),
     latestShelf: without(lat),
+  );
+}
+
+/// The Continue reading cell for the most recent position, or null when
+/// there is none to offer (contracts/continue-reading.md, Mapping).
+///
+/// A chapter not finished is offered where it stopped. A finished one is
+/// offered only as the chapter after it, when one was recorded — offering
+/// to "continue" a chapter already read to the end would send the reader
+/// to its last page.
+ContinueReadingCell? continueReadingFrom(
+  ReadingPosition position,
+  TitleSnapshot snapshot,
+) {
+  if (!position.finished) {
+    final int? count = position.pageCount;
+    return ContinueReadingCell(
+      title: snapshot.title,
+      name: snapshot.name,
+      coverRef: snapshot.coverRef,
+      chapter: position.chapter,
+      page: position.page,
+      pageCount: count,
+      progress: count == null || count == 0
+          ? null
+          : (position.page / count).clamp(0, 1).toDouble(),
+      // Rows written before v4 have no label; the page still says where.
+      label: position.chapterLabel ?? 'Where you left off',
+      isNext: false,
+    );
+  }
+  final ChapterId? next = snapshot.nextChapter;
+  if (next == null) {
+    return null;
+  }
+  return ContinueReadingCell(
+    title: snapshot.title,
+    name: snapshot.name,
+    coverRef: snapshot.coverRef,
+    chapter: next,
+    page: 0,
+    label: snapshot.nextChapterLabel ?? 'The next chapter',
+    isNext: true,
   );
 }

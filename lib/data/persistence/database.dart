@@ -16,6 +16,7 @@ part 'database.g.dart';
     AppSettings,
     ReadingPositions,
     ReadingPreferences,
+    TitleSnapshots,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -24,7 +25,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bumped only alongside a migration tested forward against real data
   /// written by the previous version (Principle IX).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -44,6 +45,17 @@ class AppDatabase extends _$AppDatabase {
             // empty tables and losing nothing.
             await m.createTable(readingPositions);
             await m.createTable(readingPreferences);
+          }
+          if (from < 4) {
+            // v4 lets Browse say where reading stopped without the
+            // network. Additive: one new table and one nullable column, so
+            // every stored position survives with no label.
+            await m.createTable(titleSnapshots);
+            if (from >= 3) {
+              // A v2 database just created reading_positions above, from
+              // the current definition, so it already has the column.
+              await m.addColumn(readingPositions, readingPositions.chapterLabel);
+            }
           }
         },
         beforeOpen: (OpeningDetails details) async {

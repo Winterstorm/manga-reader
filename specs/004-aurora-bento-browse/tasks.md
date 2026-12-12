@@ -68,17 +68,17 @@ featured and Just updated at different sizes, no title twice above the fold.
 **Independent test**: a stored mid-chapter position → the cell names title,
 chapter and progress, and one tap opens that page. No position → no cell, no gap.
 
-- [ ] T018 [P] [TEST] [MIGRATION] Extend `test/unit/migration_test.dart` for v3 → v4 from a populated v3 database: every `ReadingPositions` row survives with `chapterLabel` null, `TitleSnapshots` exists and is empty (`contracts/continue-reading.md`, Migration)
-- [ ] T019 [MIGRATION] Add `TitleSnapshots` and `ReadingPositions.chapterLabel` to `lib/data/persistence/tables.dart`; bump `lib/data/persistence/database.dart` to v4 with the additive step; regenerate `database.g.dart` and the drift schema snapshot
-- [ ] T020 [P] [TEST] Extend `test/unit/reading_progress_test.dart`: `recordTitle` upserts a snapshot; positions carry `chapterLabel`; `recordNext` sets and opening that chapter clears the next chapter; `mostRecent` follows the mapping table in `contracts/continue-reading.md`, returns null with no positions and with no snapshot
-- [ ] T021 Implement `recordTitle`, `recordNext`, the `chapterLabel` parameter on position writes, and `mostRecent()` in `lib/data/persistence/reading_progress_dao.dart`
-- [ ] T022 [P] [TEST] Extend `test/unit/backup_test.dart`: snapshots and `chapterLabel` round-trip; a version-2 backup without them still restores
-- [ ] T023 Add `titleSnapshots` and `chapterLabel` to `lib/data/persistence/backup_contribution.dart` and bump `kSourceBackupVersion` to 3
-- [ ] T024 [P] [TEST] Extend `test/widget/reader_resume_test.dart` (or `reader_roundtrip_test.dart`): opening a chapter writes the title snapshot; finishing a chapter with a next one records it; a failing snapshot write does not interrupt reading
-- [ ] T025 [US2] Write the snapshot, chapter label and next chapter from the reader in `lib/ui/reader/reader_screen.dart` (and its providers), off the UI isolate as position writes already are
-- [ ] T026 [P] [TEST] [EMPTY] Write `test/widget/continue_reading_test.dart`: the cell names title, chapter and progress in words and as an indicator not relying on colour; it opens the reader on the stored page; a finished chapter with a recorded next offers the next; none → no cell and the block reflows; the cell appears with the network unavailable
-- [ ] T027 [US2] Implement `ContinueReadingCell` mapping in `lib/ui/browse/highlights.dart` (from `mostRecent()`), a `continueReadingProvider` in `lib/ui/browse/providers.dart`, and the cell's progress presentation in `highlight_cell.dart`; activation goes through feature 003's resume route
-- [ ] T028 [US2] Feed `continueReadingProvider` into `selectHighlights` in `browse_screen.dart` and invalidate it when returning from the reader, so the cell is current
+- [X] T018 [P] [TEST] [MIGRATION] Extend `test/unit/migration_test.dart` for v3 → v4 from a populated v3 database: every `ReadingPositions` row survives with `chapterLabel` null, `TitleSnapshots` exists and is empty (`contracts/continue-reading.md`, Migration)
+- [X] T019 [MIGRATION] Add `TitleSnapshots` and `ReadingPositions.chapterLabel` to `lib/data/persistence/tables.dart`; bump `lib/data/persistence/database.dart` to v4 with the additive step; regenerate `database.g.dart` (the project keeps no drift schema snapshots; the forward migration test is the guard)
+- [X] T020 [P] [TEST] Extend `test/unit/reading_progress_test.dart`: `recordTitle` upserts a snapshot; positions carry `chapterLabel`; `recordNext` sets and opening that chapter clears the next chapter; `mostRecent` follows the mapping table in `contracts/continue-reading.md`, returns null with no positions and with no snapshot
+- [X] T021 Implement `recordTitle`, `recordNext`, the `chapterLabel` parameter on position writes, and `mostRecent()` in `lib/data/persistence/reading_progress_dao.dart`
+- [X] T022 [P] [TEST] Extend `test/unit/backup_test.dart`: snapshots and `chapterLabel` round-trip; a version-2 backup without them still restores
+- [X] T023 Add `titleSnapshots` and `chapterLabel` to `lib/data/persistence/backup_contribution.dart` and bump `kSourceBackupVersion` to 3
+- [X] T024 [P] [TEST] Write `test/widget/reader_snapshot_test.dart`: opening a chapter writes the title snapshot; finishing a chapter with a next one records it; a failing snapshot write does not interrupt reading
+- [X] T025 [US2] Write the snapshot, chapter label and next chapter from the reader in `lib/ui/reader/reader_screen.dart` (and its providers), off the UI isolate as position writes already are. The snapshot takes its name and cover from `titleDetailProvider`, which the title's page has already filled; withdrawing the next-chapter offer (`openedChapter`) needs no details and always runs
+- [X] T026 [P] [TEST] [EMPTY] Write `test/widget/continue_reading_test.dart`: the cell names title, chapter and progress in words and as an indicator not relying on colour; it opens the reader on the stored page; a finished chapter with a recorded next offers the next; none → no cell and the block reflows; the cell appears with the network unavailable
+- [X] T027 [US2] Implement `ContinueReadingCell` mapping in `lib/ui/browse/highlights.dart` (from `mostRecent()`), a `continueReadingProvider` in `lib/ui/browse/providers.dart`, and the cell's progress presentation in `highlight_cell.dart`; activation goes through feature 003's resume route
+- [X] T028 [US2] Feed `continueReadingProvider` into `selectHighlights` in `browse_screen.dart` and invalidate it when returning from the reader, so the cell is current
 
 **Checkpoint**: a returning reader is one tap from their page.
 

@@ -19,6 +19,7 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_reader/data/persistence/database.dart';
+import 'package:manga_reader/data/persistence/reading_progress_dao.dart';
 
 void main() {
   late AppDatabase db;
@@ -116,6 +117,53 @@ void main() {
     final List<QueryRow> positions =
         await upgraded.customSelect('SELECT page FROM reading_positions').get();
     expect(positions.single.read<int>('page'), 3);
+  });
+
+  test('a v3 database upgrades to v4 without losing a reading position',
+      () async {
+    // Feature 004. v4 adds where a title's name and cover are kept for the
+    // Continue reading cell, and the chapter's label beside each position.
+    // Additive only: positions already stored must survive untouched, with
+    // no label, since nothing recorded one.
+    final Directory dir = Directory.systemTemp.createTempSync('migration');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final File file = File('${dir.path}/app.sqlite');
+
+    final AppDatabase old = AppDatabase(NativeDatabase(file));
+    // Force v3's shape: everything v4 adds, dropped.
+    await old.customStatement('DROP TABLE IF EXISTS title_snapshots');
+    await old.customStatement(
+        'ALTER TABLE reading_positions DROP COLUMN chapter_label');
+    await old.customStatement('PRAGMA user_version = 3');
+    await old.customStatement(
+      'INSERT INTO reading_positions (source_id, title_id, chapter_id, page, '
+      "page_count, finished, updated_at) VALUES ('s', 't', 'c1', 3, 20, 0, 5), "
+      "('s', 't', 'c0', 19, 20, 1, 4)",
+    );
+    await old.close();
+
+    final AppDatabase upgraded = AppDatabase(NativeDatabase(file));
+    addTearDown(upgraded.close);
+
+    final List<QueryRow> positions = await upgraded
+        .customSelect('SELECT chapter_id, page, page_count, finished, '
+            'chapter_label FROM reading_positions ORDER BY chapter_id')
+        .get();
+    expect(positions, hasLength(2));
+    expect(positions[1].read<String>('chapter_id'), 'c1');
+    expect(positions[1].read<int>('page'), 3);
+    expect(positions[1].read<int>('page_count'), 20);
+    for (final QueryRow row in positions) {
+      expect(row.read<String?>('chapter_label'), isNull);
+    }
+
+    final List<QueryRow> snapshots =
+        await upgraded.customSelect('SELECT * FROM title_snapshots').get();
+    expect(snapshots, isEmpty);
+
+    // With no snapshot there is nothing to show a reader, so there is no
+    // Continue reading cell until the title is opened again.
+    expect(await ReadingProgressDao(upgraded).mostRecent(), isNull);
   });
 
   test('a source cannot be registered twice under the same identifier',

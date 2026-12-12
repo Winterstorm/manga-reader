@@ -36,21 +36,135 @@ class ReadingProgressDao {
   /// Callers do not await this on the path that shows the next page: the
   /// write goes to the isolate the database already runs on, and what the
   /// UI pays is a message send.
+  ///
+  /// [chapterLabel] is stored when given and kept when not, so a write
+  /// from a caller that does not know the label never erases one.
   Future<void> recordPage(
     ChapterId chapter, {
     required int page,
     int? pageCount,
+    String? chapterLabel,
   }) =>
-      _db.into(_db.readingPositions).insertOnConflictUpdate(
+      _db.into(_db.readingPositions).insert(
             ReadingPositionsCompanion.insert(
               sourceId: chapter.title.source.value,
               titleId: chapter.title.value,
               chapterId: chapter.value,
               page: Value<int>(page),
               pageCount: Value<int?>(pageCount),
+              chapterLabel: Value<String?>(chapterLabel),
               updatedAt: Value<DateTime>(clock.now()),
             ),
+            onConflict: DoUpdate(
+              (_) => ReadingPositionsCompanion(
+                page: Value<int>(page),
+                pageCount: Value<int?>(pageCount),
+                chapterLabel: chapterLabel == null
+                    ? const Value<String?>.absent()
+                    : Value<String?>(chapterLabel),
+                updatedAt: Value<DateTime>(clock.now()),
+              ),
+            ),
           );
+
+  /// Keeps the title's name and cover for Continue reading. Written when
+  /// a chapter opens and the title's details are at hand; a recorded next
+  /// chapter is kept.
+  Future<void> recordTitle(
+    TitleId title, {
+    required String name,
+    String? coverRef,
+  }) =>
+      _db.into(_db.titleSnapshots).insert(
+            TitleSnapshotsCompanion.insert(
+              sourceId: title.source.value,
+              titleId: title.value,
+              name: name,
+              coverRef: Value<String?>(coverRef),
+              updatedAt: Value<DateTime>(clock.now()),
+            ),
+            onConflict: DoUpdate(
+              (_) => TitleSnapshotsCompanion(
+                name: Value<String>(name),
+                coverRef: Value<String?>(coverRef),
+                updatedAt: Value<DateTime>(clock.now()),
+              ),
+            ),
+          );
+
+  /// Called when a chapter opens. Opening the chapter that was offered as
+  /// next means it is no longer next — it is being read — so the offer is
+  /// withdrawn. Separate from [recordTitle] because it needs no details:
+  /// it holds even when the title's page cannot be reached.
+  Future<void> openedChapter(ChapterId chapter) =>
+      (_db.update(_db.titleSnapshots)
+            ..where(($TitleSnapshotsTable t) =>
+                _isTitle(chapter.title)(t) &
+                t.nextChapterId.equals(chapter.value)))
+          .write(const TitleSnapshotsCompanion(
+        nextChapterId: Value<String?>(null),
+        nextChapterLabel: Value<String?>(null),
+      ));
+
+  /// Called when a chapter is finished and the sequence has another.
+  /// Without a snapshot there is no title to attach it to, and nothing is
+  /// written: the snapshot is created when a chapter opens, which comes
+  /// first.
+  Future<void> recordNext(ChapterId next, {required String label}) =>
+      (_db.update(_db.titleSnapshots)..where(_isTitle(next.title))).write(
+        TitleSnapshotsCompanion(
+          nextChapterId: Value<String?>(next.value),
+          nextChapterLabel: Value<String?>(label),
+          updatedAt: Value<DateTime>(clock.now()),
+        ),
+      );
+
+  /// The most recent position across every title, with its title's
+  /// snapshot. Null when nothing has been read, or when the title of the
+  /// most recent position has no snapshot — there is nothing to draw it
+  /// with, and inventing a name would be worse than no cell.
+  Future<(ReadingPosition, TitleSnapshot)?> mostRecent() async {
+    final ReadingPositionRow? row = await (_db.select(_db.readingPositions)
+          ..orderBy(<OrderClauseGenerator<$ReadingPositionsTable>>[
+            ($ReadingPositionsTable t) => OrderingTerm.desc(t.updatedAt),
+            // Finishing a chapter also marks the ones before it, at the
+            // same instant. Those carry no page count unless they were
+            // opened, so among a tie the chapter actually read comes first.
+            ($ReadingPositionsTable t) =>
+                OrderingTerm.asc(t.pageCount.isNull()),
+          ])
+          ..limit(1))
+        .getSingleOrNull();
+    if (row == null) {
+      return null;
+    }
+    final TitleId title = TitleId(SourceId(row.sourceId), row.titleId);
+    final TitleSnapshotRow? snapshot = await _snapshotRow(title);
+    if (snapshot == null) {
+      return null;
+    }
+    return (
+      _toPosition(row),
+      TitleSnapshot(
+        title: title,
+        name: snapshot.name,
+        coverRef: snapshot.coverRef,
+        nextChapter: snapshot.nextChapterId == null
+            ? null
+            : ChapterId(title, snapshot.nextChapterId!),
+        nextChapterLabel: snapshot.nextChapterLabel,
+      ),
+    );
+  }
+
+  Future<TitleSnapshotRow?> _snapshotRow(TitleId title) =>
+      (_db.select(_db.titleSnapshots)..where(_isTitle(title)))
+          .getSingleOrNull();
+
+  Expression<bool> Function($TitleSnapshotsTable) _isTitle(TitleId title) =>
+      ($TitleSnapshotsTable t) =>
+          t.sourceId.equals(title.source.value) &
+          t.titleId.equals(title.value);
 
   Future<void> markFinished(ChapterId chapter) => _setFinished(chapter, true);
 
@@ -216,6 +330,7 @@ class ReadingProgressDao {
         pageCount: row.pageCount,
         finished: row.finished,
         updatedAt: row.updatedAt,
+        chapterLabel: row.chapterLabel,
       );
 
   /// Unrecognised reads as the default rather than refusing the row: an

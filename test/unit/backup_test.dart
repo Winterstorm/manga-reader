@@ -193,4 +193,54 @@ void main() {
       expect(restored.finished, isTrue);
     });
   });
+
+  group('Continue reading joins the export (feature 004)', () {
+    test('snapshots and chapter labels survive a round trip', () async {
+      final ReadingProgressDao dao = ReadingProgressDao(source);
+      final TitleId title = TitleId(const SourceId('io.example'), 't1');
+      await dao.recordTitle(title, name: 'Tideglass Harbour', coverRef: 'c');
+      await dao.recordPage(ChapterId(title, 'c1'),
+          page: 3, pageCount: 20, chapterLabel: 'Chapter 1');
+      await dao.recordNext(ChapterId(title, 'c2'), label: 'Chapter 2');
+
+      final Map<String, Object?> backup =
+          jsonDecode(jsonEncode(await SourceLayerBackup(source).export()))
+              as Map<String, Object?>;
+      expect(backup['version'], 3);
+
+      final AppDatabase fresh = AppDatabase(NativeDatabase.memory());
+      addTearDown(fresh.close);
+      await SourceLayerBackup(fresh).restoreReading(backup);
+
+      final (ReadingPosition, TitleSnapshot)? recent =
+          await ReadingProgressDao(fresh).mostRecent();
+      expect(recent!.$1.chapterLabel, 'Chapter 1');
+      expect(recent.$2.name, 'Tideglass Harbour');
+      expect(recent.$2.coverRef, 'c');
+      expect(recent.$2.nextChapter, ChapterId(title, 'c2'));
+      expect(recent.$2.nextChapterLabel, 'Chapter 2');
+    });
+
+    test('a version-2 backup, without either, still restores', () async {
+      await SourceLayerBackup(source).restoreReading(<String, Object?>{
+        'version': 2,
+        'readingPositions': <Object?>[
+          <String, Object?>{
+            'sourceId': 'io.example',
+            'titleId': 't1',
+            'chapterId': 'c9',
+            'page': 12,
+            'pageCount': 30,
+            'finished': false,
+            'updatedAt': '2026-09-11T12:00:00.000Z',
+          },
+        ],
+      });
+      final ReadingPosition restored = (await ReadingProgressDao(source)
+          .positionFor(ChapterId(
+              TitleId(const SourceId('io.example'), 't1'), 'c9')))!;
+      expect(restored.page, 12);
+      expect(restored.chapterLabel, isNull);
+    });
+  });
 }

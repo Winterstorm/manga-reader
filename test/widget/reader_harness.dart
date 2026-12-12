@@ -10,7 +10,7 @@ library;
 import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Title;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manga_reader/app/di.dart';
@@ -21,7 +21,9 @@ import 'package:manga_reader/domain/model/identifiers.dart';
 import 'package:manga_reader/domain/model/page_reference.dart';
 import 'package:manga_reader/domain/model/reading.dart';
 import 'package:manga_reader/domain/model/source_result.dart';
+import 'package:manga_reader/domain/model/title.dart';
 import 'package:manga_reader/ui/browse/providers.dart';
+import 'package:manga_reader/ui/detail/providers.dart';
 import 'package:manga_reader/ui/reader/providers.dart';
 import 'package:manga_reader/ui/reader/reader_image.dart';
 import 'package:manga_reader/ui/reader/reader_screen.dart';
@@ -68,6 +70,7 @@ Widget readerHost({
   int? startPage,
   List<Chapter>? sequence,
   bool realProgress = false,
+  Future<SourceResult<Title>?> Function()? details,
 }) =>
     ProviderScope(
       overrides: [
@@ -89,6 +92,10 @@ Widget readerHost({
               .overrideWith((Ref ref) async => position),
         chapterSequenceProvider(titleId).overrideWith((Ref ref) async =>
             ChapterSequence(sequence ?? <Chapter>[chapterOne])),
+        // What the reader records for Browse. No details unless a test is
+        // about them: asking the source would be the network.
+        titleDetailProvider(titleId)
+            .overrideWith((Ref ref) => details?.call() ?? Future<SourceResult<Title>?>.value()),
       ],
       child: MaterialApp(
         theme: AppTheme.build(brightness: Brightness.dark),

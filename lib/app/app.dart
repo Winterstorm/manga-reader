@@ -19,6 +19,7 @@ import '../domain/model/identifiers.dart';
 import '../domain/model/title.dart';
 import '../ui/browse/browse_screen.dart';
 import '../ui/detail/detail_screen.dart';
+import '../ui/browse/highlights.dart';
 import '../ui/reader/reader_screen.dart';
 import '../ui/search/search_screen.dart';
 import '../ui/settings/appearance_settings.dart';
@@ -52,6 +53,15 @@ class _MangaReaderAppState extends ConsumerState<MangaReaderApp> {
         ),
       ),
       onOpenSearch: () => context.push(Routes.search),
+      // The same route feature 003's resume takes: the reader restores
+      // the stored page itself, and a next chapter has none to restore.
+      onContinueReading: (ContinueReadingCell cell) => context.push(
+        Routes.readerPath(
+          sourceId: cell.chapter.title.source.value,
+          titleId: cell.chapter.title.value,
+          chapterId: cell.chapter.value,
+        ),
+      ),
       onOpenSettings: () => context.push(Routes.settingsSources),
     ),
     search: (BuildContext context) => SearchScreen(

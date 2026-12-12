@@ -209,9 +209,11 @@ class BrowseScreen extends ConsumerWidget {
         shape: shape,
         detail: reading.isNext ? 'Next: ${reading.label}' : reading.label,
         progress: reading.progress,
-        progressLabel: reading.progress == null
+        // In words as well as the bar, so progress never rests on a
+        // colour or a shape alone.
+        progressLabel: reading.pageCount == null || reading.isNext
             ? null
-            : '${(reading.progress! * 100).round()}% read',
+            : 'Page ${reading.page + 1} of ${reading.pageCount}',
         imageOverride: imageOverride,
         onOpen: onContinueReading == null
             ? null

@@ -32,6 +32,7 @@ class ReadingPosition {
     required this.updatedAt,
     this.pageCount,
     this.finished = false,
+    this.chapterLabel,
   });
 
   final ChapterId chapter;
@@ -50,6 +51,9 @@ class ReadingPosition {
 
   final bool finished;
 
+  /// The chapter as the chapter list names it, when it was recorded.
+  final String? chapterLabel;
+
   ReadingPosition copyWith({
     int? page,
     int? pageCount,
@@ -62,6 +66,7 @@ class ReadingPosition {
         pageCount: pageCount ?? this.pageCount,
         finished: finished ?? this.finished,
         updatedAt: updatedAt ?? this.updatedAt,
+        chapterLabel: chapterLabel,
       );
 
   @override
@@ -71,11 +76,47 @@ class ReadingPosition {
       other.page == page &&
       other.pageCount == pageCount &&
       other.finished == finished &&
-      other.updatedAt == updatedAt;
+      other.updatedAt == updatedAt &&
+      other.chapterLabel == chapterLabel;
 
   @override
   int get hashCode =>
-      Object.hash(chapter, page, pageCount, finished, updatedAt);
+      Object.hash(chapter, page, pageCount, finished, updatedAt, chapterLabel);
+}
+
+/// What a title looked like when it was last opened: enough to draw it
+/// with no network. Display data only — where the reader is stays a query
+/// over positions.
+@immutable
+class TitleSnapshot {
+  const TitleSnapshot({
+    required this.title,
+    required this.name,
+    this.coverRef,
+    this.nextChapter,
+    this.nextChapterLabel,
+  });
+
+  final TitleId title;
+  final String name;
+  final String? coverRef;
+
+  /// The chapter after the one last finished, when there is one.
+  final ChapterId? nextChapter;
+  final String? nextChapterLabel;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TitleSnapshot &&
+      other.title == title &&
+      other.name == name &&
+      other.coverRef == coverRef &&
+      other.nextChapter == nextChapter &&
+      other.nextChapterLabel == nextChapterLabel;
+
+  @override
+  int get hashCode =>
+      Object.hash(title, name, coverRef, nextChapter, nextChapterLabel);
 }
 
 /// How one title is read. Per title rather than per source: one source
