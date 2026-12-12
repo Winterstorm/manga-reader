@@ -116,6 +116,27 @@ every pairing passes, the neutral render is coherent, scroll holds the budget.
 
 ---
 
+## Phase 7: User Story 4 — A look of its own: Aurora UI (Priority: P2)
+
+**Goal**: the approved prototype's direction, as token values and treatments.
+
+**Independent test**: every pairing FR-026 names passes in light and dark; every
+screen but the reader re-rendered in goldens.
+
+- [ ] T044 [P] [TEST] [A11Y] Write `test/unit/brand_contrast_test.dart`: white on every gradient stop, each tag ink on its background, and `gateAurora` over the brand backdrop colours with the new palette — light and dark, zero failures (FR-026, SC-009)
+- [ ] T045 [DESIGN] Add `lib/design/tokens/brand_tokens.dart` (`BrandTokens`: gradient stops, `onGradient`, tag pairs, backdrop colours, shadow tint) and register it in `AppTheme.build` and `context.tokens`; replace the light and dark `ColourTokens` with the brand palette (research R9)
+- [ ] T046 [DESIGN] `Treatments.ambient` → `ambientTint: 0`, `translucency: 0`; make `AmbientScope` honour `ambientTint`; radius `round` → 24; tinted shadows from `BrandTokens`
+- [ ] T047 [P] [TEST] Update `test/unit/treatments_test.dart` and the ambient tests for the tint at neutral under the chosen direction
+- [ ] T048 [DESIGN] `AmbientAurora` draws `BrandTokens` backdrop colours; remove `auroraColours` from `AmbientDecision` and `deriveAmbient`; `aurora_gate_test` becomes the brand gate (T044)
+- [ ] T049 [DESIGN] Bundle Plus Jakarta Sans (OFL, licence file beside it) as the display face in `pubspec.yaml` and `app_theme.dart`
+- [ ] T050 [US4] Highlight cells: reasons as tags (`BrandTokens` tag pairs, words always); Continue reading on the brand gradient with white text and bar
+- [ ] T051 [US4] Detail: the primary action (continue / start reading) on the brand gradient
+- [ ] T052 [P] [TEST] Widget tests: the Continue reading cell is on the gradient; every reason is a tag with words; the reader mounts no backdrop and no gradient (FR-029)
+- [ ] T053 Regenerate every golden but the reader's, light and dark, default and largest text (SC-010); look at each before accepting it
+- [ ] T054 Update `CLAUDE.md` and the quickstart; run the full suite and the app on the emulator
+
+---
+
 ## Dependencies
 
 - Phase 1 → Phase 2 → stories.

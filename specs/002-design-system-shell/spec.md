@@ -11,6 +11,7 @@
 
 - Q: Which input profiles does this feature build, and which does it only design for? → A: Touch and desktop pointer/keyboard are built here. The living-room gamepad profile is designed for — focus model, directional navigation, density tokens — and built in a later feature, so that it is a layer rather than a rebuild.
 - Q: What visual direction should the palette and typography take? → A: Ambient theming — the interface takes its light from whatever is in focus, with layered surfaces and depth. Chosen from three drafted directions compared side by side. With the condition that the direction must remain changeable later, which makes it a requirement rather than a preference (FR-003a, FR-003b).
+- *Amended 2026-12-12 by feature 004 (User Story 4, FR-024 to FR-029)*: the direction is now **Aurora UI** — a fixed brand palette in light and dark, a fixed pastel backdrop, cards with a large radius and tinted shadows, one brand gradient used sparingly. Cover-derived tinting is kept as an addressable treatment at its neutral value. FR-003a's structure — a direction is token values plus treatments, never screen structure — is unchanged, and this change was made exactly that way. FR-005 no longer applies while the tint treatment is neutral.
 
 ## User Scenarios & Testing *(mandatory)*
 

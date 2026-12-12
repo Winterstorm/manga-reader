@@ -205,3 +205,39 @@ backdrop, and a test asserts its absence.
 **Rationale**: FR-005 of feature 002 already applies ambient derivation wherever
 content is featured; detail is the other place a single cover is the subject.
 The reader frames pages, which must sit on a neutral ground.
+
+## R9 — Aurora UI as token values (User Story 4, 2026-12-12)
+
+**Decision**: the direction is a new set of token values plus one new token
+family, not new screens.
+
+- `ColourTokens` light and dark take the brand palette: a lavender ground
+  (`#F3EFFA`) and white cards on the light theme; a deep violet ground
+  (`#14111C`) and graphite cards (`#201B2C`) on the dark one.
+- A new `BrandTokens` extension holds what `ColourTokens` has no role for:
+  the gradient's three stops and the colour on it, the three tag pairs (ink on
+  soft background) for new, fresh and ranked, the three backdrop colours, and
+  the tint of shadows.
+- `Treatments.ambient` — the chosen direction — sets `ambientTint` to 0 and
+  `translucency` to 0: cards are opaque, and no surface takes a cover's colour.
+  `AmbientScope` honours `ambientTint` (it did not before: the parameter
+  existed and nothing read it).
+- `AmbientAurora` draws the brand's backdrop colours. The cover-derived Aurora
+  path (`auroraColours` on `AmbientDecision`) is removed; `gateAurora` stays
+  and now checks the brand backdrop against the palette.
+- Corner radius `round` 20 → 24, the card radius of the approved prototype.
+- Display face Space Grotesk → Plus Jakarta Sans (variable, OFL), bundled.
+
+**Contrast, measured before choosing**: on the light theme the prototype's
+first coral (`#E8613F` on `#FFE7DF`, 2.86:1), mint (2.93:1) and faint grey
+(2.99:1 on the ground) failed. Chosen instead: coral ink `#B23A1A` (5.05:1),
+mint ink `#0E6E5A` (5.41:1), faint `#69637F` (5.02:1 on the ground). White on
+the gradient stops measures 6.85, 5.76 and 5.68:1 (light) — the gradient ends
+in magenta rather than coral because white on coral cannot reach 4.5:1.
+
+**Alternatives considered**: keeping the cover tint alongside the brand
+palette — rejected, a tint that changes with every cover is the opposite of an
+identity, and on Browse the covers already carry the colour. A new treatment
+name beside `ambient` — rejected for now: the identifier is used across the
+code and tests, and what it names is "the chosen direction"; its doc comment
+says so.

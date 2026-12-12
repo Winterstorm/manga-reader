@@ -11,6 +11,10 @@
 
 - Q: Today the featured title is the number one of Popular this week, so a separate "#1 Popular" cell would show the same title twice. How is the featured title chosen? → A: By a curation rule built from data Browse already has: the highest-ranked title in Popular this week that also appears in Recently updated — popular *and* with a new chapter. When that title is the number one itself, or no title is in both listings, the featured title is the number one, labelled as such, and there is no separate Popular cell (FR-002, FR-002a). Rotating or arbitrary choices were rejected: curation needs a criterion a reader could guess, and this one costs no extra request.
 
+### Session 2026-12-12
+
+- Q: After seeing Aurora built as a faint tint from the featured cover, the reader pointed at what they had meant: an "Aurora UI" look — a pastel gradient ground, white rounded cards with soft tinted shadows, one vivid violet-to-magenta brand gradient used sparingly, colour-coded tags and a heavy rounded display face. A prototype of Browse and detail in light and dark was approved. Does the colour still come from covers? → A: No. The direction becomes Aurora UI with a fixed brand palette, in light and dark. The backdrop's colours are brand tokens, not derived from a cover; the cover-derived surface tint is turned off as a treatment (its neutral value) and kept addressable. A fixed palette gives the app an identity and does not compete with the covers, which already carry the colour on Browse. This amends feature 002's FR-003a and FR-005 and supersedes FR-018 here (User Story 4, FR-024 onwards).
+
 ## Context
 
 Two directions were drafted side by side on 2026-12-11 as a throwaway canvas: the
@@ -116,6 +120,38 @@ a coherent screen, and that scrolling holds the frame budget with Aurora on.
 4. **Given** the featured title changes, **When** the new one is shown, **Then** the colour fields change by a transition that shows continuity, and with reduced motion on they change immediately.
 5. **Given** a title's detail view, **When** it is shown, **Then** Aurora derives from that title's cover by the same rule, and the reader never shows it.
 
+*Superseded in part by User Story 4 (2026-12-12): the fields' colours now come from the brand palette, not from a cover. Scenarios 1, 2 and 5 read "the brand's backdrop colours" for "colours derived from the cover"; everything else stands.*
+
+---
+
+### User Story 4 - A look of its own: Aurora UI (Priority: P2)
+
+The app looks like itself on every screen: a soft pastel gradient behind
+everything, content on white rounded cards (graphite on the dark theme) with
+gentle tinted shadows, one vivid violet-to-magenta gradient reserved for the
+few things that matter most — the Continue reading cell, a title's main action,
+the active place in the navigation — and small coloured tags that say what a
+cell is: new, just updated, ranked. In the dark it is the same look in deep
+tones, not an inverted one. The reader stays plain.
+
+**Why this priority**: it is what the reader asked for when they said the app
+should look better than Mihon, and it was approved from a prototype. It comes
+after the block it dresses (P1) and before the cover-derived light it replaces.
+
+**Independent Test**: render Browse, detail, search and settings in light and
+dark at default and largest font size; every text pairing — including white on
+every stop of the brand gradient and each tag's ink on its own background —
+passes WCAG AA, and the backdrop passes the same least-favourable-point gate as
+feature 004's Aurora.
+
+**Acceptance Scenarios**:
+
+1. **Given** any screen but the reader, **When** it is shown, **Then** it sits on the brand backdrop, with content on cards from the brand palette.
+2. **Given** the Continue reading cell, **When** Browse is shown, **Then** it is drawn on the brand gradient with white text and a white progress bar.
+3. **Given** a highlight cell, **When** it is shown, **Then** its reason is a coloured tag with words — coral for a new chapter, mint for just updated, violet for a ranking — and never colour alone.
+4. **Given** the dark theme, **When** any screen is shown, **Then** the same look appears in deep tones and every pairing still passes.
+5. **Given** the reader, **When** a chapter is open, **Then** none of this appears.
+
 ---
 
 ### Edge Cases
@@ -215,6 +251,15 @@ a coherent screen, and that scrolling holds the frame budget with Aurora on.
 - **FR-021**: Aurora MUST NOT move while idle. A change of featured cover MAY be shown by a transition, whose role is continuity; with reduced motion on, the change MUST be immediate.
 - **FR-022**: The user MUST be able to turn Aurora off from settings, and the choice MUST be remembered.
 
+**The Aurora UI direction** (User Story 4, 2026-12-12)
+
+- **FR-024**: The visual direction MUST be Aurora UI: a fixed brand palette in light and dark; a fixed pastel backdrop behind every screen but the reader; content on cards from that palette with a large corner radius and a soft shadow tinted with the brand colour; one brand gradient reserved for the Continue reading cell, a title's primary action and the active navigation item; and semantic tag colours for new, just updated and ranked. It MUST be expressed as token values and treatments only, so feature 002's FR-003a and FR-003b — a direction is data, and neutral is coherent — still hold.
+- **FR-025**: The backdrop's colours MUST come from brand tokens, not from a cover. This supersedes FR-018. The cover-derived surface tint (feature 002, FR-003c, FR-005) MUST be at its neutral value under this direction and MUST remain an addressable treatment.
+- **FR-026**: Every text and icon pairing the direction introduces MUST meet WCAG AA, verified automatically: white on every stop of the brand gradient, each tag's ink on its own tag background, and every token pairing over the backdrop's least favourable point (FR-019).
+- **FR-027**: A tag's colour MUST NOT be the only carrier of its meaning: every tag carries words.
+- **FR-028**: Display text MUST use a heavy rounded face (Plus Jakarta Sans, SIL Open Font Licence) bundled with the app — never fetched — and body text stays Inter.
+- **FR-029**: The reader MUST NOT take on the direction: no backdrop, no gradient, no brand colour behind pages (FR-020).
+
 **Design system**
 
 - **FR-023**: Every spacing, corner radius, cover size and proportion, colour and duration in the block and in Aurora MUST come from design tokens. Any value the drafted canvas used that has no token MUST become a token or be replaced by an existing one; none may be written into a screen.
@@ -238,6 +283,8 @@ a coherent screen, and that scrolling holds the frame budget with Aurora on.
 - **SC-005**: Scrolling Browse with Aurora on holds the frame budget for p99 of frames on the target low-end Android device.
 - **SC-006**: Every cell of the block is reachable and activatable with touch alone and with a keyboard alone, and directional focus leaves the block without being trapped — 100% of cells, verified by test.
 - **SC-007**: Zero literal spacing, radius, size, colour or duration values in the new UI code, enforced by the existing check that fails the build.
+- **SC-009**: Zero contrast failures across every pairing FR-026 names, in light and dark — verified by a unit test over the tokens.
+- **SC-010**: Every screen but the reader is re-rendered in golden images under the new direction, light and dark, at default and largest font size.
 - **SC-008**: For every combination of missing parts — no reading position, a failed listing, an empty listing — the block shows no empty space, verified by a widget test per combination.
 
 ## Assumptions
