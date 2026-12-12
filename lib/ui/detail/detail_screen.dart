@@ -251,19 +251,37 @@ class DetailScreen extends ConsumerWidget {
           onPressed: () => onOpenChapter!(chapter),
           semanticLabel: 'Continue reading $name',
           radius: t.radius.pill,
+          // The title's primary action, on the brand gradient — one of the
+          // three places the direction reserves it for (FR-024).
           builder: (BuildContext context, bool highlighted) => DecoratedBox(
             decoration: BoxDecoration(
-              color: highlighted ? t.colour.surfaceRaised : t.colour.surface,
+              gradient: t.brand.linearGradient,
               borderRadius: BorderRadius.circular(t.radius.pill),
+              boxShadow:
+                  highlighted ? t.elevation.lifted() : t.elevation.raised(),
             ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: t.spacing.base,
-                vertical: t.spacing.snug,
-              ),
-              child: Text(
-                'Continue  ·  $name',
-                style: t.type.label.copyWith(color: t.colour.onSurface),
+            child: ConstrainedBox(
+              constraints:
+                  BoxConstraints(minHeight: t.density.minimumTarget),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: t.spacing.roomy,
+                  vertical: t.spacing.snug,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        'Continue  ·  $name',
+                        style: t.type.titleSmall
+                            .copyWith(color: t.brand.onGradient),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

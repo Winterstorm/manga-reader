@@ -56,8 +56,10 @@ void main() {
 
   test('reduced motion overrides whatever the direction asked for', () {
     expect(Treatments.ambient.withoutMotion().motionAmplitude, 0);
-    expect(Treatments.ambient.withoutMotion().ambientTint, 1,
+    final Treatments tinted = Treatments.ambient.copyWith(ambientTint: 1);
+    expect(tinted.withoutMotion().ambientTint, 1,
         reason: 'reduced motion removes movement, not colour');
+    expect(Treatments.ambient.withoutMotion().aurora, 1);
   });
 
   test('token families interpolate, which is what ambient theming needs', () {

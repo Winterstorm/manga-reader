@@ -212,6 +212,7 @@ class BrowseScreen extends ConsumerWidget {
         name: reading.name,
         coverRef: reading.coverRef,
         shape: shape,
+        tone: CellTone.gradient,
         detail: reading.isNext ? 'Next: ${reading.label}' : reading.label,
         progress: reading.progress,
         // In words as well as the bar, so progress never rests on a
@@ -251,12 +252,19 @@ class BrowseScreen extends ConsumerWidget {
       name: title.name,
       coverRef: title.coverRef,
       shape: shape,
+      tone: _toneOf(cell.reason),
       detail: line?.describe(),
       heroTag: coverHeroTag(placement, title.id.source.value, title.id.value),
       imageOverride: imageOverride,
       onOpen: onOpenTitle == null ? null : () => onOpenTitle!(title, placement),
     );
   }
+
+  static CellTone _toneOf(HighlightReason reason) => switch (reason) {
+    HighlightReason.trendingNewChapter => CellTone.fresh,
+    HighlightReason.numberOne => CellTone.ranked,
+    HighlightReason.justUpdated => CellTone.updated,
+  };
 
   static String _reasonLabel(HighlightReason reason) => switch (reason) {
     HighlightReason.trendingNewChapter => 'Trending · new chapter',

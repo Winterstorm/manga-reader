@@ -30,11 +30,14 @@ class Treatments {
     required this.aurora,
   });
 
-  /// The chosen direction: the interface takes its light from whatever is
-  /// in focus.
+  /// The chosen direction. Since feature 004's User Story 4 that is Aurora
+  /// UI: a fixed brand palette and backdrop, opaque cards, and no colour
+  /// taken from covers — so the tint and the translucency sit at their
+  /// neutral values here, still addressable (research R9). The identifier
+  /// keeps its name because it means "the chosen direction", not "tinted".
   static const Treatments ambient = Treatments(
-    ambientTint: 1,
-    translucency: 0.38,
+    ambientTint: 0,
+    translucency: 0,
     blur: 18,
     texture: 0,
     radiusScale: 1,

@@ -5,12 +5,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:manga_reader/design/ambient/ambient_palette.dart';
 import 'package:manga_reader/design/motion/motion.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/design/theme/treatments.dart';
 import 'package:manga_reader/ui/ambient/aurora_backdrop.dart';
-import 'package:manga_reader/ui/ambient/providers.dart';
 import 'package:manga_reader/ui/settings/providers.dart';
 
 const List<Color> _one = <Color>[
@@ -131,31 +129,27 @@ void main() {
     expect(tester.getRect(painter), before);
   });
 
-  group('following the ambient decision and the switch', () {
-    Widget scoped({required bool enabled}) => ProviderScope(
+  group('the brand backdrop and the switch (User Story 4)', () {
+    Widget scoped({required bool enabled, Brightness b = Brightness.dark}) =>
+        ProviderScope(
           overrides: [
-            ambientPaletteProvider.overrideWith(
-              (Ref ref, Brightness b) async => AmbientDecision(
-                palette: AppTheme.neutralColours(b),
-                accepted: true,
-                failures: const <String>[],
-                auroraColours: _one,
-              ),
-            ),
             auroraEnabledProvider.overrideWith((Ref ref) async => enabled),
           ],
           child: MaterialApp(
-            theme: AppTheme.build(brightness: Brightness.dark),
+            theme: AppTheme.build(brightness: b),
             home: const AmbientAurora(child: SizedBox.expand()),
           ),
         );
 
-    testWidgets('draws the decision\'s colours', (WidgetTester tester) async {
-      await tester.pumpWidget(scoped(enabled: true));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(_painters(tester).single.colours, _one);
-    });
+    for (final Brightness b in Brightness.values) {
+      testWidgets('draws the brand\'s ${b.name} colours, not a cover\'s',
+          (WidgetTester tester) async {
+        await tester.pumpWidget(scoped(enabled: true, b: b));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(_painters(tester).single.colours, AppTheme.brandFor(b).backdrop);
+      });
+    }
 
     testWidgets('turned off in settings, it is gone',
         (WidgetTester tester) async {

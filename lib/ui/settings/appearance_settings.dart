@@ -74,8 +74,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
               ),
               data: (bool value) => SettingsSwitch(
                 title: 'Aurora',
-                subtitle: 'Soft colour from the featured cover behind the '
-                    'screen',
+                subtitle: 'Soft colour behind every screen but the reader',
                 value: value,
                 onChanged: (bool next) async {
                   await ref.read(auroraStoreProvider).setEnabled(next);

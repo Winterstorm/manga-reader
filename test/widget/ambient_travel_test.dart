@@ -18,6 +18,7 @@ import 'package:manga_reader/app/di.dart';
 import 'package:manga_reader/data/http/rate_limiter.dart';
 import 'package:manga_reader/design/ambient/ambient_palette.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
+import 'package:manga_reader/design/theme/treatments.dart';
 import 'package:manga_reader/design/tokens/colour_tokens.dart';
 import 'package:manga_reader/domain/model/identifiers.dart';
 import 'package:manga_reader/domain/model/title.dart';
@@ -84,9 +85,13 @@ void main() {
 
   setUp(() {
     RateLimiter.resetAll();
+    // The tint treatment on: the chosen direction keeps it at neutral
+    // since feature 004's User Story 4, and this tests the mechanism that
+    // stays addressable underneath.
     app = AppComponents.build(
       executor: NativeDatabase.memory(),
       transport: Dio()..httpClientAdapter = _SilentAdapter(),
+      treatments: Treatments.ambient.copyWith(ambientTint: 1),
     );
   });
   tearDown(() => app.dispose());

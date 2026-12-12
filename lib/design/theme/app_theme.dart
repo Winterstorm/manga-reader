@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../tokens/brand_tokens.dart';
 import '../tokens/colour_tokens.dart';
 import '../tokens/composition_tokens.dart';
 import '../tokens/density_tokens.dart';
@@ -27,6 +28,7 @@ class Tokens {
     required this.motion,
     required this.density,
     required this.composition,
+    required this.brand,
   });
 
   final ColourTokens colour;
@@ -37,6 +39,7 @@ class Tokens {
   final MotionTokens motion;
   final DensityTokens density;
   final CompositionTokens composition;
+  final BrandTokens brand;
 }
 
 extension TokenAccess on BuildContext {
@@ -55,6 +58,7 @@ extension TokenAccess on BuildContext {
       motion: theme.extension<MotionTokens>()!,
       density: theme.extension<DensityTokens>()!,
       composition: theme.extension<CompositionTokens>()!,
+      brand: theme.extension<BrandTokens>()!,
     );
   }
 }
@@ -62,18 +66,22 @@ extension TokenAccess on BuildContext {
 abstract final class AppTheme {
   // Dark first: manga is read as images on a surface, and a bright frame
   // around a dark page is a worse frame for it.
+  // Aurora UI (feature 004, User Story 4, research R9): deep violet ground,
+  // graphite cards — the same look in deep tones, not an inversion.
+  // `onSurfaceMuted` is lighter than the prototype's so that it still reads
+  // over the backdrop's least favourable point at the peak opacity.
   static const ColourTokens _darkColours = ColourTokens(
-    ground: Color(0xFF17161C),
-    surface: Color(0xFF201F28),
-    surfaceRaised: Color(0xFF2A2833),
-    surfaceSunken: Color(0xFF121117),
-    onGround: Color(0xFFF4F3F7),
-    onSurface: Color(0xFFF4F3F7),
-    onSurfaceMuted: Color(0xFFA9A6B5),
+    ground: Color(0xFF14111C),
+    surface: Color(0xFF201B2C),
+    surfaceRaised: Color(0xFF2A2438),
+    surfaceSunken: Color(0xFF100D17),
+    onGround: Color(0xFFF3F0FA),
+    onSurface: Color(0xFFF3F0FA),
+    onSurfaceMuted: Color(0xFFC6BFD8),
     accent: Color(0xFFB9A4FF),
     onAccent: Color(0xFF1B1526),
     focus: Color(0xFF8FE3D8),
-    outline: Color(0xFF35323F),
+    outline: Color(0xFF332C42),
     // Raised from 0xFF55505F, which measured 2.10:1 against the surface
     // and failed the floor the moment the check existed. The palette
     // changed, not the floor.
@@ -82,22 +90,51 @@ abstract final class AppTheme {
     onDanger: Color(0xFF2B1512),
   );
 
+  // Aurora UI: a lavender ground and white cards.
   static const ColourTokens _lightColours = ColourTokens(
-    ground: Color(0xFFF7F6FA),
+    ground: Color(0xFFF3EFFA),
     surface: Color(0xFFFFFFFF),
     surfaceRaised: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFEDEBF2),
-    onGround: Color(0xFF1A1820),
-    onSurface: Color(0xFF1A1820),
-    onSurfaceMuted: Color(0xFF56525F),
-    accent: Color(0xFF4B2FA8),
+    surfaceSunken: Color(0xFFF1EDF8),
+    onGround: Color(0xFF1D1730),
+    onSurface: Color(0xFF1D1730),
+    onSurfaceMuted: Color(0xFF544E6B),
+    accent: Color(0xFF5B3FD0),
     onAccent: Color(0xFFFFFFFF),
     focus: Color(0xFF0F5F58),
-    outline: Color(0xFFD7D3E0),
+    outline: Color(0xFFE4DEF0),
     outlineStrong: Color(0xFF8C8697),
     danger: Color(0xFF8C1D12),
     onDanger: Color(0xFFFFFFFF),
   );
+
+  /// The direction's own colours (research R9). Every pairing is measured
+  /// in `test/unit/brand_contrast_test.dart`; the light theme's tag inks
+  /// are darker than the prototype's first draft, which failed 4.5:1.
+  static const BrandTokens _darkBrand = BrandTokens(
+    gradient: <Color>[Color(0xFF4C35B8), Color(0xFF7432A8), Color(0xFF962F6E)],
+    onGradient: Color(0xFFFFFFFF),
+    onGradientSoft: Color(0x33140A2E),
+    fresh: TagColours(ink: Color(0xFFFF8E6E), background: Color(0xFF3F2B35)),
+    updated: TagColours(ink: Color(0xFF5FD3B5), background: Color(0xFF28333E)),
+    ranked: TagColours(ink: Color(0xFFCDBDFF), background: Color(0xFF352E4A)),
+    backdrop: <Color>[Color(0xFF4A33A8), Color(0xFF7A2F55), Color(0xFF1E5A4E)],
+    shadowTint: Color(0x73000000),
+  );
+
+  static const BrandTokens _lightBrand = BrandTokens(
+    gradient: <Color>[Color(0xFF5B3FD0), Color(0xFF8B3FC8), Color(0xFFB0377F)],
+    onGradient: Color(0xFFFFFFFF),
+    onGradientSoft: Color(0x33140A2E),
+    fresh: TagColours(ink: Color(0xFFB23A1A), background: Color(0xFFFFE7DF)),
+    updated: TagColours(ink: Color(0xFF0E6E5A), background: Color(0xFFDDF5EE)),
+    ranked: TagColours(ink: Color(0xFF4A2FC0), background: Color(0xFFECE6FF)),
+    backdrop: <Color>[Color(0xFFC7B5FF), Color(0xFFFFC9B5), Color(0xFFB8EBDD)],
+    shadowTint: Color(0x2E6C4CDC),
+  );
+
+  static BrandTokens brandFor(Brightness brightness) =>
+      brightness == Brightness.dark ? _darkBrand : _lightBrand;
 
   /// Two faces, both variable, both SIL Open Font Licence.
   ///
@@ -107,8 +144,9 @@ abstract final class AppTheme {
   /// it has the Latin, Cyrillic and Greek coverage a catalogue of
   /// scanlations needs.
   ///
-  /// **Space Grotesk** carries the hero and the section headings, and
-  /// nothing else. A display face used everywhere stops meaning "this
+  /// **Plus Jakarta Sans** carries the display text and the section
+  /// headings, and nothing else — heavy and rounded, the Aurora UI
+  /// direction's face (FR-028). A display face used everywhere stops meaning "this
   /// one"; used twice on a screen it is decoration.
   ///
   /// **What is deliberately not bundled: CJK.** A manga catalogue is
@@ -133,7 +171,7 @@ abstract final class AppTheme {
   ];
 
   static const String _body = 'Inter';
-  static const String _display = 'SpaceGrotesk';
+  static const String _display = 'PlusJakartaSans';
 
   static TextStyle _style({
     required String family,
@@ -157,14 +195,14 @@ abstract final class AppTheme {
       family: _display,
       size: 40,
       height: 1.06,
-      weight: 700,
+      weight: 800,
       letterSpacing: -0.8,
     ),
     titleLarge: _style(
       family: _display,
       size: 22,
       height: 1.2,
-      weight: 600,
+      weight: 800,
       letterSpacing: -0.2,
     ),
     titleSmall: _style(family: _body, size: 15, height: 1.3, weight: 600),
@@ -196,7 +234,7 @@ abstract final class AppTheme {
   );
 
   static const RadiusTokens _radius =
-      RadiusTokens(sharp: 4, soft: 12, round: 20, pill: 999);
+      RadiusTokens(sharp: 4, soft: 12, round: 24, pill: 999);
 
   static const DensityTokens _densityTouch = DensityTokens(
     profile: DensityProfile.touch,
@@ -229,7 +267,7 @@ abstract final class AppTheme {
     featuredCoverWidth: 116,
     cellCoverWidth: 52,
     auroraStrength: 1,
-    auroraPeakOpacity: 0.32,
+    auroraPeakOpacity: 0.7,
     surfaceTranslucency: 0,
     auroraFields: <AuroraField>[
       AuroraField(centreX: 0.1, centreY: 0.05, radius: 0.95),
@@ -273,7 +311,7 @@ abstract final class AppTheme {
       restingBlur: 6,
       raisedBlur: 18,
       liftedBlur: 34,
-      shadow: dark ? const Color(0x99000000) : const Color(0x22000000),
+      shadow: brandFor(brightness).shadowTint,
     );
 
     return ThemeData(
@@ -287,6 +325,7 @@ abstract final class AppTheme {
         elevation,
         _motion.copyWith(amplitude: treatments.motionAmplitude),
         densityTokens,
+        brandFor(brightness),
         _composition.copyWith(
           auroraStrength: treatments.aurora,
           surfaceTranslucency: treatments.translucency,

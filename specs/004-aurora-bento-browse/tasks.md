@@ -123,16 +123,16 @@ every pairing passes, the neutral render is coherent, scroll holds the budget.
 **Independent test**: every pairing FR-026 names passes in light and dark; every
 screen but the reader re-rendered in goldens.
 
-- [ ] T044 [P] [TEST] [A11Y] Write `test/unit/brand_contrast_test.dart`: white on every gradient stop, each tag ink on its background, and `gateAurora` over the brand backdrop colours with the new palette — light and dark, zero failures (FR-026, SC-009)
-- [ ] T045 [DESIGN] Add `lib/design/tokens/brand_tokens.dart` (`BrandTokens`: gradient stops, `onGradient`, tag pairs, backdrop colours, shadow tint) and register it in `AppTheme.build` and `context.tokens`; replace the light and dark `ColourTokens` with the brand palette (research R9)
-- [ ] T046 [DESIGN] `Treatments.ambient` → `ambientTint: 0`, `translucency: 0`; make `AmbientScope` honour `ambientTint`; radius `round` → 24; tinted shadows from `BrandTokens`
-- [ ] T047 [P] [TEST] Update `test/unit/treatments_test.dart` and the ambient tests for the tint at neutral under the chosen direction
-- [ ] T048 [DESIGN] `AmbientAurora` draws `BrandTokens` backdrop colours; remove `auroraColours` from `AmbientDecision` and `deriveAmbient`; `aurora_gate_test` becomes the brand gate (T044)
-- [ ] T049 [DESIGN] Bundle Plus Jakarta Sans (OFL, licence file beside it) as the display face in `pubspec.yaml` and `app_theme.dart`
-- [ ] T050 [US4] Highlight cells: reasons as tags (`BrandTokens` tag pairs, words always); Continue reading on the brand gradient with white text and bar
-- [ ] T051 [US4] Detail: the primary action (continue / start reading) on the brand gradient
-- [ ] T052 [P] [TEST] Widget tests: the Continue reading cell is on the gradient; every reason is a tag with words; the reader mounts no backdrop and no gradient (FR-029)
-- [ ] T053 Regenerate every golden but the reader's, light and dark, default and largest text (SC-010); look at each before accepting it
+- [X] T044 [P] [TEST] [A11Y] Write `test/unit/brand_contrast_test.dart`: white on every gradient stop, each tag ink on its background, and `gateAurora` over the brand backdrop colours with the new palette — light and dark, zero failures (FR-026, SC-009)
+- [X] T045 [DESIGN] Add `lib/design/tokens/brand_tokens.dart` (`BrandTokens`: gradient stops, `onGradient`, tag pairs, backdrop colours, shadow tint) and register it in `AppTheme.build` and `context.tokens`; replace the light and dark `ColourTokens` with the brand palette (research R9)
+- [X] T046 [DESIGN] `Treatments.ambient` → `ambientTint: 0`, `translucency: 0`; make `AmbientScope` honour `ambientTint`; radius `round` → 24; tinted shadows from `BrandTokens`
+- [X] T047 [P] [TEST] Update `test/unit/treatments_test.dart` and the ambient tests for the tint at neutral under the chosen direction
+- [X] T048 [DESIGN] `AmbientAurora` draws `BrandTokens` backdrop colours. *As built:* the cover-derived path (`auroraColours`, `gateAurora` over a scheme) is kept, unused while the tint is neutral, so the treatment stays reversible; the brand gate lives in `brand_contrast_test.dart`
+- [X] T049 [DESIGN] Bundle Plus Jakarta Sans (OFL, licence file beside it) as the display face in `pubspec.yaml` and `app_theme.dart`
+- [X] T050 [US4] Highlight cells: reasons as tags (`BrandTokens` tag pairs, words always); Continue reading on the brand gradient with white text and bar. *Note:* the app has no navigation bar — Search and Settings open from Browse's header — so FR-024's third gradient place does not exist yet
+- [X] T051 [US4] Detail: the primary action (continue / start reading) on the brand gradient
+- [X] T052 [P] [TEST] Widget tests: the Continue reading cell is on the gradient; every reason is a tag with words; the reader mounts no backdrop and no gradient (FR-029)
+- [X] T053 Regenerate every golden but the reader's, light and dark, default and largest text (SC-010); look at each before accepting it
 - [ ] T054 Update `CLAUDE.md` and the quickstart; run the full suite and the app on the emulator
 
 ---

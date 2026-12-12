@@ -223,8 +223,17 @@ family, not new screens.
   `AmbientScope` honours `ambientTint` (it did not before: the parameter
   existed and nothing read it).
 - `AmbientAurora` draws the brand's backdrop colours. The cover-derived Aurora
-  path (`auroraColours` on `AmbientDecision`) is removed; `gateAurora` stays
-  and now checks the brand backdrop against the palette.
+  path (`auroraColours` on `AmbientDecision`) is kept and unused while the
+  tint is neutral — removing it would make the old direction a rewrite
+  instead of a value. `gateAurora` checks the brand backdrop against the
+  palette in `test/unit/brand_contrast_test.dart`.
+- The backdrop's peak opacity rises from 0.32 to 0.7: pastel fields over a
+  lavender ground move luminance far less than cover containers did, and the
+  gate holds at 0.7 in both themes once `onSurfaceMuted` is moved (light
+  `#544E6B`, dark `#C6BFD8`). Measured headroom at 0.7: 1.11× the floor
+  (light) and 1.13× (dark), at the worst stack of fields.
+- The wash under a tag or a progress track on the gradient darkens rather
+  than lightens: a white wash took white text to 4.07:1 on the magenta end.
 - Corner radius `round` 20 → 24, the card radius of the approved prototype.
 - Display face Space Grotesk → Plus Jakarta Sans (variable, OFL), bundled.
 

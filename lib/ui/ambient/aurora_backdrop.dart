@@ -1,4 +1,4 @@
-/// The Aurora backdrop: soft fields of colour from the featured cover,
+/// The Aurora backdrop: soft fields of the brand's colour,
 /// behind a screen's content (feature 004, research R4,
 /// contracts/aurora-treatment.md, Painting).
 ///
@@ -16,11 +16,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:manga_reader/design/ambient/ambient_palette.dart';
 import 'package:manga_reader/design/motion/motion.dart';
 import 'package:manga_reader/design/theme/app_theme.dart';
 import 'package:manga_reader/design/tokens/composition_tokens.dart';
-import 'package:manga_reader/ui/ambient/providers.dart';
 import 'package:manga_reader/ui/settings/providers.dart';
 
 /// Draws [colours] behind [child]. Paints nothing when there are none or
@@ -76,8 +74,9 @@ class AuroraBackdrop extends StatelessWidget {
   }
 }
 
-/// The backdrop for whatever the ambient decision currently follows: the
-/// featured title on Browse, the title itself on its page.
+/// The brand backdrop behind a screen (feature 004, User Story 4,
+/// FR-025): fixed colours from [BrandTokens], not from a cover. It follows
+/// the theme's brightness, and the user's switch in Appearance.
 class AmbientAurora extends ConsumerWidget {
   const AmbientAurora({required this.child, super.key});
 
@@ -85,11 +84,8 @@ class AmbientAurora extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AmbientDecision? decision = ref
-        .watch(ambientPaletteProvider(Theme.of(context).brightness))
-        .value;
     return AuroraBackdrop(
-      colours: decision?.auroraColours ?? const <Color>[],
+      colours: context.tokens.brand.backdrop,
       enabled: ref.watch(auroraEnabledProvider).value ?? true,
       child: child,
     );

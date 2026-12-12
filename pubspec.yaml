@@ -62,6 +62,6 @@ flutter:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf
-    - family: SpaceGrotesk
+    - family: PlusJakartaSans
       fonts:
-        - asset: assets/fonts/SpaceGrotesk.ttf
+        - asset: assets/fonts/PlusJakartaSans.ttf

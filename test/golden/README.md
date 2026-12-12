@@ -23,7 +23,7 @@ developer's macOS machine. The first CI run will regenerate them once,
 and that regeneration is expected rather than a failure.
 
 **They now record real type.** The faces are bundled — Inter for
-everything a reader spends time in, Space Grotesk for the hero and the
+everything a reader spends time in, Plus Jakarta Sans for the display text and the
 headings — and `load_fonts.dart` loads them along with the SDK's
 Material icon font. An earlier set was rendered entirely in Ahem, solid
 blocks, because the loader derived the family by splitting the filename

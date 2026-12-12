@@ -112,9 +112,13 @@ The templates in `.specify/templates/` are already aligned with the constitution
       Aurora backdrop from the featured cover, gated for contrast, with its
       own switch in Appearance. Schema v4, backup v3. Open: frame timing on
       a real device, and a look on the iPhone and the emulator
-- [ ] 24 golden tests in `test/golden/screens_golden_test.dart` (detail, search, settings) fail by
-      ~0.1% of pixels with no code change — a rendering drift, not a
-      regression. Regenerate once the cause is understood
+- [x] Feature 004, User Story 4: the **Aurora UI** direction — a fixed
+      brand palette in light and dark, a pastel backdrop, cards with tinted
+      shadows, the brand gradient on Continue reading and on a title's
+      primary action, worded colour tags, Plus Jakarta Sans for display.
+      Cover-derived tint is at its neutral value, still addressable. Every
+      golden was regenerated under it, which also retired the 24 that had
+      drifted
 - [x] Spec 002 written and planned — design system and application shell,
       visual direction chosen (ambient theming) and required to stay
       reversible

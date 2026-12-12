@@ -371,7 +371,7 @@ void main() {
 
       expect(find.text('Aurora'), findsOneWidget);
       expect(
-        find.text('Soft colour from the featured cover behind the screen'),
+        find.text('Soft colour behind every screen but the reader'),
         findsOneWidget,
       );
       expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);

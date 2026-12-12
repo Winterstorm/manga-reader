@@ -28,6 +28,23 @@ enum CellShape {
   compact,
 }
 
+/// What kind of cell this is, which decides its colours (feature 004,
+/// User Story 4). The words in the reason say the same thing; the colour
+/// never says it alone (FR-027).
+enum CellTone {
+  /// A new chapter: trending because of one.
+  fresh,
+
+  /// Just updated.
+  updated,
+
+  /// A ranking.
+  ranked,
+
+  /// Continue reading: the one cell on the brand gradient.
+  gradient,
+}
+
 /// The newest chapter of a title, once it is known (spec FR-003a).
 @immutable
 class ChapterLine {
@@ -71,6 +88,7 @@ class HighlightCellView extends StatelessWidget {
     required this.reason,
     required this.name,
     required this.shape,
+    this.tone = CellTone.ranked,
     this.coverRef,
     this.detail,
     this.progress,
@@ -88,6 +106,7 @@ class HighlightCellView extends StatelessWidget {
   final String reason;
   final String name;
   final CellShape shape;
+  final CellTone tone;
   final String? coverRef;
 
   /// A second line: the newest chapter, or where reading stopped.
@@ -119,12 +138,23 @@ class HighlightCellView extends StatelessWidget {
       semanticLabel: label,
       radius: t.radius.round,
       builder: (BuildContext context, bool highlighted) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: (highlighted ? t.colour.surfaceRaised : t.colour.surface)
-              .withValues(alpha: 1 - t.composition.surfaceTranslucency),
-          borderRadius: BorderRadius.circular(t.radius.round),
-          border: Border.all(color: t.colour.outline),
-        ),
+        decoration: tone == CellTone.gradient
+            ? BoxDecoration(
+                gradient: t.brand.linearGradient,
+                borderRadius: BorderRadius.circular(t.radius.round),
+                boxShadow: highlighted
+                    ? t.elevation.lifted()
+                    : t.elevation.raised(),
+              )
+            : BoxDecoration(
+                color: (highlighted ? t.colour.surfaceRaised : t.colour.surface)
+                    .withValues(alpha: 1 - t.composition.surfaceTranslucency),
+                borderRadius: BorderRadius.circular(t.radius.round),
+                border: Border.all(color: t.colour.outline),
+                boxShadow: highlighted
+                    ? t.elevation.raised()
+                    : t.elevation.resting(),
+              ),
         child: Padding(
           padding: EdgeInsets.all(t.spacing.base),
           child: ExcludeSemantics(child: _content(context, t)),
@@ -180,14 +210,42 @@ class HighlightCellView extends StatelessWidget {
         ),
       );
 
-  // Two lines: the reason is the cell's meaning, and at the largest text
-  // size one line cuts "#1 Popular this week" down to "#1 Popular thi…".
-  Widget _reason(Tokens t) => Text(
-        reason.toUpperCase(),
-        style: t.type.label.copyWith(color: t.colour.accent),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      );
+  /// The text colour on this cell's ground.
+  Color _ink(Tokens t) =>
+      tone == CellTone.gradient ? t.brand.onGradient : t.colour.onSurface;
+
+  Color _mutedInk(Tokens t) =>
+      tone == CellTone.gradient ? t.brand.onGradient : t.colour.onSurfaceMuted;
+
+  // A tag: the reason in words, on its kind's colour. Two lines, because
+  // at the largest text size one line cuts "#1 Popular this week" down to
+  // "#1 Popular thi…".
+  Widget _reason(Tokens t) {
+    final (Color ink, Color background) = switch (tone) {
+      CellTone.fresh => (t.brand.fresh.ink, t.brand.fresh.background),
+      CellTone.updated => (t.brand.updated.ink, t.brand.updated.background),
+      CellTone.ranked => (t.brand.ranked.ink, t.brand.ranked.background),
+      CellTone.gradient => (t.brand.onGradient, t.brand.onGradientSoft),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(t.radius.pill),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: t.spacing.snug,
+          vertical: t.spacing.hair,
+        ),
+        child: Text(
+          reason,
+          style: t.type.label.copyWith(color: ink),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
 
   Widget _text(
     Tokens t, {
@@ -204,7 +262,7 @@ class HighlightCellView extends StatelessWidget {
           ],
           Text(
             name,
-            style: nameStyle.copyWith(color: t.colour.onSurface),
+            style: nameStyle.copyWith(color: _ink(t)),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -212,7 +270,7 @@ class HighlightCellView extends StatelessWidget {
             SizedBox(height: t.spacing.tight),
             Text(
               detail!,
-              style: t.type.label.copyWith(color: t.colour.onSurfaceMuted),
+              style: t.type.label.copyWith(color: _mutedInk(t)),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -224,8 +282,12 @@ class HighlightCellView extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress!.clamp(0, 1).toDouble(),
                 minHeight: t.spacing.tight,
-                color: t.colour.accent,
-                backgroundColor: t.colour.outline,
+                color: tone == CellTone.gradient
+                    ? t.brand.onGradient
+                    : t.colour.accent,
+                backgroundColor: tone == CellTone.gradient
+                    ? t.brand.onGradientSoft
+                    : t.colour.outline,
               ),
             ),
           ],
@@ -233,7 +295,7 @@ class HighlightCellView extends StatelessWidget {
             SizedBox(height: t.spacing.tight),
             Text(
               progressLabel!,
-              style: t.type.label.copyWith(color: t.colour.onSurfaceMuted),
+              style: t.type.label.copyWith(color: _mutedInk(t)),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

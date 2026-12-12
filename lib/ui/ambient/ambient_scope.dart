@@ -68,6 +68,16 @@ class _AmbientScopeState extends ConsumerState<AmbientScope> {
     final Brightness brightness = outer.brightness;
     final DensityTokens density = outer.extension<DensityTokens>()!;
 
+    // The tint at its neutral value — the chosen direction since feature
+    // 004's User Story 4 — takes nothing from covers: no derivation is
+    // started, so no cover is fetched for it (research R9).
+    if (ref.watch(appComponentsProvider).treatments.ambientTint == 0) {
+      return MotionTheme(
+        data: _themeFor(brightness, density.profile, null),
+        child: widget.child,
+      );
+    }
+
     final AsyncValue<AmbientDecision> decision =
         ref.watch(ambientPaletteProvider(brightness));
 
