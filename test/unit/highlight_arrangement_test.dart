@@ -37,7 +37,7 @@ void main() {
   for (final int columns in <int>[1, 2, 4]) {
     group('$columns column(s)', () {
       for (final List<HighlightKind> cells in _blocks()) {
-        test('${cells.map((HighlightKind k) => k.name).join(', ')}', () {
+        test(cells.map((HighlightKind k) => k.name).join(', '), () {
           final Arrangement a = arrangeHighlights(cells, columns);
 
           expect(
